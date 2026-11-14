@@ -1,7 +1,7 @@
 /// Workspace constants and document-kind helpers shared by the workspace
 /// hooks and components.
 
-export { defaultParentId, isFolderKind, isRootKind } from "../binder/binderTree";
+export { defaultParentId, isFolderKind, isRootKind } from "../Binder/binderTree";
 
 export const BINDER_KEY = "sf.binder.width";
 export const INSPECTOR_KEY = "sf.inspector.width";

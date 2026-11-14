@@ -16,14 +16,14 @@
 
 import { useEffect, useMemo } from "react";
 import { api, type DocumentMetaDto } from "../../shared/ipc";
-import { usePreferences } from "../preferences/preferences";
-import { resetSpellcheck } from "../editor/Spellcheck";
-import { OrganizationProvider } from "../organization/organization";
-import { Binder } from "../binder/Binder";
-import { Composition } from "../composition/Composition";
-import { PomodoroNotice } from "../pomodoro/Pomodoro";
-import { Inspector } from "../inspector/Inspector";
-import { SplitEditor } from "../editor/SplitEditor";
+import { usePreferences } from "../Preferences/preferences";
+import { resetSpellcheck } from "../Editor/Spellcheck";
+import { OrganizationProvider } from "../Organization/organization";
+import { Binder } from "../Binder/Binder";
+import { Composition } from "../Composition/Composition";
+import { PomodoroNotice } from "../Pomodoro/Pomodoro";
+import { Inspector } from "../Inspector/Inspector";
+import { SplitEditor } from "../Editor/SplitEditor";
 import { MenuBar } from "./MenuBar";
 import { Toolbar } from "./Toolbar";
 import { t } from "../../shared/i18n";

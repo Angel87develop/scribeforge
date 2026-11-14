@@ -9,12 +9,12 @@ import { api, type DocumentDto, type DocumentMetaDto } from "../../shared/ipc";
 import { IconChevronDown } from "../../shared/ui/Icons";
 import { ImageAttachments } from "../Image Attachment/ImageAttachments";
 import { LinksPanel } from "./LinksPanel";
-import { LabelSelect, StatusSelect } from "../organization/OrgBadges";
-import { ProgressBar } from "../writing/ProgressBar";
-import { SnapshotsPanel } from "../snapshots/SnapshotsPanel";
+import { LabelSelect, StatusSelect } from "../Organization/OrgBadges";
+import { ProgressBar } from "../Writing/ProgressBar";
+import { SnapshotsPanel } from "../Snapshots/SnapshotsPanel";
 import "./inspector.css";
-import "../writing/writing.css";
-import { displayTitle } from "../binder/binderTree";
+import "../Writing/writing.css";
+import { displayTitle } from "../Binder/binderTree";
 import { getLanguage, t } from "../../shared/i18n";
 
 interface Props {

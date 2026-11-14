@@ -4,7 +4,7 @@
 import { useCallback, useEffect, type Dispatch, type MutableRefObject, type SetStateAction } from "react";
 import { api, isExternalChange, type CurrentProjectDto, type Preferences } from "../../../shared/ipc";
 import { t } from "../../../shared/i18n";
-import type { EditorApi } from "../../editor/editorApi";
+import type { EditorApi } from "../../Editor/editorApi";
 
 interface Deps {
     prefs: Preferences | null;

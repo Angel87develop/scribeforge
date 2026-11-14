@@ -5,7 +5,7 @@
 import { useCallback, type Dispatch, type SetStateAction } from "react";
 import { api, type DocumentMetaDto } from "../../../shared/ipc";
 import { t } from "../../../shared/i18n";
-import { addSheet, createSheet, type SheetKind } from "../../sheets/sheetTemplates";
+import { addSheet, createSheet, type SheetKind } from "../../Sheets/sheetTemplates";
 import { defaultParentId } from "../binderTree";
 
 interface Deps {

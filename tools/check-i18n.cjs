@@ -21,19 +21,19 @@ const SRC = path.join(ROOT, "src");
 
 /** Files whose English data is drawn with t(x.label) and similar. */
 const DATA_FILES = {
-    "src/features/workspace/menus.ts": ["label"],
-    "src/features/binder/DocIcons.tsx": ["label"],
+    "src/features/Workspace/menus.ts": ["label"],
+    "src/features/Binder/DocIcons.tsx": ["label"],
     "src/features/Outliner/lib/outlinerColumns.ts": ["label"],
     "src/features/Outliner/components/ColumnsMenu.tsx": ["label"],
-    "src/features/sheets/sheetTemplates.ts": ["*array"],
-    "src/features/binder/binderTree.ts": ["*record"],
-    "src/features/editor/EditorPane.tsx": ["*record"],
-    "src/features/preferences/PreferencesDialog.tsx": ["label"],
+    "src/features/Sheets/sheetTemplates.ts": ["*array"],
+    "src/features/Binder/binderTree.ts": ["*record"],
+    "src/features/Editor/EditorPane.tsx": ["*record"],
+    "src/features/Preferences/PreferencesDialog.tsx": ["label"],
     "src/features/Compile/lib/compileOptions.ts": ["label"],
-    "src/features/writing/SpellingDialog.tsx": ["label"],
-    "src/features/writing/FindReplaceDialog.tsx": ["*record"],
-    "src/features/editor/ParagraphFormatDialog.tsx": ["label", "*tuple"],
-    "src/features/pomodoro/Pomodoro.tsx": ["*record"],
+    "src/features/Writing/SpellingDialog.tsx": ["label"],
+    "src/features/Writing/FindReplaceDialog.tsx": ["*record"],
+    "src/features/Editor/ParagraphFormatDialog.tsx": ["label", "*tuple"],
+    "src/features/Pomodoro/Pomodoro.tsx": ["*record"],
 };
 
 /** Rust sources whose display strings the interface translates. */

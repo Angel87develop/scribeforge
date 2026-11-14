@@ -10,7 +10,7 @@ import {
     type RichDoc,
 } from "../../../shared/ipc";
 import { t } from "../../../shared/i18n";
-import { setLinkFollower, setLinkTargets } from "../../editor/WikiLinks";
+import { setLinkFollower, setLinkTargets } from "../../Editor/WikiLinks";
 import { isRootKind } from "../model";
 
 interface Deps {

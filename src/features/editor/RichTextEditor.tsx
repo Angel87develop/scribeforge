@@ -34,7 +34,7 @@ import Underline from "@tiptap/extension-underline";
 import StarterKit from "@tiptap/starter-kit";
 import type { JSONContent } from "@tiptap/core";
 import { api, type CommentDto, type RichDoc } from "../../shared/ipc";
-import { usePreferences } from "../preferences/preferences";
+import { usePreferences } from "../Preferences/preferences";
 import { CommentMargin } from "./CommentMargin";
 import { richDocToPm } from "./RichDocConversion";
 import { SfComment, SfEmDash, SfFontSize, SfParagraphAttrs, SfSmartTypography } from "./SfExtensions";
@@ -48,7 +48,7 @@ import { useTypewriter } from "./hooks/useTypewriter";
 import { SpellMenu, type SpellMenuState } from "./components/SpellMenu";
 import { LinkList } from "./components/LinkList";
 import "./editor.css";
-import "../writing/writing.css";
+import "../Writing/writing.css";
 
 interface Props {
     /** Kept for interface stability; the parent remounts per document id. */

@@ -5,7 +5,7 @@
 import type { DocumentMetaDto } from "../../../shared/ipc";
 import { t } from "../../../shared/i18n";
 import { IconChevronDown, IconChevronRight, IconDocument, IconFolder, IconFolderOpen, IconTrash } from "../../../shared/ui/Icons";
-import { LabelDot, StatusBadge } from "../../organization/OrgBadges";
+import { LabelDot, StatusBadge } from "../../Organization/OrgBadges";
 import { DocIcon, isKnownIcon } from "../DocIcons";
 import { displayTitle, isFolderKind, isRootKind, type TreeNode } from "../binderTree";
 import type { useTreeDrag } from "../hooks/useTreeDrag";

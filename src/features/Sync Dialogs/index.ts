@@ -12,7 +12,7 @@
 /// - `SyncHelpDialog` and `SyncTip`: how to set up a synced folder.
 
 import "../../shared/styles/dialogs.css";
-import "../writing/writing.css";
+import "../Writing/writing.css";
 import "./sync.css";
 
 export { deviceLabel, providerFolderLabel } from "./lib/syncFormat";

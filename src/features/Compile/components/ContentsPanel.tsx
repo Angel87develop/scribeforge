@@ -4,7 +4,7 @@
 import type { DocumentMetaDto } from "../../../shared/ipc";
 import { t, tn } from "../../../shared/i18n";
 import { IconDocument, IconFolder } from "../../../shared/ui/Icons";
-import { displayTitle, isFolderKind } from "../../binder/binderTree";
+import { displayTitle, isFolderKind } from "../../Binder/binderTree";
 import type { CompileForm } from "../hooks/useCompileForm";
 
 interface Props {

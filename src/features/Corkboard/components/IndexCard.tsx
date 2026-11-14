@@ -5,8 +5,8 @@ import type { CSSProperties, DragEvent, HTMLAttributes, PointerEvent } from "rea
 import type { DocumentMetaDto } from "../../../shared/ipc";
 import { t, tn } from "../../../shared/i18n";
 import { IconDocument, IconFolder, IconOpen } from "../../../shared/ui/Icons";
-import { DocIcon, isKnownIcon } from "../../binder/DocIcons";
-import { StatusBadge } from "../../organization/OrgBadges";
+import { DocIcon, isKnownIcon } from "../../Binder/DocIcons";
+import { StatusBadge } from "../../Organization/OrgBadges";
 import { isFolderKind } from "../lib/cardLayout";
 import { useCardFields } from "../hooks/useCardFields";
 

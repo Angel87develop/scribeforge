@@ -5,7 +5,7 @@
 import type { Collection, DocumentMetaDto } from "../../../shared/ipc";
 import { t } from "../../../shared/i18n";
 import { IconDocument, IconFolder, IconTrash } from "../../../shared/ui/Icons";
-import type { SheetKind } from "../../sheets/sheetTemplates";
+import type { SheetKind } from "../../Sheets/sheetTemplates";
 import { DocIcon, groupIconId, ICON_GROUPS, ICON_SINGLES } from "../DocIcons";
 import { isFolderKind, isRootKind } from "../binderTree";
 import { Flyout, MenuItem, MenuSep } from "./MenuPrimitives";

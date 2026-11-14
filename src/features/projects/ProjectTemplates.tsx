@@ -6,7 +6,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { api, type CategoryDto, type OpenProjectResult, type TemplatePreview } from "../../shared/ipc";
-import { usePreferences } from "../preferences/preferences";
+import { usePreferences } from "../Preferences/preferences";
 import { categoryIcon } from "./categoryIcons";
 import {
     IconClock,

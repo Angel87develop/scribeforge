@@ -6,8 +6,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { api, type CompileFormat, type CompilePreset, type CompileRequest, type CompileSettings, type DocumentMetaDto } from "../../../shared/ipc";
 import { t } from "../../../shared/i18n";
-import { descendants, isFolderKind } from "../../binder/binderTree";
-import { usePreferences } from "../../preferences/preferences";
+import { descendants, isFolderKind } from "../../Binder/binderTree";
+import { usePreferences } from "../../Preferences/preferences";
 import { FORMATS, LAST_KEY, WRITING_FORMAT_PRESET, loadSaved } from "../lib/compileOptions";
 
 interface Deps {

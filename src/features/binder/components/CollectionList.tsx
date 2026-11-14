@@ -5,7 +5,7 @@
 import type { Collection, DocumentMetaDto } from "../../../shared/ipc";
 import { t } from "../../../shared/i18n";
 import { IconDocument, IconFolder } from "../../../shared/ui/Icons";
-import { LabelDot, StatusBadge } from "../../organization/OrgBadges";
+import { LabelDot, StatusBadge } from "../../Organization/OrgBadges";
 import { DocIcon, isKnownIcon } from "../DocIcons";
 import { isFolderKind } from "../binderTree";
 

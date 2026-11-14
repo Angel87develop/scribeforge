@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { api, type DiffChunk, type DiffResult, type SnapshotMeta } from "../../shared/ipc";
 import { IconCamera } from "../../shared/ui/Icons";
 import "../../shared/styles/dialogs.css";
-import "../writing/writing.css";
+import "../Writing/writing.css";
 import { getLanguage, t } from "../../shared/i18n";
 
 interface Props {

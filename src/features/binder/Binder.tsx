@@ -25,9 +25,9 @@
 import { useMemo, useState } from "react";
 import { api, type Collection, type DocumentMetaDto } from "../../shared/ipc";
 import { t } from "../../shared/i18n";
-import { CollectionDialog } from "../organization/CollectionDialog";
+import { CollectionDialog } from "../Organization/CollectionDialog";
 import "./binder.css";
-import "../organization/organization.css";
+import "../Organization/organization.css";
 import { buildTree } from "./binderTree";
 import { useCollections } from "./hooks/useCollections";
 import { useBinderCommands } from "./hooks/useBinderCommands";

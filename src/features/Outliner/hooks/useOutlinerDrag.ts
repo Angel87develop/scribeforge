@@ -4,7 +4,7 @@
 
 import { useRef, useState } from "react";
 import { api, type DocumentMetaDto } from "../../../shared/ipc";
-import { dropZoneAt, planDrop, type DropZone } from "../../binder/binderTree";
+import { dropZoneAt, planDrop, type DropZone } from "../../Binder/binderTree";
 
 interface Deps {
     binder: DocumentMetaDto[];

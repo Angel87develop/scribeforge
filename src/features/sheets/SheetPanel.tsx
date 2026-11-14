@@ -5,10 +5,10 @@
 
 import { useMemo, useState } from "react";
 import type { DocumentMetaDto, Sheet } from "../../shared/ipc";
-import { isRootKind } from "../binder/binderTree";
-import { DocIcon } from "../binder/DocIcons";
+import { isRootKind } from "../Binder/binderTree";
+import { DocIcon } from "../Binder/DocIcons";
 import { IconChevronDown, IconChevronRight, IconClose, IconOpen, IconPlus } from "../../shared/ui/Icons";
-import "../organization/organization.css";
+import "../Organization/organization.css";
 import { t } from "../../shared/i18n";
 
 interface Props {

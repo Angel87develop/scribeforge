@@ -14,7 +14,7 @@
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { api, type BuiltinFormatProfile, type Preferences } from "../../shared/ipc";
 import { editorFormatVars, resolveProfile } from "./formatProfiles";
-import { setTypographyOptions } from "../editor/SfExtensions";
+import { setTypographyOptions } from "../Editor/SfExtensions";
 import { LanguageContext, getLanguage, setLanguage, type Language } from "../../shared/i18n";
 import { applyAppearanceOf } from "./wallpaper";
 

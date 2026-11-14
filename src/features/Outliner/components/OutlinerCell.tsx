@@ -5,9 +5,9 @@
 import { api, type DocumentMetaDto } from "../../../shared/ipc";
 import { getLanguage, t } from "../../../shared/i18n";
 import { IconChevronDown, IconChevronRight, IconDocument, IconFolder, IconOpen } from "../../../shared/ui/Icons";
-import { LabelChip, LabelSelect, StatusBadge, StatusSelect } from "../../organization/OrgBadges";
-import { displayTitle, isFolderKind } from "../../binder/binderTree";
-import { DocIcon, isKnownIcon } from "../../binder/DocIcons";
+import { LabelChip, LabelSelect, StatusBadge, StatusSelect } from "../../Organization/OrgBadges";
+import { displayTitle, isFolderKind } from "../../Binder/binderTree";
+import { DocIcon, isKnownIcon } from "../../Binder/DocIcons";
 import { formatDate, type ColumnId } from "../lib/outlinerColumns";
 import { CellInput } from "./CellInput";
 

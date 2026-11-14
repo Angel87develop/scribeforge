@@ -8,8 +8,8 @@
 
 import { useState } from "react";
 import { api } from "../shared/ipc";
-import { ProjectTemplates } from "../features/projects/ProjectTemplates";
-import { Workspace } from "../features/workspace/Workspace";
+import { ProjectTemplates } from "../features/Projects/ProjectTemplates";
+import { Workspace } from "../features/Workspace/Workspace";
 import { IconBook, IconPlus } from "../shared/ui/Icons";
 import { t, useLanguage } from "../shared/i18n";
 

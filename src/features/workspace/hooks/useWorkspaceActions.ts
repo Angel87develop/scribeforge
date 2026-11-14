@@ -4,8 +4,8 @@
 import { useCallback, type Dispatch, type MutableRefObject, type SetStateAction } from "react";
 import { api, type CurrentProjectDto, type DocumentMetaDto, type Preferences } from "../../../shared/ipc";
 import { getLanguage, t, tn } from "../../../shared/i18n";
-import type { EditorApi } from "../../editor/editorApi";
-import { createSheet } from "../../sheets/sheetTemplates";
+import type { EditorApi } from "../../Editor/editorApi";
+import { createSheet } from "../../Sheets/sheetTemplates";
 import type { MenuAction } from "../MenuBar";
 import { BINDER_DEFAULT_WIDTH, INSPECTOR_DEFAULT_WIDTH, BINDER_OPEN_KEY, INSPECTOR_OPEN_KEY, BINDER_KEY, INSPECTOR_KEY, defaultParentId, isFolderKind } from "../model";
 import type { WorkspaceDialogs } from "./useWorkspaceDialogs";

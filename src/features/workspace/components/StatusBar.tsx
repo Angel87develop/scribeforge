@@ -3,8 +3,8 @@
 
 import type { CurrentProjectDto, DocumentMetaDto, SyncStatus, WritingGoalsDto } from "../../../shared/ipc";
 import { getLanguage, t } from "../../../shared/i18n";
-import { PomodoroButton } from "../../pomodoro/Pomodoro";
-import { ProgressBar } from "../../writing/ProgressBar";
+import { PomodoroButton } from "../../Pomodoro/Pomodoro";
+import { ProgressBar } from "../../Writing/ProgressBar";
 import { deviceLabel, providerFolderLabel } from "../../Sync Dialogs";
 
 interface Props {

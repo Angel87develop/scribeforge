@@ -3,7 +3,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, type WritingGoalsDto } from "../../../shared/ipc";
-import { pomodoro } from "../../pomodoro/timer";
+import { pomodoro } from "../../Pomodoro/timer";
 
 export function useWritingGoals() {
     const [goals, setGoals] = useState<WritingGoalsDto | null>(null);

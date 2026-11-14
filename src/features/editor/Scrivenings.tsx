@@ -15,7 +15,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api, type DocumentDto, type DocumentMetaDto, type RichDoc } from "../../shared/ipc";
-import { descendants, displayTitle, isFolderKind } from "../binder/binderTree";
+import { descendants, displayTitle, isFolderKind } from "../Binder/binderTree";
 import { RichTextEditor } from "./RichTextEditor";
 import type { EditorApi } from "./editorApi";
 import type { FormatState } from "./formatState";

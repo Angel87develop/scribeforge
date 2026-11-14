@@ -21,7 +21,7 @@
 
 import { memo, useCallback, useEffect, useRef, useState } from "react";
 import { api, type CommentDto, type DocumentDto, type DocumentMetaDto, type RichDoc, type Sheet } from "../../shared/ipc";
-import { SheetPanel } from "../sheets/SheetPanel";
+import { SheetPanel } from "../Sheets/SheetPanel";
 import { Corkboard } from "../Corkboard/Corkboard";
 import { Outliner } from "../Outliner/Outliner";
 import { RichTextEditor } from "./RichTextEditor";

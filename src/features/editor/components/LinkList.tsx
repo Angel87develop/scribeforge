@@ -2,7 +2,7 @@
 
 import type { Editor } from "@tiptap/core";
 import { t } from "../../../shared/i18n";
-import { DocIcon } from "../../binder/DocIcons";
+import { DocIcon } from "../../Binder/DocIcons";
 import { acceptLink, type LinkQuery } from "../WikiLinks";
 
 interface Props {

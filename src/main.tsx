@@ -1,7 +1,7 @@
 import { createRoot } from "react-dom/client";
 import App from "./app/App";
 import { TitleBar } from "./app/TitleBar";
-import { PreferencesProvider } from "./features/preferences/preferences";
+import { PreferencesProvider } from "./features/Preferences/preferences";
 import "./shared/styles/global.css";
 
 const container = document.getElementById("root");

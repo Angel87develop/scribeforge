@@ -15,14 +15,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { api, type DocumentDto, type DocumentMetaDto, type Preferences, type RichDoc } from "../../shared/ipc";
-import { usePreferences } from "../preferences/preferences";
-import { descendants, displayTitle, isFolderKind } from "../binder/binderTree";
-import { RichTextEditor } from "../editor/RichTextEditor";
-import type { EditorApi } from "../editor/editorApi";
-import { Scrivenings } from "../editor/Scrivenings";
+import { usePreferences } from "../Preferences/preferences";
+import { descendants, displayTitle, isFolderKind } from "../Binder/binderTree";
+import { RichTextEditor } from "../Editor/RichTextEditor";
+import type { EditorApi } from "../Editor/editorApi";
+import { Scrivenings } from "../Editor/Scrivenings";
 import { IconClose, IconImage } from "../../shared/ui/Icons";
-import { loadWallpaper, type WallpaperLook } from "../preferences/wallpaper";
-import { PomodoroPill, PomodoroToggle } from "../pomodoro/Pomodoro";
+import { loadWallpaper, type WallpaperLook } from "../Preferences/wallpaper";
+import { PomodoroPill, PomodoroToggle } from "../Pomodoro/Pomodoro";
 import "./composition.css";
 import { t, tn } from "../../shared/i18n";
 

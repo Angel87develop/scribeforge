@@ -9,10 +9,10 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { api, type DocumentMetaDto, type TimelineEvent } from "../../shared/ipc";
-import { descendants, isFolderKind } from "../binder/binderTree";
-import { DocIcon } from "../binder/DocIcons";
+import { descendants, isFolderKind } from "../Binder/binderTree";
+import { DocIcon } from "../Binder/DocIcons";
 import { IconClose, IconOpen, IconPlus } from "../../shared/ui/Icons";
-import "../organization/organization.css";
+import "../Organization/organization.css";
 import { t } from "../../shared/i18n";
 
 interface Props {

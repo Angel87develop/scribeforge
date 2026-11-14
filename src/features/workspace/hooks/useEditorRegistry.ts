@@ -3,7 +3,7 @@
 /// reloading, and route clipboard and history commands to the focused pane.
 
 import { useCallback, useRef } from "react";
-import type { EditorApi } from "../../editor/editorApi";
+import type { EditorApi } from "../../Editor/editorApi";
 
 export function useEditorRegistry() {
     const editorApisRef = useRef<Map<string, EditorApi>>(new Map());
