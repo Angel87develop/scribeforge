@@ -1,0 +1,67 @@
+/// Compile and export.
+///
+/// Mirrors `src-tauri/src/commands/compile.rs`.
+
+import { invoke } from "@tauri-apps/api/core";
+import type { BuiltinFormatProfile } from "./preferences";
+
+export type CompileFormat = "txt" | "markdown" | "html" | "docx" | "pdf" | "epub";
+
+/** Mirrors `compile::CompileSettings` in Rust. */
+export interface CompileSettings {
+    preset: string;
+    font_family: string;
+    font_size: number;
+    line_spacing: number;
+    /** Inches; 0 = no indent. */
+    first_line_indent: number;
+    /** Points after each paragraph. */
+    paragraph_spacing: number;
+    /** Points before each body paragraph. */
+    paragraph_spacing_before: number;
+    alignment: "left" | "justify";
+    folder_titles: boolean;
+    document_titles: boolean;
+    uppercase_titles: boolean;
+    /** Points; 0 = derived from the body size. */
+    chapter_title_size: number;
+    separator: string;
+    page_break_before_chapters: boolean;
+    title_page: boolean;
+    keep_formatting: boolean;
+    page_size: "letter" | "a4" | "a5";
+    /** Inches. */
+    margin: number;
+    /** Inches. */
+    margin_left: number;
+    page_numbers: boolean;
+    /** Running header on PDF and DOCX; empty = none. */
+    header_text: string;
+    language: string;
+}
+
+export interface CompilePreset {
+    id: string;
+    label: string;
+    description: string;
+    settings: CompileSettings;
+}
+
+export interface CompileRequest {
+    format: CompileFormat;
+    settings: CompileSettings;
+    /** Selected binder ids; empty compiles the whole Manuscript. */
+    include: string[];
+    title?: string | null;
+    author?: string | null;
+}
+
+export const compileApi = {
+    listCompilePresets: (): Promise<CompilePreset[]> => invoke("list_compile_presets"),
+    /** Opens a native save dialog; resolves to the written path or null. */
+    compileProject: (request: CompileRequest): Promise<string | null> =>
+        invoke("compile_project", { request }),
+    compilePreview: (request: CompileRequest): Promise<string> =>
+        invoke("compile_preview", { request }),
+    listFormatProfiles: (): Promise<BuiltinFormatProfile[]> => invoke("list_format_profiles"),
+};

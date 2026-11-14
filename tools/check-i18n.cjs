@@ -6,7 +6,7 @@
 //   labels, sheet fields, compile formats... (DATA_FILES below);
 // - text that arrives from Rust and is translated in the interface:
 //   template catalogue, format profiles and compile presets (RUST_FILES).
-// Then compares them with the keys of src/i18n/es.ts.
+// Then compares them with the keys of src/shared/i18n/es.ts.
 //
 // Usage: node tools/check-i18n.cjs            report missing and unused keys
 //        node tools/check-i18n.cjs --keys     print every key, one JSON string per line
@@ -21,18 +21,19 @@ const SRC = path.join(ROOT, "src");
 
 /** Files whose English data is drawn with t(x.label) and similar. */
 const DATA_FILES = {
-    "src/components/Workspace.tsx": ["label"],
-    "src/components/DocIcons.tsx": ["label"],
-    "src/components/Outliner.tsx": ["label"],
-    "src/components/sheetTemplates.ts": ["*array"],
-    "src/components/binderTree.ts": ["*record"],
-    "src/components/EditorPane.tsx": ["*record"],
-    "src/dialogs/PreferencesDialog.tsx": ["label"],
-    "src/dialogs/CompileDialog.tsx": ["label"],
-    "src/dialogs/SpellingDialog.tsx": ["label"],
-    "src/dialogs/FindReplaceDialog.tsx": ["*record"],
-    "src/components/ParagraphFormatDialog.tsx": ["label", "*tuple"],
-    "src/components/Pomodoro.tsx": ["*record"],
+    "src/features/workspace/menus.ts": ["label"],
+    "src/features/binder/DocIcons.tsx": ["label"],
+    "src/features/Outliner/lib/outlinerColumns.ts": ["label"],
+    "src/features/Outliner/components/ColumnsMenu.tsx": ["label"],
+    "src/features/sheets/sheetTemplates.ts": ["*array"],
+    "src/features/binder/binderTree.ts": ["*record"],
+    "src/features/editor/EditorPane.tsx": ["*record"],
+    "src/features/preferences/PreferencesDialog.tsx": ["label"],
+    "src/features/Compile/lib/compileOptions.ts": ["label"],
+    "src/features/writing/SpellingDialog.tsx": ["label"],
+    "src/features/writing/FindReplaceDialog.tsx": ["*record"],
+    "src/features/editor/ParagraphFormatDialog.tsx": ["label", "*tuple"],
+    "src/features/pomodoro/Pomodoro.tsx": ["*record"],
 };
 
 /** Rust sources whose display strings the interface translates. */
@@ -115,14 +116,14 @@ for (const { file, fields, entries } of RUST_FILES) {
     }
 }
 // Built by the Rust command around the active profile's name.
-add("Writing Format: {name}", "src/dialogs/CompileDialog.tsx");
+add("Writing Format: {name}", "src/features/Compile/lib/compileOptions.ts");
 
 if (process.argv.includes("--keys")) {
     for (const k of [...keys.keys()].sort()) console.log(JSON.stringify(k));
     process.exit(0);
 }
 
-const esSrc = fs.readFileSync(path.join(SRC, "i18n", "es.ts"), "utf8");
+const esSrc = fs.readFileSync(path.join(SRC, "shared", "i18n", "es.ts"), "utf8");
 const esFile = ts.createSourceFile("es.ts", esSrc, ts.ScriptTarget.Latest, true);
 const translated = new Set();
 const visitEs = (node) => {

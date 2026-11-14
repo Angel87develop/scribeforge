@@ -233,34 +233,36 @@ There is more detail in [docs/scri-format.md](docs/scri-format.md).
 
 ## How the code is organized
 
+The folders are named after what the app does, not after the framework it uses. The rules and a tour are in [docs/architecture.md](docs/architecture.md).
+
 ```
 ScribeForge/
 ├── src-tauri/src/           Rust core
-│   ├── commands.rs          commands the interface can call
-│   ├── state.rs             app settings and the open project
-│   ├── errors.rs            error types sent to the interface
+│   ├── commands/            the commands the interface can call, one module per use case
 │   ├── project/             documents, the rich-text model, tree operations
 │   ├── storage/             reading, writing, checking and backing up .scri files
 │   ├── templates/           the 30 project templates
 │   ├── compile/             compiling to TXT, Markdown, HTML, DOCX, PDF and EPUB
 │   ├── writing/             statistics, snapshots and diffs, spelling, find and replace
+│   ├── organization/        labels, statuses, collections, links, timeline
+│   ├── sync/                working from several computers
+│   ├── import/              Scrivener import
 │   ├── format_profiles.rs   writing format profiles and their compile settings
-│   └── settings.rs          global preferences and recent projects
+│   ├── settings.rs          global preferences and recent projects
+│   ├── state.rs             app settings and the open project
+│   └── errors.rs            error types sent to the interface
 └── src/                     React interface
-    ├── App.tsx              switches between templates, workspace and welcome screen
-    ├── dialogs/             template picker, new project, recent projects
-    ├── components/          binder, editor, split view, corkboard, inspector, menus
-    ├── services/api.ts      typed calls into the Rust core
-    ├── i18n/                interface translation: t() and the Spanish table (es.ts)
-    └── styles/              stylesheets
+    ├── app/                 the application shell: view switch and title bar
+    ├── features/            one folder per capability: binder, editor, workspace, sync...
+    └── shared/              IPC calls to Rust (ipc/), translations (i18n/), icons and styles
 ```
 
 The main ideas behind it:
 
-- All the project logic lives in Rust. The interface only talks to it through the typed functions in `services/api.ts`.
+- All the project logic lives in Rust. The interface only talks to it through the typed functions in `shared/ipc`, one module per backend domain.
 - Text is stored as a simple JSON model of blocks, spans and formatting marks. It does not depend on how a particular editor library works inside, and it can later be exported to plain text, Markdown, HTML or Word.
 - Global settings are kept apart from projects, in `%APPDATA%/com.scribeforge.app/settings.json`.
-- Interface text is written in English and wrapped in `t("…")`; the English text is the key into `src/i18n/es.ts`. When you add or change a text, add its Spanish line to `es.ts` and run `npm run i18n:check`, which also covers the template, profile and preset texts that come from Rust.
+- Interface text is written in English and wrapped in `t("…")`; the English text is the key into `src/shared/i18n/es.ts`. When you add or change a text, add its Spanish line to `es.ts` and run `npm run i18n:check`, which also covers the template, profile and preset texts that come from Rust.
 
 ## Not done yet
 
