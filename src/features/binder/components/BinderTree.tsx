@@ -44,7 +44,7 @@ function renderNode(p: Props, node: TreeNode, depth: number): React.ReactNode {
     return (
         <div key={m.id}>
             <div
-                className={`binder-row${isSelected ? " selected" : ""}${m.in_trash ? " in-trash" : ""}${hint}`}
+                className={`binder-row${isRoot ? " root" : ""}${isSelected ? " selected" : ""}${m.in_trash ? " in-trash" : ""}${hint}`}
                 style={{ paddingLeft: 4 + depth * 16 }}
                 draggable={!isRoot}
                 onDragStart={(e) => p.drag.start(e, m.id)}

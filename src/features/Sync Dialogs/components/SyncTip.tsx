@@ -29,7 +29,7 @@ export function SyncTip({ onChooseFolder }: { onChooseFolder: () => void }) {
     };
     return (
         <div className="sync-tip">
-            <div className="sync-tip-title">💡 {t("Do you write on several computers?")}</div>
+            <div className="sync-tip-title">{t("Do you write on several computers?")}</div>
             <div className="sync-tip-text">
                 {t("Save your projects inside your OneDrive, Google Drive or Dropbox folder and open them on any computer with ScribeForge.")}
             </div>

@@ -5,10 +5,10 @@
     --pomo-color: var(--accent);
 }
 .phase-short {
-    --pomo-color: #4a8a5a;
+    --pomo-color: #4d7a52;
 }
 .phase-long {
-    --pomo-color: #4f7fb8;
+    --pomo-color: #44698f;
 }
 
 /* ---- Status bar button and its panel ---- */
@@ -21,19 +21,27 @@
     align-items: center;
     gap: 5px;
     min-height: 0;
-    padding: 1px 8px;
+    height: 20px;
+    padding: 0 7px;
     border: 1px solid transparent;
-    border-radius: 10px;
+    border-radius: 2px;
     background: transparent;
     color: var(--text-secondary);
-    font-size: var(--font-size-xs);
+    font-size: var(--font-size-sm);
 }
-.pomo-button:hover {
-    background: var(--bg-button-hover);
+.pomo-button:hover:not(:disabled) {
+    background: var(--bg-row-hover);
+    border-color: transparent;
 }
+.pomo-button:active:not(:disabled) {
+    transform: none;
+}
+/* Running: the time takes the phase colour and a rule underlines it. */
 .pomo-button.running {
-    color: var(--text-on-primary);
-    background: var(--pomo-color);
+    color: var(--pomo-color);
+    background: transparent;
+    box-shadow: inset 0 -2px 0 var(--pomo-color);
+    border-radius: 0;
 }
 .pomo-button-time {
     font-variant-numeric: tabular-nums;
@@ -47,22 +55,24 @@
     z-index: 150;
     width: 248px;
     padding: 14px 16px 12px;
-    background: var(--bg-elevated);
+    background: var(--bg-paper);
     border: 1px solid var(--border);
     border-radius: var(--radius-lg);
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+    box-shadow: var(--shadow-float);
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 10px;
     color: var(--text-primary);
+    font-family: var(--font-ui);
+    font-stretch: normal;
     cursor: default;
+    animation: sf-drop 0.14s var(--ease-out);
 }
 .pomo-phase {
-    font-size: var(--font-size-sm);
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: var(--font-size-lg);
     color: var(--pomo-color);
 }
 .pomo-ring {
@@ -75,16 +85,17 @@
     height: 100%;
     transform: rotate(-90deg);
 }
+/* A thin dial rather than a thick donut. */
 .pomo-ring circle {
     fill: none;
-    stroke-width: 8;
+    stroke-width: 3;
 }
 .pomo-ring-track {
     stroke: var(--border-light);
 }
 .pomo-ring-value {
     stroke: var(--pomo-color);
-    stroke-linecap: round;
+    stroke-linecap: butt;
     transition: stroke-dashoffset 0.25s linear;
 }
 .pomo-ring-time {
@@ -93,8 +104,10 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 28px;
-    font-weight: 600;
+    font-family: var(--font-figures);
+    font-stretch: semi-condensed;
+    font-size: 34px;
+    font-weight: 300;
     font-variant-numeric: tabular-nums;
 }
 .pomo-rounds {
@@ -102,10 +115,10 @@
     gap: 6px;
 }
 .pomo-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    border: 1.5px solid var(--pomo-color);
+    width: 10px;
+    height: 3px;
+    border-radius: 0;
+    background: var(--border);
 }
 .pomo-dot.done {
     background: var(--pomo-color);
@@ -152,6 +165,8 @@
 .pomo-field input {
     width: 60px;
     font: inherit;
+    font-family: var(--font-figures);
+    font-stretch: semi-condensed;
     padding: 2px 6px;
     background: var(--bg-input);
     color: var(--text-primary);
@@ -178,13 +193,13 @@
     z-index: 400;
     width: 300px;
     padding: 14px 16px 12px;
-    background: var(--bg-elevated);
+    background: var(--bg-paper);
     color: var(--text-primary);
     border: 1px solid var(--border);
-    border-left: 4px solid var(--pomo-color);
+    border-left: 3px solid var(--pomo-color);
     border-radius: var(--radius-lg);
-    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.25);
-    animation: pomo-in 0.25s ease;
+    box-shadow: var(--shadow-sheet);
+    animation: pomo-in 0.25s var(--ease-out);
 }
 @keyframes pomo-in {
     from {
@@ -193,8 +208,8 @@
     }
 }
 .pomo-notice-title {
-    font-weight: 600;
-    font-size: var(--font-size-md);
+    font-family: var(--font-display);
+    font-size: var(--font-size-lg);
     margin-bottom: 4px;
 }
 .pomo-notice-text {
@@ -218,27 +233,28 @@
     align-items: center;
     gap: 6px;
     min-height: 0;
-    padding: 3px 10px;
-    border-radius: 12px;
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    background: rgba(20, 18, 15, 0.45);
-    color: rgba(255, 255, 255, 0.85);
-    font-size: var(--font-size-sm);
+    padding: 2px 4px;
+    border-radius: 0;
+    border: none;
+    background: transparent;
+    color: var(--comp-text, currentColor);
+    font-family: var(--font-figures);
+    font-stretch: semi-condensed;
+    font-size: var(--font-size-md);
     font-variant-numeric: tabular-nums;
-    opacity: 0.55;
+    opacity: 0.45;
     transition: opacity 0.2s ease;
-    backdrop-filter: blur(6px);
 }
-.pomo-pill:hover {
+.pomo-pill:hover:not(:disabled) {
     opacity: 1;
-    background: rgba(20, 18, 15, 0.7);
+    background: transparent;
 }
 .pomo-pill.paused {
     opacity: 0.8;
 }
 .pomo-pill-dot {
-    width: 8px;
-    height: 8px;
+    width: 7px;
+    height: 7px;
     border-radius: 50%;
     background: var(--pomo-color);
 }

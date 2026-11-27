@@ -383,7 +383,6 @@ export const es: Record<string, string> = {
     "Delete the snapshot “{name}”? This cannot be undone.": "¿Eliminar la instantánea «{name}»? No se puede deshacer.",
     "(deleted document)": "(documento eliminado)",
     "Demonstrates parts, chapters and scenes.": "Muestra partes, capítulos y escenas.",
-    "Description": "Descripción",
     "Dialogue dash: a hyphen and a space at the start of a paragraph become —": "Raya de diálogo: un guion y un espacio al inicio de un párrafo se convierten en —",
     "Document actions": "Acciones del documento",
     "Document targets are set in the Inspector (Metadata tab). Words count as written when you type them; find and replace or restoring a snapshot does not count.": "Los objetivos de cada documento se fijan en el Inspector (pestaña Metadatos). Las palabras cuentan como escritas cuando las tecleas; buscar y reemplazar o restaurar una instantánea no cuenta.",

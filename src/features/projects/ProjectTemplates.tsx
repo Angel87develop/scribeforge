@@ -1,17 +1,15 @@
 /// Project Templates selector — the first-run and new-project window.
 ///
-/// Layout: left category sidebar, centre template grid, right preview pane,
-/// bottom action bar (Open Recent, Open Existing File, Import from Scrivener,
-/// Cancel, Open).
+/// Layout: left category index, centre shelf of template title pages, right
+/// preview set as a title page, bottom action bar (Open Recent, Open Existing
+/// File, Import from Scrivener, Cancel, Open).
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { api, type CategoryDto, type OpenProjectResult, type TemplatePreview } from "../../shared/ipc";
 import { usePreferences } from "../Preferences/preferences";
-import { categoryIcon } from "./categoryIcons";
 import {
     IconClock,
     IconClose,
-    IconDocument,
     IconImport,
     IconOpen,
     IconPlus,
@@ -129,7 +127,8 @@ export function ProjectTemplates({ onProjectOpened, onCancel, startImport = fals
         onProjectOpened();
     };
 
-    const selectedIcon = selectedTemplate ? categoryIcon(selectedTemplate.category) : IconDocument;
+    const categoryLabel = (id: string) =>
+        t(categories.find((c) => c.id === id)?.label ?? id.replace(/-/g, " "));
 
     return (
         <div className="templates-root">
@@ -137,8 +136,8 @@ export function ProjectTemplates({ onProjectOpened, onCancel, startImport = fals
             <div className="templates-body">
                 {/* Sidebar */}
                 <div className="templates-sidebar">
+                    <div className="templates-sidebar-title">{t("New Project")}</div>
                     {categories.map((cat) => {
-                        const Icon = categoryIcon(cat.id);
                         const count = cat.id === activeCategory ? templates.length : null;
                         return (
                             <div
@@ -147,8 +146,7 @@ export function ProjectTemplates({ onProjectOpened, onCancel, startImport = fals
                                 onClick={() => setActiveCategory(cat.id)}
                                 title={t(cat.description)}
                             >
-                                <Icon size={15} className="cat-icon" />
-                                <span>{t(cat.label)}</span>
+                                <span className="cat-label">{t(cat.label)}</span>
                                 {count !== null && <span className="cat-count">{count}</span>}
                             </div>
                         );
@@ -168,20 +166,10 @@ export function ProjectTemplates({ onProjectOpened, onCancel, startImport = fals
                     <SyncTip onChooseFolder={chooseProjectsFolder} />
                     <div className="templates-grid-scroll">
                         {templates.length === 0 ? (
-                            <div
-                                style={{
-                                    color: "var(--text-muted)",
-                                    fontSize: "var(--font-size-sm)",
-                                    fontStyle: "italic",
-                                    padding: "20px",
-                                }}
-                            >
-                                {t("No templates in this category.")}
-                            </div>
+                            <div className="templates-none">{t("No templates in this category.")}</div>
                         ) : (
                             <div className="templates-grid">
                                 {templates.map((tpl) => {
-                                    const Icon = categoryIcon(tpl.category);
                                     const isSelected = selectedTemplate?.id === tpl.id;
                                     return (
                                         <div
@@ -193,15 +181,16 @@ export function ProjectTemplates({ onProjectOpened, onCancel, startImport = fals
                                                 setOverlay("create");
                                             }}
                                         >
-                                            <div className="template-card-icon">
-                                                <Icon size={18} />
+                                            {/* A small title page: the template set like a book. */}
+                                            <div className="template-cover">
+                                                <span className="template-cover-kicker">{categoryLabel(tpl.category)}</span>
+                                                <span className="template-card-name">{t(tpl.name)}</span>
+                                                <span className="template-cover-rule" />
+                                                <span className={`template-card-badge${tpl.has_starter_content ? "" : " empty"}`}>
+                                                    {tpl.has_starter_content ? t("Includes sample content") : t("Empty")}
+                                                </span>
                                             </div>
-                                            <div className="template-card-name">{t(tpl.name)}</div>
                                             <div className="template-card-desc">{t(tpl.description)}</div>
-                                            <div className={`template-card-badge${tpl.has_starter_content ? "" : " empty"}`}>
-                                                <span className="dot" />
-                                                {tpl.has_starter_content ? t("Includes sample content") : t("Empty")}
-                                            </div>
                                         </div>
                                     );
                                 })}
@@ -213,27 +202,11 @@ export function ProjectTemplates({ onProjectOpened, onCancel, startImport = fals
                 {/* Right: preview pane */}
                 <div className="templates-preview">
                     {selectedTemplate ? (
-                        <>
+                        <div className="templates-preview-sheet" key={selectedTemplate.id}>
                             <div className="templates-preview-header">
-                                <div className="templates-preview-icon">
-                                    {(() => {
-                                        const Icon = selectedIcon;
-                                        return <Icon size={24} />;
-                                    })()}
-                                </div>
-                                <div>
-                                    <div className="templates-preview-name">{t(selectedTemplate.name)}</div>
-                                    <div className="templates-preview-category">
-                                        {t(
-                                            categories.find((c) => c.id === selectedTemplate.category)?.label ??
-                                                selectedTemplate.category.replace(/-/g, " "),
-                                        )}
-                                    </div>
-                                </div>
-                            </div>
-                            <div className="templates-preview-section">
-                                <div className="templates-preview-label">{t("Description")}</div>
-                                <div className="templates-preview-text">{t(selectedTemplate.description)}</div>
+                                <div className="templates-preview-category">{categoryLabel(selectedTemplate.category)}</div>
+                                <div className="templates-preview-name">{t(selectedTemplate.name)}</div>
+                                <div className="templates-preview-lead">{t(selectedTemplate.description)}</div>
                             </div>
                             <div className="templates-preview-section">
                                 <div className="templates-preview-label">{t("Preview")}</div>
@@ -247,7 +220,7 @@ export function ProjectTemplates({ onProjectOpened, onCancel, startImport = fals
                                         : t("This template creates an empty project structure.")}
                                 </div>
                             </div>
-                        </>
+                        </div>
                     ) : (
                         <div className="templates-preview-empty">
                             {t("Select a template to see its preview.")}
@@ -259,18 +232,18 @@ export function ProjectTemplates({ onProjectOpened, onCancel, startImport = fals
             {/* Bottom action bar */}
             <div className="templates-actions">
                 <div className="btn-group">
-                    <button onClick={() => setOverlay("recent")}>
+                    <button className="subtle" onClick={() => setOverlay("recent")}>
                         <IconClock size={15} /> {t("Open Recent")}
                     </button>
-                    <button onClick={handleOpenExisting}>
+                    <button className="subtle" onClick={handleOpenExisting}>
                         <IconOpen size={15} /> {t("Open Existing File")}
                     </button>
-                    <button onClick={() => setOverlay("import")}>
+                    <button className="subtle" onClick={() => setOverlay("import")}>
                         <IconImport size={15} /> {t("Import from Scrivener")}
                     </button>
                 </div>
                 <div className="spacer" />
-                <button onClick={onCancel}>
+                <button className="subtle" onClick={onCancel}>
                     <IconClose size={15} /> {t("Cancel")}
                 </button>
                 <button

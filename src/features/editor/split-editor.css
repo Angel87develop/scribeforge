@@ -28,12 +28,16 @@
 }
 .split-pane.active {
     /* Subtle ring to show which pane has the focus without being noisy. */
-    border-color: var(--border-light);
+    border-color: transparent;
+}
+/* With two panes open, the focused one carries the mark on its title. */
+.split-panes:has(> .split-divider) .split-pane.active .editor-titlebar {
+    box-shadow: inset 0 2px 0 var(--mark);
 }
 
 .split-divider {
     flex: 0 0 6px;
-    background: var(--bg-panel);
+    background: var(--bg-chrome);
     position: relative;
     cursor: col-resize;
 }
@@ -73,37 +77,41 @@
     color: var(--warning);
     font-weight: 600;
 }
-/* Bottom toolbar for split controls. */
+/* Bottom toolbar for split controls: words, not buttons; the current
+   layout is underlined with the mark. */
 .split-toolbar {
     display: flex;
     align-items: center;
-    gap: 4px;
-    padding: 4px 10px;
-    background: var(--bg-toolbar);
-    border-top: 1px solid var(--border);
-    min-height: 30px;
+    gap: 2px;
+    padding: 0 10px;
+    background: var(--bg-panel);
+    border-top: 1px solid var(--border-light);
+    min-height: 28px;
     flex-shrink: 0;
 }
 
 .split-tb-btn {
     background: transparent;
-    border: 1px solid var(--border-light);
-    border-radius: var(--radius);
-    padding: 3px 10px;
-    min-height: 22px;
-    font-size: var(--font-size-xs);
-    color: var(--text-secondary);
+    border: none;
+    border-radius: 0;
+    padding: 3px 8px;
+    min-height: 27px;
+    font-size: var(--font-size-sm);
+    color: var(--text-muted);
     cursor: pointer;
+    box-shadow: inset 0 -2px 0 transparent;
 }
 .split-tb-btn:hover:not(:disabled) {
-    background: var(--bg-button-hover);
+    background: transparent;
     color: var(--text-primary);
 }
+.split-tb-btn:active:not(:disabled) {
+    transform: none;
+}
 .split-tb-btn.active {
-    background: var(--bg-row-selected);
+    background: transparent;
     color: var(--text-primary);
-    border-color: var(--border-strong);
-    font-weight: 600;
+    box-shadow: inset 0 -2px 0 var(--mark);
 }
 .split-tb-btn:disabled {
     opacity: 0.4;

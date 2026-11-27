@@ -1,12 +1,14 @@
-/* Format bar (Tiptap-aware, per-pane). */
+/* Format bar (Tiptap-aware, per-pane).
+ * A quiet strip: controls have no chrome until hovered, selects read as
+ * text with a caret, and the active state is a small paper tile. */
 
 .formatbar {
     display: flex;
     align-items: center;
-    gap: 2px;
-    padding: 4px 8px;
+    gap: 1px;
+    padding: 4px 10px;
     background: var(--bg-panel);
-    border-bottom: 1px solid var(--border);
+    border-bottom: 1px solid var(--border-light);
     min-height: 36px;
     flex-shrink: 0;
     overflow-x: auto;
@@ -24,12 +26,13 @@
     background: transparent;
     border: 1px solid transparent;
     border-radius: var(--radius);
-    color: var(--text-primary);
+    color: var(--text-secondary);
     cursor: pointer;
 }
 .fb-btn:hover:not(:disabled) {
-    background: var(--bg-button-hover);
-    border-color: var(--border-light);
+    background: var(--bg-row-hover);
+    border-color: transparent;
+    color: var(--text-primary);
 }
 .fb-btn:active:not(:disabled) {
     background: var(--bg-sidebar-active);
@@ -39,30 +42,37 @@
     cursor: not-allowed;
 }
 .fb-btn.active {
-    background: var(--bg-row-selected);
-    border-color: var(--border-strong);
+    background: var(--bg-paper);
+    border-color: var(--border);
     color: var(--text-primary);
 }
 
 .fb-sep {
     width: 1px;
-    height: 22px;
-    background: var(--separator);
-    margin: 0 4px;
+    height: 14px;
+    background: var(--border);
+    margin: 0 8px;
     flex-shrink: 0;
 }
 
 .fb-select {
     font-family: var(--font-ui);
     font-size: var(--font-size-sm);
-    padding: 3px 5px;
+    padding: 3px 4px;
     min-height: 26px;
-    background: var(--bg-input);
-    border: 1px solid var(--border);
+    background: transparent;
+    border: 1px solid transparent;
     border-radius: var(--radius);
     color: var(--text-primary);
     max-width: 130px;
     cursor: pointer;
+    transition: background 0.12s ease, border-color 0.12s ease;
+}
+.fb-select:hover:not(:disabled),
+.fb-select:focus {
+    background: var(--bg-input);
+    border-color: var(--border);
+    outline: none;
 }
 .fb-style-select {
     min-width: 130px;
@@ -77,10 +87,12 @@
 }
 
 .fb-input {
-    font-family: var(--font-ui);
-    font-size: var(--font-size-sm);
+    font-family: var(--font-figures);
+    font-stretch: semi-condensed;
+    font-variant-numeric: tabular-nums;
+    font-size: var(--font-size-base);
     background: var(--bg-input);
-    border: 1px solid var(--border);
+    border: 1px solid var(--border-light);
     border-radius: var(--radius);
     color: var(--text-primary);
 }
@@ -110,8 +122,8 @@
     cursor: pointer;
 }
 .fb-color-btn:hover:not(:disabled) {
-    background: var(--bg-button-hover);
-    border-color: var(--border-light);
+    background: var(--bg-row-hover);
+    border-color: transparent;
 }
 .fb-color-btn:disabled {
     opacity: 0.4;
@@ -143,10 +155,10 @@
     position: fixed;
     z-index: 90;
     background: var(--bg-elevated);
-    border: 1px solid var(--border-strong);
-    border-radius: var(--radius);
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.16);
-    padding: 8px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-float);
+    padding: 10px;
     display: flex;
     flex-direction: column;
     gap: 8px;

@@ -175,7 +175,7 @@ export function PomodoroNotice() {
         const breakMin = s.phase === "long" ? s.settings.longMin : s.settings.shortMin;
         return (
             <div className="pomo-notice phase-focus" role="status">
-                <div className="pomo-notice-title">🍅 {t("Pomodoro done!")}</div>
+                <div className="pomo-notice-title">{t("Pomodoro done!")}</div>
                 <div className="pomo-notice-text">
                     {s.finished?.words != null
                         ? tn(s.finished.words, "You wrote {n} word.", "You wrote {n} words.")

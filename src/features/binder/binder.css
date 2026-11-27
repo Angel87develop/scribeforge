@@ -1,11 +1,16 @@
-/* Binder tree styling. */
+/* Binder tree styling.
+ *
+ * The binder reads like a table of contents: the three roots (Manuscript,
+ * Research, Trash) are set as serif section heads with air above them, the
+ * documents below as plain lines. The selected item is pulled out as a
+ * strip of paper with the mark at its edge. */
 
 .binder-root {
     /* Fills the resizable wrapper set by the workspace. */
     width: 100%;
     min-width: 0;
     background: var(--bg-sidebar);
-    border-right: 1px solid var(--border);
+    border-right: 1px solid var(--border-light);
     display: flex;
     flex-direction: column;
     flex-shrink: 0;
@@ -17,58 +22,89 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 6px 8px 6px 12px;
-    border-bottom: 1px solid var(--border-light);
+    padding: 10px 8px 6px 14px;
     flex-shrink: 0;
 }
 .binder-header-title {
-    font-size: var(--font-size-xs);
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.6px;
-    color: var(--text-muted);
+    font-family: var(--font-display);
+    font-size: 16px;
+    font-style: italic;
+    color: var(--text-primary);
 }
 .binder-header-actions {
     display: flex;
-    gap: 2px;
+    gap: 0;
 }
 .binder-header-btn {
     padding: 3px;
     min-height: 24px;
+    min-width: 24px;
     display: flex;
     align-items: center;
     justify-content: center;
     border-radius: var(--radius);
+    color: var(--text-muted);
+}
+.binder-header-btn:hover:not(:disabled) {
+    color: var(--text-primary);
 }
 
 .binder-tree {
     flex: 1 1 auto;
     overflow-y: auto;
-    padding: 4px 0;
+    padding: 2px 0 16px;
     min-height: 0;
 }
 
 .binder-row {
+    position: relative;
     display: flex;
     align-items: center;
     gap: 4px;
-    padding: 4px 8px;
-    padding-right: 6px;
+    padding: 3px 8px;
+    padding-right: 10px;
     cursor: pointer;
     user-select: none;
     color: var(--text-sidebar);
     font-size: var(--font-size-base);
-    border-left: 2px solid transparent;
-    transition: background 0.06s ease;
+    transition: background 0.1s ease;
     min-height: 26px;
 }
 .binder-row:hover {
     background: var(--bg-sidebar-hover);
 }
 .binder-row.selected {
-    background: var(--bg-row-selected);
-    border-left-color: var(--accent);
+    background: var(--bg-paper);
+    color: var(--text-primary);
+    box-shadow: inset 0 1px 0 var(--border-light), inset 0 -1px 0 var(--border-light);
 }
+.binder-row.selected::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background: var(--mark);
+}
+
+/* Roots: section heads of the table of contents. */
+.binder-row.root {
+    margin-top: 10px;
+    min-height: 30px;
+}
+.binder-tree > div:first-child > .binder-row.root {
+    margin-top: 0;
+}
+.binder-row.root .binder-title {
+    font-family: var(--font-display);
+    font-size: 15px;
+    color: var(--text-primary);
+}
+.binder-row.root .binder-icon {
+    color: var(--text-muted);
+}
+
 .binder-row.in-trash {
     opacity: 0.7;
     font-style: italic;
@@ -91,7 +127,7 @@
 }
 .binder-row.drop-into,
 .outliner-row.drop-into {
-    background: var(--bg-sidebar-hover);
+    background: var(--mark-wash);
     box-shadow: inset 0 0 0 1px var(--accent);
 }
 
@@ -105,12 +141,13 @@
     flex-shrink: 0;
 }
 .binder-icon {
-    color: var(--text-secondary);
+    color: var(--text-muted);
     flex-shrink: 0;
-    margin-right: 2px;
+    margin-right: 3px;
 }
+.binder-row:hover .binder-icon,
 .binder-row.selected .binder-icon {
-    color: var(--text-primary);
+    color: var(--text-secondary);
 }
 .binder-title {
     flex: 1 1 auto;
@@ -118,15 +155,20 @@
     overflow: hidden;
     text-overflow: ellipsis;
 }
+/* Word counts sit flush right in narrow figures, no chip behind them. */
 .binder-words {
-    font-size: 10px;
+    font-family: var(--font-figures);
+    font-stretch: semi-condensed;
+    font-variant-numeric: tabular-nums;
+    font-size: var(--font-size-xs);
     color: var(--text-muted);
     flex-shrink: 0;
-    background: var(--bg-panel);
-    padding: 0 4px;
-    border-radius: 6px;
-    min-width: 24px;
-    text-align: center;
+    min-width: 28px;
+    text-align: right;
+    margin-left: 2px;
+}
+.binder-row.selected .binder-words {
+    color: var(--text-secondary);
 }
 
 .binder-rename-input {
@@ -135,7 +177,7 @@
     font-size: var(--font-size-base);
     padding: 1px 4px;
     margin: 0;
-    border-radius: 3px;
+    border-radius: 2px;
 }
 
 /* Context menu. */
@@ -147,44 +189,58 @@
 .ctx-menu {
     position: fixed;
     z-index: 91;
-    background: var(--bg-elevated);
-    border: 1px solid var(--border-strong);
-    border-radius: var(--radius);
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
-    padding: 4px;
-    min-width: 180px;
+    background: var(--bg-paper);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-float);
+    padding: 5px 0;
+    min-width: 190px;
     display: flex;
     flex-direction: column;
+    animation: sf-drop 0.12s var(--ease-out);
 }
 .ctx-item {
+    position: relative;
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 9px;
     width: 100%;
     text-align: left;
     background: transparent;
     border: none;
-    border-radius: var(--radius);
-    padding: 5px 10px;
+    border-radius: 0;
+    padding: 4px 14px;
     min-height: 26px;
     font-size: var(--font-size-base);
     color: var(--text-primary);
     cursor: pointer;
 }
-.ctx-item:hover {
-    background: var(--bg-row-selected);
+.ctx-item:hover:not(:disabled) {
+    background: var(--bg-row-hover);
+}
+.ctx-item:hover:not(:disabled)::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 5px;
+    bottom: 5px;
+    width: 2px;
+    background: var(--mark);
+}
+.ctx-item:active:not(:disabled) {
+    transform: none;
 }
 .ctx-item-icon {
     display: flex;
     align-items: center;
-    color: var(--text-secondary);
+    color: var(--text-muted);
 }
 /* Items with a nested menu ("Change Icon" and its groups). */
 .ctx-flyout {
     position: relative;
 }
 .ctx-flyout.open > .ctx-item {
-    background: var(--bg-row-selected);
+    background: var(--bg-row-hover);
 }
 .ctx-item-arrow {
     margin-left: auto;
@@ -201,7 +257,7 @@
 .ctx-sep {
     height: 1px;
     background: var(--separator);
-    margin: 4px 8px;
+    margin: 5px 14px;
 }
 
 /* Resizer between binder and editor. */
@@ -210,11 +266,11 @@
     cursor: col-resize;
     background: transparent;
     flex-shrink: 0;
-    transition: background 0.1s ease;
+    transition: background 0.15s ease;
 }
 .binder-resizer:hover,
 .binder-resizer.active {
-    background: var(--accent);
+    background: color-mix(in srgb, var(--accent) 55%, transparent);
 }
 /* A wider grab area than the 4px line, spilling over both neighbours. */
 .binder-resizer {

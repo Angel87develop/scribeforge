@@ -97,25 +97,25 @@ export function StatusBar({
                     )}
                 </button>
             )}
-            {project.dirty && <span className="status-dirty">● {t("Unsaved changes")}</span>}
+            {project.dirty && <span className="status-dirty">{t("Unsaved changes")}</span>}
             {openElsewhere !== null && !readOnly && (
                 <span className="status-sync-warn" title={t("Writing on both at once may mean choosing between versions later.")}>
-                    ⚠ {t("Also open on {device}", { device: deviceLabel(openElsewhere) })}
+                    {t("Also open on {device}", { device: deviceLabel(openElsewhere) })}
                 </span>
             )}
             {syncStatus && (
                 <span
-                    className="status-sync"
+                    className={`status-sync ${syncStatus.provider ? "cloud" : "local"}`}
                     title={
                         syncStatus.provider
                             ? t("Your cloud app copies this folder to your other computers.")
                             : t("This folder is not synced: the project is only on this computer.")
                     }
                 >
-                    {syncStatus.provider ? `☁ ${providerFolderLabel(syncStatus.provider)}` : `💻 ${t("Only on this computer")}`}
+                    {syncStatus.provider ? providerFolderLabel(syncStatus.provider) : t("Only on this computer")}
                 </span>
             )}
-            <span>{project.path}</span>
+            <span className="status-path" title={project.path}>{project.path}</span>
         </div>
     );
 }

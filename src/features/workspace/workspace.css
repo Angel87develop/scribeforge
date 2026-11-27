@@ -1,4 +1,5 @@
-/* Workspace styling (Phase 2 minimal; expanded in Phase 4). */
+/* Workspace frame, the welcome screen, the folder overview and search
+   results. The panels themselves are styled in their own features. */
 
 .ws-root {
     display: flex;
@@ -12,9 +13,12 @@
     display: flex;
     align-items: center;
     justify-content: center;
+    gap: 10px;
     height: 100%;
     color: var(--text-secondary);
-    font-size: var(--font-size-md);
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: var(--font-size-lg);
 }
 
 .ws-error {
@@ -237,41 +241,58 @@ body.col-resizing * {
     margin: 2em 0;
 }
 
-/* Welcome screen */
+/* Welcome screen: the wordmark set large and off-centre, like the half-title
+   of a book, with the actions under a short rule. */
 .welcome-root {
     display: flex;
-    flex-direction: column;
     align-items: center;
-    justify-content: center;
     height: 100%;
-    background: var(--bg-window);
-    gap: 20px;
+    background: var(--bg-desk);
+    padding: 0 max(24px, 12vw);
 }
-.welcome-icon {
-    width: 72px;
-    height: 72px;
-    border-radius: var(--radius-lg);
-    background: var(--bg-button-primary);
-    color: var(--text-on-primary);
+.welcome-block {
     display: flex;
-    align-items: center;
-    justify-content: center;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 18px;
+    max-width: 460px;
+    margin-top: -6vh;
 }
 .welcome-title {
-    font-size: 24px;
-    font-weight: 600;
+    font-family: var(--font-display);
+    font-size: clamp(40px, 6vw, 64px);
+    line-height: 1;
+    letter-spacing: -0.01em;
     color: var(--text-primary);
 }
-.welcome-text {
-    font-size: var(--font-size-md);
+.welcome-title em {
     color: var(--text-secondary);
-    text-align: center;
-    max-width: 360px;
+}
+.welcome-mark {
+    color: var(--mark);
+    margin-right: 0.08em;
+}
+.welcome-text {
+    font-family: var(--font-display-small);
+    font-size: var(--font-size-lg);
+    line-height: 1.5;
+    color: var(--text-secondary);
+    padding-top: 18px;
+    border-top: 1px solid var(--border-strong);
 }
 .welcome-actions {
     display: flex;
-    gap: 10px;
-    margin-top: 8px;
+    gap: 8px;
+    margin-top: 6px;
+}
+.welcome-actions button {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+}
+.welcome-actions button.primary {
+    padding: 6px 18px;
+    min-height: 34px;
 }
 
 /* Folder overview */
@@ -288,8 +309,9 @@ body.col-resizing * {
     align-items: flex-start;
 }
 .folder-overview-header h1 {
-    font-family: var(--font-ui);
-    font-size: 24px;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 30px;
     color: var(--text-primary);
 }
 .folder-overview-header p {
@@ -299,16 +321,14 @@ body.col-resizing * {
 .folder-overview-list {
     display: flex;
     flex-direction: column;
-    gap: 1px;
+    border-top: 1px solid var(--border-light);
 }
 .folder-overview-item {
     display: flex;
-    align-items: center;
+    align-items: baseline;
     justify-content: space-between;
-    padding: 10px 14px;
-    background: var(--bg-panel);
-    border: 1px solid var(--border-light);
-    border-radius: var(--radius);
+    padding: 10px 2px;
+    border-bottom: 1px solid var(--border-light);
 }
 .folder-overview-item-title {
     font-size: var(--font-size-base);
@@ -329,14 +349,22 @@ body.col-resizing * {
     overflow-y: auto;
 }
 .search-result {
-    padding: 8px 10px;
-    border-radius: var(--radius);
+    position: relative;
+    padding: 8px 10px 8px 12px;
     cursor: pointer;
-    border: 1px solid transparent;
+    border-bottom: 1px solid var(--border-light);
 }
 .search-result:hover {
     background: var(--bg-row-hover);
-    border-color: var(--border-light);
+}
+.search-result:hover::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 8px;
+    bottom: 8px;
+    width: 2px;
+    background: var(--mark);
 }
 .search-result-title {
     font-size: var(--font-size-base);
@@ -347,17 +375,71 @@ body.col-resizing * {
     gap: 8px;
 }
 .search-result-field {
-    font-size: 10px;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
+    font-size: var(--font-size-xs);
+    font-weight: 400;
+    font-style: italic;
     color: var(--text-muted);
-    background: var(--bg-sidebar);
-    padding: 1px 6px;
-    border-radius: 8px;
 }
 .search-result-excerpt {
-    font-size: var(--font-size-sm);
+    font-family: var(--font-display-small);
+    font-size: var(--font-size-base);
     color: var(--text-secondary);
     margin-top: 2px;
-    line-height: 1.4;
+    line-height: 1.45;
+}
+
+/* ---- Narrow windows (phones, split screens) ----
+ * Side by side, the binder and inspector would leave the page no room.
+ * Below 760px the three panels stack instead: binder, page, inspector,
+ * in one scrolling column. The panel widths set inline by the workspace
+ * are overridden only here. */
+@media (max-width: 760px) {
+    .menubar {
+        flex-wrap: wrap;
+        height: auto;
+        min-height: 26px;
+    }
+    .ws-body {
+        flex-direction: column;
+        overflow-y: auto;
+    }
+    .ws-body > div[style] {
+        width: auto !important;
+        flex-shrink: 0 !important;
+    }
+    .ws-body > div[style]:has(> .binder-root) {
+        height: 34vh !important;
+    }
+    .ws-body > div[style]:has(> .inspector-root) {
+        height: 44vh !important;
+    }
+    .binder-resizer,
+    .inspector-resizer {
+        display: none;
+    }
+    .ws-body > .split-editor-root {
+        flex: 0 0 auto;
+        height: 72vh;
+    }
+    .binder-root {
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+    }
+    .inspector-root {
+        border-left: none;
+        border-top: 1px solid var(--border);
+    }
+    .rt-editor-content {
+        padding: 28px 20px 100px;
+    }
+    .rt-editor-host .rt-editor-content {
+        border: none;
+    }
+    .status-bar .status-path {
+        display: none;
+    }
+    .status-bar {
+        overflow-x: auto;
+        gap: 12px;
+    }
 }

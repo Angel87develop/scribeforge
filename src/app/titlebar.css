@@ -1,4 +1,6 @@
-/* The app's own title bar (components/TitleBar.tsx). */
+/* The app's own title bar (components/TitleBar.tsx).
+ * It shares the chrome tone with the menu bar and toolbar below it, so the
+ * three read as one band; only the toolbar closes it with a hairline. */
 
 .app-frame {
     display: flex;
@@ -18,44 +20,39 @@
     justify-content: space-between;
     height: 34px;
     flex-shrink: 0;
-    background: var(--bg-toolbar);
-    border-bottom: 1px solid var(--separator);
-    /* A thin accent line along the top edge. */
-    box-shadow: inset 0 2px 0 var(--accent);
+    background: var(--bg-chrome);
     -webkit-user-select: none;
     user-select: none;
 }
 
 .titlebar-brand {
     display: flex;
-    align-items: center;
-    gap: 9px;
-    padding: 0 14px;
+    align-items: baseline;
+    gap: 7px;
+    padding: 0 16px;
     flex: 1 1 auto;
     min-width: 0;
+    align-self: center;
 }
-.titlebar-logo {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 22px;
-    height: 22px;
-    border-radius: 6px;
-    color: var(--text-on-primary);
-    background: linear-gradient(135deg, var(--accent-hover), var(--accent) 55%, var(--focus-ring));
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+/* The brand mark is a pilcrow set in the signature colour. */
+.titlebar-mark {
+    font-family: var(--font-display);
+    font-size: 19px;
+    line-height: 1;
+    color: var(--mark);
+    transform: translateY(1px);
     flex-shrink: 0;
 }
 .titlebar-name {
-    font-family: var(--font-editor);
-    font-size: 15px;
-    letter-spacing: 0.02em;
+    font-family: var(--font-display);
+    font-size: 16px;
+    letter-spacing: 0.005em;
     color: var(--text-primary);
     white-space: nowrap;
 }
 .titlebar-name-accent {
-    font-weight: 700;
-    color: var(--accent);
+    font-style: italic;
+    color: var(--text-secondary);
 }
 
 .titlebar-controls {
@@ -65,6 +62,7 @@
 .titlebar-btn {
     width: 46px;
     height: 100%;
+    min-height: 0;
     padding: 0;
     border: none;
     border-radius: 0;
@@ -86,18 +84,19 @@
 .titlebar-btn.close svg {
     shape-rendering: geometricPrecision;
 }
-.titlebar-btn:hover {
-    background: var(--bg-button-hover);
+.titlebar-btn:hover:not(:disabled) {
+    background: var(--bg-row-hover);
     color: var(--text-primary);
 }
-.titlebar-btn:active {
+.titlebar-btn:active:not(:disabled) {
     background: var(--bg-sidebar-active);
+    transform: none;
 }
-.titlebar-btn.close:hover {
+.titlebar-btn.close:hover:not(:disabled) {
     background: #c42b1c;
     color: #ffffff;
 }
-.titlebar-btn.close:active {
+.titlebar-btn.close:active:not(:disabled) {
     background: #a52518;
     color: #ffffff;
 }
@@ -107,12 +106,8 @@
 
 .titlebar.inactive .titlebar-name,
 .titlebar.inactive .titlebar-btn {
-    opacity: 0.55;
+    opacity: 0.5;
 }
-.titlebar.inactive .titlebar-logo {
-    filter: grayscale(0.6);
-    opacity: 0.7;
-}
-.titlebar.inactive {
-    box-shadow: inset 0 2px 0 var(--border-strong);
+.titlebar.inactive .titlebar-mark {
+    color: var(--text-muted);
 }

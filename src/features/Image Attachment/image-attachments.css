@@ -58,11 +58,9 @@
 }
 
 .img-att-label {
-    font-size: var(--font-size-xs);
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    color: var(--text-muted);
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    color: var(--text-secondary);
 }
 
 .img-att-add-btn {
@@ -221,11 +219,11 @@
 .img-ctx-menu {
     position: fixed;
     z-index: 95;
-    background: var(--bg-elevated);
-    border: 1px solid var(--border-strong);
-    border-radius: var(--radius);
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
-    padding: 4px;
+    background: var(--bg-paper);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-float);
+    padding: 5px 0;
     min-width: 180px;
     display: flex;
     flex-direction: column;
@@ -277,10 +275,10 @@
     flex-direction: column;
     max-width: 92vw;
     max-height: 92vh;
-    background: var(--bg-elevated);
-    border: 1px solid var(--border-strong);
+    background: var(--bg-paper);
+    border: 1px solid var(--border);
     border-radius: var(--radius-lg);
-    box-shadow: 0 12px 48px rgba(0, 0, 0, 0.4);
+    box-shadow: var(--shadow-sheet);
     overflow: hidden;
 }
 

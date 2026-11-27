@@ -1,54 +1,78 @@
 /* ScribeForge global stylesheet.
  *
- * Design system: a desktop writing application aesthetic.
- * - Light theme with warm-neutral surfaces (not pure white).
- * - Compact, information-dense controls.
- * - System-native font stacks.
- * - Discrete separators, no excessive shadows.
- * - Consistent focus rings for keyboard accessibility.
+ * Art direction: a writer's working desk.
+ * - Two materials. Paper is where writing and content live (the page, open
+ *   dialogs, the selected binder item); the desk and its chrome around it
+ *   stay quieter and a step darker.
+ * - Ink for text, graphite for everything secondary, and one signature
+ *   colour: a vermilion "correction pencil" kept for marks (selection rules,
+ *   progress, the caret of attention), never for large fills.
+ * - Three voices of type: a serif with optical sizes for names and titles,
+ *   the system UI face for controls, and a narrow DIN-like face for figures
+ *   (word counts, dates, timers) so numbers read like an instrument.
+ * - Hairlines instead of boxes, small radii, shadows only on things that
+ *   float above the desk.
+ *
+ * The variable names below are shared with the automatic wallpaper theme
+ * (see features/preferences/wallpaper.ts), which overrides them inline.
+ * New tokens are aliases of those so the automatic theme keeps working.
  */
 
 :root {
     /* Surfaces */
-    --bg-window: #ece9e2;
-    --bg-panel: #f7f5f0;
-    --bg-elevated: #ffffff;
-    --bg-sidebar: #e4e0d8;
-    --bg-sidebar-hover: #d8d3c9;
-    --bg-sidebar-active: #c9bda4;
-    --bg-row-hover: #eae5db;
-    --bg-row-selected: #d6c8a8;
-    --bg-input: #ffffff;
-    --bg-button: #e8e3d8;
-    --bg-button-hover: #ddd6c5;
-    --bg-button-primary: #6b5b3e;
-    --bg-button-primary-hover: #574930;
-    --bg-button-danger: #b5462f;
-    --bg-toolbar: #e0dccf;
+    --bg-window: #e2ded6;
+    --bg-panel: #f2efe9;
+    --bg-elevated: #fffdf8;
+    --bg-sidebar: #eceae4;
+    --bg-sidebar-hover: #e2dfd7;
+    --bg-sidebar-active: #d6d2c8;
+    --bg-row-hover: #ebe8e1;
+    --bg-row-selected: #e3dfd6;
+    --bg-input: #fffdf8;
+    --bg-button: #f7f5f0;
+    --bg-button-hover: #ebe8e1;
+    --bg-button-primary: #24211d;
+    --bg-button-primary-hover: #3a352f;
+    --bg-button-danger: #a3321f;
+    --bg-toolbar: #e6e3dc;
 
     /* Text */
-    --text-primary: #2b2620;
-    --text-secondary: #6b6356;
-    --text-muted: #8a8270;
-    --text-on-primary: #f5f1e8;
-    --text-sidebar: #3a342a;
+    --text-primary: #1f1c18;
+    --text-secondary: #5c564d;
+    --text-muted: #8a8378;
+    --text-on-primary: #fbf8f1;
+    --text-sidebar: #2c2823;
 
     /* Borders and separators */
-    --border: #c8c0ad;
-    --border-light: #dcd5c4;
-    --border-strong: #a89d80;
-    --separator: #d2cab8;
+    --border: #cfcac0;
+    --border-light: #dfdbd2;
+    --border-strong: #aaa499;
+    --separator: #d7d3ca;
 
     /* Accents */
-    --accent: #6b5b3e;
-    --accent-hover: #574930;
-    --focus-ring: #8a7a52;
-    --danger: #b5462f;
-    --success: #4a7a3a;
-    --warning: #b07d20;
+    --accent: #b5412a;
+    --accent-hover: #963421;
+    --focus-ring: #b5412a;
+    --danger: #a3321f;
+    --success: #3f6b3a;
+    --warning: #9a6a12;
+
+    /* Aliases that follow the automatic theme. */
+    --bg-paper: var(--bg-elevated);
+    --bg-chrome: var(--bg-toolbar);
+    --bg-desk: var(--bg-window);
+    --ink: var(--text-primary);
+    --mark: var(--accent);
+    /* A faint wash of the signature colour for marked rows. */
+    --mark-wash: color-mix(in srgb, var(--accent) 9%, transparent);
 
     /* Typography */
-    --font-ui: "Segoe UI", "SF Pro Text", "Helvetica Neue", system-ui, sans-serif;
+    --font-ui: "Segoe UI Variable Text", "Segoe UI", -apple-system, BlinkMacSystemFont, "SF Pro Text",
+        "Helvetica Neue", system-ui, sans-serif;
+    --font-display: "Sitka Heading", "Sitka Text", "Iowan Old Style", "Charter", "Palatino Linotype",
+        Georgia, serif;
+    --font-display-small: "Sitka Small", "Sitka Text", "Iowan Old Style", "Charter", Georgia, serif;
+    --font-figures: "Bahnschrift", "DIN Alternate", "Avenir Next Condensed", "Segoe UI", sans-serif;
     --font-editor: "Georgia", "Iowan Old Style", "Palatino Linotype", serif;
     --font-mono: "Cascadia Code", "Consolas", "Menlo", monospace;
     --font-size-xs: 11px;
@@ -56,43 +80,61 @@
     --font-size-base: 13px;
     --font-size-md: 14px;
     --font-size-lg: 16px;
-    --font-size-xl: 20px;
+    --font-size-xl: 21px;
 
     /* Layout */
-    --radius: 4px;
-    --radius-lg: 6px;
+    --radius: 3px;
+    --radius-lg: 4px;
     --toolbar-height: 40px;
     --statusbar-height: 26px;
     --sidebar-width: 220px;
+
+    /* Elevation: only for things that float above the desk. */
+    --shadow-float: 0 1px 1px rgba(31, 24, 16, 0.06), 0 6px 18px -6px rgba(31, 24, 16, 0.22);
+    --shadow-sheet: 0 1px 2px rgba(31, 24, 16, 0.08), 0 22px 48px -16px rgba(31, 24, 16, 0.38);
+    --scrim: rgba(36, 31, 25, 0.38);
+
+    --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
-/* Dark theme (prepared for Phase 6; applied via [data-theme="dark"]). */
+/* Dark theme: a night desk. Paper becomes warm charcoal, the mark an ember. */
 [data-theme="dark"] {
-    --bg-window: #1e1d1a;
-    --bg-panel: #26251f;
-    --bg-elevated: #2d2c25;
-    --bg-sidebar: #1a1916;
-    --bg-sidebar-hover: #2a2922;
-    --bg-sidebar-active: #3a352a;
-    --bg-row-hover: #2d2c25;
-    --bg-row-selected: #4a4030;
-    --bg-input: #2d2c25;
-    --bg-button: #35342c;
-    --bg-button-hover: #3f3e34;
-    --bg-button-primary: #8a7a52;
-    --bg-button-primary-hover: #9a8a62;
-    --bg-toolbar: #232220;
+    --bg-window: #141311;
+    --bg-panel: #1f1e1b;
+    --bg-elevated: #262522;
+    --bg-sidebar: #1b1a18;
+    --bg-sidebar-hover: #262421;
+    --bg-sidebar-active: #302e2a;
+    --bg-row-hover: #2a2825;
+    --bg-row-selected: #33302b;
+    --bg-input: #1d1c1a;
+    --bg-button: #2a2825;
+    --bg-button-hover: #34322d;
+    --bg-button-primary: #ebe4d6;
+    --bg-button-primary-hover: #fffaf0;
+    --bg-toolbar: #191816;
 
-    --text-primary: #e4ddd0;
-    --text-secondary: #a8a090;
-    --text-muted: #7a7265;
-    --text-on-primary: #1e1d1a;
-    --text-sidebar: #c8c0a8;
+    --text-primary: #ebe5da;
+    --text-secondary: #ada597;
+    --text-muted: #7d766b;
+    --text-on-primary: #1b1a18;
+    --text-sidebar: #d6cfc2;
 
-    --border: #3a3830;
-    --border-light: #2e2d26;
-    --border-strong: #4a4738;
-    --separator: #2e2d26;
+    --border: #3a3732;
+    --border-light: #2e2c28;
+    --border-strong: #4d4942;
+    --separator: #2f2d29;
+
+    --accent: #e0805c;
+    --accent-hover: #ea9676;
+    --focus-ring: #e0805c;
+    --danger: #e07a64;
+    --success: #8fbf7f;
+    --warning: #d9a548;
+
+    --shadow-float: 0 1px 1px rgba(0, 0, 0, 0.3), 0 8px 22px -6px rgba(0, 0, 0, 0.6);
+    --shadow-sheet: 0 1px 2px rgba(0, 0, 0, 0.4), 0 24px 56px -12px rgba(0, 0, 0, 0.7);
+    --scrim: rgba(0, 0, 0, 0.5);
 }
 
 /* Wallpaper behind the interface (see services/wallpaper.ts). The large
@@ -139,6 +181,11 @@ body {
     -moz-osx-font-smoothing: grayscale;
     user-select: none;
     line-height: 1.4;
+    font-feature-settings: "kern" 1;
+}
+
+::selection {
+    background: color-mix(in srgb, var(--accent) 24%, transparent);
 }
 
 /* Focus visibility for keyboard navigation. */
@@ -147,6 +194,9 @@ body {
     outline-offset: 1px;
 }
 
+/* ---- Buttons ----
+ * Default: paper with a hairline. Primary: solid ink. Subtle: no chrome at
+ * all until hovered. Pressing nudges the button down a pixel. */
 button {
     -webkit-appearance: none;
     appearance: none;
@@ -156,22 +206,24 @@ button {
     border: 1px solid var(--border);
     background: var(--bg-button);
     color: var(--text-primary);
-    padding: 5px 14px;
+    padding: 4px 12px;
     border-radius: var(--radius);
     min-height: 28px;
-    transition: background 0.08s ease, border-color 0.08s ease;
+    line-height: 1.2;
+    transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
 }
 
 button:hover:not(:disabled) {
     background: var(--bg-button-hover);
+    border-color: var(--border-strong);
 }
 
 button:active:not(:disabled) {
-    background: var(--bg-sidebar-active);
+    transform: translateY(1px);
 }
 
 button:disabled {
-    opacity: 0.45;
+    opacity: 0.4;
     cursor: not-allowed;
 }
 
@@ -200,8 +252,10 @@ button.subtle {
 
 button.subtle:hover:not(:disabled) {
     background: var(--bg-row-hover);
+    border-color: transparent;
 }
 
+/* ---- Text fields: a hairline that darkens, and the mark on focus ---- */
 input[type="text"],
 input[type="text"]:focus,
 textarea {
@@ -217,33 +271,64 @@ textarea {
     padding: 5px 8px;
     color: var(--text-primary);
     width: 100%;
+    transition: border-color 0.12s ease, box-shadow 0.12s ease;
+}
+
+input[type="text"]:hover,
+textarea:hover {
+    border-color: var(--border-strong);
 }
 
 input[type="text"]:focus,
 textarea:focus {
     border-color: var(--focus-ring);
     outline: none;
-    box-shadow: 0 0 0 1px var(--focus-ring);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus-ring) 16%, transparent);
 }
 
-/* Scrollbars styled to match the desktop app. */
+input::placeholder,
+textarea::placeholder {
+    color: var(--text-muted);
+}
+
+input[type="checkbox"],
+input[type="radio"],
+input[type="range"] {
+    accent-color: var(--accent);
+}
+
+/* Scrollbars: a thin graphite thread that only thickens on hover. */
 ::-webkit-scrollbar {
-    width: 12px;
-    height: 12px;
+    width: 11px;
+    height: 11px;
 }
 
 ::-webkit-scrollbar-track {
-    background: var(--bg-panel);
+    background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
-    background: var(--border-strong);
+    background: color-mix(in srgb, var(--text-primary) 18%, transparent);
     border-radius: 6px;
-    border: 3px solid var(--bg-panel);
+    border: 4px solid transparent;
+    background-clip: padding-box;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-    background: var(--accent);
+    background: color-mix(in srgb, var(--text-primary) 38%, transparent);
+    border-width: 3px;
+    background-clip: padding-box;
+}
+
+::-webkit-scrollbar-corner {
+    background: transparent;
+}
+
+/* Figures: word counts, dates and timers share one narrow face. */
+.figures {
+    font-family: var(--font-figures);
+    font-stretch: semi-condensed;
+    font-variant-numeric: tabular-nums;
 }
 
 /* Utility classes. */
@@ -275,4 +360,13 @@ textarea:focus {
     height: 100%;
     width: 100%;
     background: var(--bg-window);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+    }
 }

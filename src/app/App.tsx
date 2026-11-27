@@ -10,7 +10,7 @@ import { useState } from "react";
 import { api } from "../shared/ipc";
 import { ProjectTemplates } from "../features/Projects/ProjectTemplates";
 import { Workspace } from "../features/Workspace/Workspace";
-import { IconBook, IconPlus } from "../shared/ui/Icons";
+import { IconPlus } from "../shared/ui/Icons";
 import { t, useLanguage } from "../shared/i18n";
 
 type View = "templates" | "workspace" | "welcome";
@@ -49,21 +49,23 @@ export default function App() {
         );
     }
 
-    // Welcome / idle screen.
+    // Welcome / idle screen: an empty desk with the wordmark set large.
     return (
         <div className="welcome-root">
-            <div className="welcome-icon">
-                <IconBook size={40} />
-            </div>
-            <div className="welcome-title">ScribeForge</div>
-            <div className="welcome-text">
-                {t("No project is open. Create a new project or open an existing one to begin writing.")}
-            </div>
-            <div className="welcome-actions">
-                <button className="primary" onClick={() => setView("templates")}>
-                    <IconPlus size={15} /> {t("New Project")}
-                </button>
-                <button onClick={() => api.quitApp()}>{t("Quit")}</button>
+            <div className="welcome-block">
+                <div className="welcome-title">
+                    <span className="welcome-mark" aria-hidden="true">¶</span>
+                    Scribe<em>Forge</em>
+                </div>
+                <div className="welcome-text">
+                    {t("No project is open. Create a new project or open an existing one to begin writing.")}
+                </div>
+                <div className="welcome-actions">
+                    <button className="primary" onClick={() => setView("templates")}>
+                        <IconPlus size={15} /> {t("New Project")}
+                    </button>
+                    <button className="subtle" onClick={() => api.quitApp()}>{t("Quit")}</button>
+                </div>
             </div>
         </div>
     );

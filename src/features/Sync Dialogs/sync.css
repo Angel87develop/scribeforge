@@ -31,8 +31,8 @@
 }
 
 .sync-items {
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
     margin: 4px 0 12px;
 }
 .sync-item + .sync-item,
@@ -94,8 +94,9 @@
     margin: 6px 0 8px;
 }
 .sync-help-tabs button.active {
-    background: var(--bg-row-selected);
+    background: var(--mark-wash);
     border-color: var(--accent);
+    color: var(--text-primary);
 }
 .sync-help-steps {
     margin: 0 0 12px;
@@ -103,28 +104,36 @@
     line-height: 1.6;
 }
 
-/* First-run card on the project selector. */
+/* First-run note on the project selector. Set as a note in the margin of
+   the page rather than an alert box: a rule in the mark colour, the
+   question in serif italic, the actions inline after the text. */
 .sync-tip {
-    margin: 0 20px 12px;
-    padding: 12px 14px;
-    border: 1px solid var(--border);
-    border-left: 3px solid var(--accent);
-    border-radius: var(--radius);
-    background: var(--bg-elevated);
+    margin: 2px 32px 18px;
+    padding: 2px 0 2px 16px;
+    border-left: 2px solid var(--mark);
+    max-width: 760px;
 }
 .sync-tip-title {
-    font-weight: 600;
-    margin-bottom: 4px;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: var(--font-size-lg);
+    color: var(--text-primary);
+    margin-bottom: 3px;
 }
 .sync-tip-text {
     color: var(--text-secondary);
-    font-size: var(--font-size-sm);
+    font-size: var(--font-size-base);
+    line-height: 1.5;
     margin-bottom: 10px;
 }
 .sync-tip-actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
+    align-items: center;
+    gap: 6px;
+}
+.sync-tip-actions button.subtle {
+    color: var(--text-muted);
 }
 
 /* Workspace: read-only banner and new-version notice above the editor. */
@@ -132,9 +141,10 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 6px 12px;
-    background: var(--bg-elevated);
+    padding: 6px 14px;
+    background: color-mix(in srgb, var(--warning) 10%, var(--bg-paper));
     border-bottom: 1px solid var(--border);
+    box-shadow: inset 3px 0 0 var(--warning);
     color: var(--text-secondary);
     font-size: var(--font-size-sm);
 }
@@ -145,14 +155,32 @@
     flex: 1 1 auto;
 }
 
-/* Status bar. */
+/* Status bar: where the file lives, with a small mark for its state. */
 .status-sync {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     color: var(--text-muted);
     white-space: nowrap;
+}
+.status-sync::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    border: 1px solid currentColor;
+}
+.status-sync.cloud::before {
+    background: var(--success);
+    border-color: var(--success);
 }
 .status-sync-warn {
     color: var(--warning);
     white-space: nowrap;
+}
+.status-sync-warn::before {
+    content: "! ";
+    font-weight: 700;
 }
 
 /* Preferences: default folder row. */

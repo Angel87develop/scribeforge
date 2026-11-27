@@ -12,7 +12,6 @@
 
 import { useEffect, useState } from "react";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { IconBook } from "../shared/ui/Icons";
 import { t } from "../shared/i18n";
 import "./titlebar.css";
 
@@ -52,8 +51,8 @@ export function TitleBar() {
     return (
         <header className={`titlebar${focused ? "" : " inactive"}`} data-tauri-drag-region>
             <div className="titlebar-brand" data-tauri-drag-region>
-                <span className="titlebar-logo" data-tauri-drag-region>
-                    <IconBook size={13} />
+                <span className="titlebar-mark" aria-hidden="true" data-tauri-drag-region>
+                    ¶
                 </span>
                 <span className="titlebar-name" data-tauri-drag-region>
                     Scribe<span className="titlebar-name-accent">Forge</span>

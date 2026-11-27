@@ -5,7 +5,7 @@
     flex-direction: column;
     flex: 1 1 auto;
     min-height: 0;
-    background: var(--bg-elevated);
+    background: var(--bg-paper);
 }
 
 .outliner-toolbar {
@@ -47,11 +47,11 @@
     right: 0;
     top: calc(100% + 4px);
     z-index: 20;
-    background: var(--bg-elevated);
-    border: 1px solid var(--border-strong);
-    border-radius: var(--radius);
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
-    padding: 4px;
+    background: var(--bg-paper);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-float);
+    padding: 5px 0;
     min-width: 170px;
     display: flex;
     flex-direction: column;
@@ -60,10 +60,9 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    padding: 4px 10px;
+    padding: 4px 14px;
     font-size: var(--font-size-base);
     cursor: pointer;
-    border-radius: var(--radius);
 }
 .outliner-columns-item:hover {
     background: var(--bg-row-hover);
@@ -74,18 +73,21 @@
     overflow: auto;
     min-height: 0;
 }
+/* min-content (not max-content): a long synopsis must wrap inside its
+   column instead of widening its own row past the header. */
 .outliner-header,
 .outliner-row {
     display: grid;
-    min-width: max-content;
+    min-width: min-content;
     width: 100%;
 }
+/* Column heads: a ledger header, ruled twice underneath. */
 .outliner-header {
     position: sticky;
     top: 0;
     z-index: 2;
-    background: var(--bg-toolbar);
-    border-bottom: 1px solid var(--border);
+    background: var(--bg-paper);
+    border-bottom: 3px double var(--border);
 }
 .outliner-th {
     display: flex;
@@ -93,19 +95,24 @@
     gap: 4px;
     background: transparent;
     border: none;
-    border-right: 1px solid var(--border-light);
     border-radius: 0;
-    padding: 5px 8px;
-    min-height: 26px;
-    font-size: var(--font-size-xs);
+    padding: 7px 10px 5px;
+    min-height: 30px;
+    font-size: var(--font-size-sm);
     font-weight: 600;
     color: var(--text-secondary);
     text-align: left;
-    text-transform: uppercase;
-    letter-spacing: 0.03em;
+}
+.outliner-th:hover:not(:disabled) {
+    background: var(--bg-row-hover);
+    border-color: transparent;
+}
+.outliner-th:active:not(:disabled) {
+    transform: none;
 }
 .outliner-th.sorted {
     color: var(--text-primary);
+    box-shadow: inset 0 -2px 0 var(--mark);
 }
 .outliner-sort {
     font-size: 9px;
@@ -119,14 +126,15 @@
     background: var(--bg-row-hover);
 }
 .outliner-row.selected {
-    background: var(--bg-row-selected);
+    background: var(--mark-wash);
+    box-shadow: inset 3px 0 0 var(--mark);
 }
 .outliner-row[draggable="true"] {
     cursor: grab;
 }
+/* Columns are kept apart by air; only rows are ruled. */
 .outliner-td {
     min-width: 0;
-    border-right: 1px solid var(--border-light);
 }
 .outliner-cell {
     display: flex;
@@ -153,10 +161,16 @@
 }
 .outliner-title .outliner-text {
     flex: 1 1 auto;
-    font-weight: 500;
+    font-family: var(--font-display-small);
+    font-size: var(--font-size-md);
+}
+.outliner-synopsis > span {
+    color: var(--text-secondary);
 }
 .outliner-num {
     justify-content: flex-end;
+    font-family: var(--font-figures);
+    font-stretch: semi-condensed;
     font-variant-numeric: tabular-nums;
 }
 .outliner-muted {
@@ -181,7 +195,7 @@
 .outliner-icon {
     display: flex;
     align-items: center;
-    color: var(--text-secondary);
+    color: var(--text-muted);
     flex-shrink: 0;
     cursor: pointer;
 }
@@ -239,11 +253,12 @@
 
 /* ---- Scrivenings ---- */
 
+/* Scrivenings: one continuous column of paper made of every section. */
 .scriv-root {
     flex: 1 1 auto;
     overflow-y: auto;
     min-height: 0;
-    background: var(--bg-elevated);
+    background: var(--bg-desk);
     padding-bottom: 120px;
 }
 /* Sections grow with their text; only the whole view scrolls. */
@@ -260,17 +275,24 @@
 .scriv-root .rt-editor-content .ProseMirror {
     min-height: 2em;
 }
+.scriv-separator,
+.scriv-folder,
+.scriv-loading {
+    max-width: calc(var(--editor-text-width, 720px) + 48px);
+    background: var(--bg-editor, var(--bg-paper));
+    border-left: 1px solid var(--border-light);
+    border-right: 1px solid var(--border-light);
+}
 .scriv-separator {
     display: flex;
     align-items: center;
     gap: 8px;
-    max-width: var(--editor-text-width, 720px);
-    margin: 18px auto 0;
-    padding: 0 32px;
+    margin: 0 auto;
+    padding: 22px 56px 0;
 }
 .scriv-separator-line {
     flex: 1 1 auto;
-    border-top: 1px dashed var(--border);
+    border-top: 1px solid var(--border-light);
 }
 .scriv-separator-title {
     display: inline-flex;
@@ -280,11 +302,10 @@
     border: none;
     padding: 2px 6px;
     min-height: 0;
-    font-size: var(--font-size-xs);
-    font-weight: 600;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: var(--font-size-md);
     color: var(--text-muted);
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
 }
 .scriv-separator-title:hover:not(:disabled) {
     color: var(--accent);
@@ -302,22 +323,24 @@
     display: flex;
     align-items: center;
     gap: 6px;
-    max-width: var(--editor-text-width, 720px);
-    margin: 28px auto 0;
-    font-family: var(--font-ui);
-    font-size: var(--font-size-md);
-    font-weight: 600;
-    color: var(--text-secondary);
+    margin: 0 auto;
+    padding: 34px 56px 4px;
+    font-family: var(--font-display);
+    font-size: var(--font-size-xl);
+    color: var(--text-primary);
 }
 .scriv-loading {
-    max-width: var(--editor-text-width, 720px);
     margin: 0 auto;
-    padding: 8px 32px;
+    padding: 8px 56px;
     color: var(--text-muted);
     font-style: italic;
 }
 .scriv-root.plain {
     background: transparent;
+}
+.scriv-root.plain :is(.scriv-separator, .scriv-folder, .scriv-loading) {
+    background: transparent;
+    border: none;
 }
 .scriv-root.plain .scriv-section + .scriv-section {
     margin-top: 1.5em;
@@ -325,31 +348,39 @@
 
 /* ---- View switcher in the editor title bar ---- */
 
+/* Plain words; the current view is underlined with the mark. */
 .view-switch {
     display: inline-flex;
-    border: 1px solid var(--border-light);
-    border-radius: var(--radius);
-    overflow: hidden;
+    gap: 2px;
+    font-family: var(--font-ui);
+    font-stretch: normal;
 }
 .view-switch button {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
+    gap: 5px;
     background: transparent;
     border: none;
     border-radius: 0;
-    padding: 2px 8px;
-    min-height: 22px;
-    font-size: var(--font-size-xs);
-    color: var(--text-secondary);
+    padding: 2px 7px;
+    min-height: 26px;
+    font-size: var(--font-size-sm);
+    color: var(--text-muted);
+    box-shadow: inset 0 -2px 0 transparent;
+    transition: color 0.12s ease, box-shadow 0.16s ease;
 }
-.view-switch button + button {
-    border-left: 1px solid var(--border-light);
-}
-.view-switch button.active {
-    background: var(--bg-row-selected);
+.view-switch button:hover:not(:disabled) {
+    background: transparent;
     color: var(--text-primary);
-    font-weight: 600;
+    box-shadow: inset 0 -2px 0 var(--border);
+}
+.view-switch button:active:not(:disabled) {
+    transform: none;
+}
+.view-switch button.active,
+.view-switch button.active:hover:not(:disabled) {
+    color: var(--text-primary);
+    box-shadow: inset 0 -2px 0 var(--mark);
 }
 /* In a narrow pane the switcher shows icons only, so the title stays legible. */
 .editor-titlebar {

@@ -1,11 +1,13 @@
-/* Menu bar styling. */
+/* Menu bar and toolbar. Both sit on the chrome tone directly under the
+ * title bar, without a line between them, so the top of the window is one
+ * band; the toolbar closes it with a single hairline. */
 
 .menubar {
     display: flex;
     align-items: stretch;
-    background: var(--bg-panel);
-    border-bottom: 1px solid var(--border);
-    height: 28px;
+    background: var(--bg-chrome);
+    height: 26px;
+    padding: 0 6px;
     flex-shrink: 0;
     user-select: none;
 }
@@ -18,74 +20,109 @@
 .menubar-button {
     background: transparent;
     border: none;
-    border-radius: 0;
-    min-height: 100%;
-    padding: 0 10px;
+    border-radius: var(--radius);
+    min-height: 0;
+    height: 22px;
+    align-self: center;
+    padding: 0 9px;
     font-size: var(--font-size-base);
+    color: var(--text-secondary);
+}
+.menubar-button:hover:not(:disabled),
+.menubar-button.open {
+    background: var(--bg-row-hover);
     color: var(--text-primary);
 }
-.menubar-button:hover,
+.menubar-button:active:not(:disabled) {
+    transform: none;
+}
 .menubar-button.open {
-    background: var(--bg-row-selected);
+    background: var(--bg-paper);
+    box-shadow: inset 0 0 0 1px var(--border-light);
 }
 
 .menubar-dropdown {
     position: absolute;
-    top: 100%;
+    top: calc(100% + 2px);
     left: 0;
-    min-width: 230px;
-    background: var(--bg-elevated);
-    border: 1px solid var(--border-strong);
-    border-radius: var(--radius);
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.16);
-    padding: 4px;
+    min-width: 240px;
+    background: var(--bg-paper);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-float);
+    padding: 5px 0;
     z-index: 80;
     display: flex;
     flex-direction: column;
+    animation: sf-drop 0.12s var(--ease-out);
+}
+@keyframes sf-drop {
+    from {
+        opacity: 0;
+        transform: translateY(-3px);
+    }
 }
 
 .menubar-entry {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 20px;
+    gap: 24px;
     background: transparent;
     border: none;
-    border-radius: var(--radius);
-    padding: 5px 10px;
+    border-radius: 0;
+    padding: 4px 14px 4px 16px;
     min-height: 26px;
     font-size: var(--font-size-base);
     color: var(--text-primary);
     text-align: left;
     width: 100%;
+    position: relative;
+    white-space: nowrap;
 }
 .menubar-entry:hover:not(:disabled) {
-    background: var(--bg-row-selected);
+    background: var(--bg-row-hover);
+    border-color: transparent;
+}
+/* The hovered entry gets the mark at its edge, like a finger on the line. */
+.menubar-entry:hover:not(:disabled)::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 5px;
+    bottom: 5px;
+    width: 2px;
+    background: var(--mark);
+}
+.menubar-entry:active:not(:disabled) {
+    transform: none;
 }
 .menubar-entry:disabled {
     color: var(--text-muted);
-    opacity: 0.55;
+    opacity: 0.6;
 }
 
 .menubar-entry-shortcut {
-    font-size: var(--font-size-xs);
+    font-family: var(--font-figures);
+    font-stretch: semi-condensed;
+    font-size: var(--font-size-sm);
+    letter-spacing: 0.02em;
     color: var(--text-muted);
-    font-family: var(--font-ui);
 }
 
 .menubar-sep {
     height: 1px;
     background: var(--separator);
-    margin: 4px 8px;
+    margin: 5px 16px;
 }
 
 /* Toolbar. */
 .toolbar {
     display: flex;
     align-items: center;
-    gap: 2px;
-    padding: 3px 8px;
-    background: var(--bg-toolbar);
+    gap: 1px;
+    padding: 2px 8px 4px;
+    background: var(--bg-chrome);
     border-bottom: 1px solid var(--border);
     min-height: 36px;
     flex-shrink: 0;
@@ -99,11 +136,12 @@
     gap: 1px;
 }
 
+/* Groups are separated by air, with only a short tick between them. */
 .toolbar-sep {
     width: 1px;
-    height: 22px;
-    background: var(--separator);
-    margin: 0 5px;
+    height: 14px;
+    background: var(--border);
+    margin: 0 9px;
     flex-shrink: 0;
 }
 
@@ -113,26 +151,28 @@
     justify-content: center;
     min-width: 30px;
     min-height: 28px;
-    padding: 0 5px;
+    padding: 0 6px;
     background: transparent;
     border: 1px solid transparent;
     border-radius: var(--radius);
-    color: var(--text-primary);
+    color: var(--text-secondary);
 }
 .toolbar-btn:hover:not(:disabled) {
-    background: var(--bg-button-hover);
-    border-color: var(--border-light);
+    background: var(--bg-row-hover);
+    border-color: transparent;
+    color: var(--text-primary);
 }
 .toolbar-btn:active:not(:disabled) {
     background: var(--bg-sidebar-active);
 }
 .toolbar-btn:disabled {
-    opacity: 0.4;
+    opacity: 0.35;
     cursor: not-allowed;
 }
 .toolbar-btn.active {
-    background: var(--bg-row-selected);
-    border-color: var(--border-strong);
+    background: var(--bg-paper);
+    border-color: var(--border);
+    color: var(--text-primary);
 }
 
 .toolbar-btn-text {
@@ -165,37 +205,42 @@
     text-align: center;
 }
 
-/* View switcher segmented control. */
+/* View switcher: plain words; the current view is underlined in the mark
+   colour, like a tab in a ledger. */
 .view-switcher {
     display: flex;
-    background: var(--bg-panel);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    overflow: hidden;
+    gap: 2px;
 }
 .view-switcher-btn {
     background: transparent;
     border: none;
     border-radius: 0;
     min-height: 26px;
-    padding: 0 10px;
+    padding: 0 8px;
     font-size: var(--font-size-sm);
     color: var(--text-secondary);
     display: flex;
     align-items: center;
     gap: 5px;
+    box-shadow: inset 0 -2px 0 transparent;
+    transition: color 0.12s ease, box-shadow 0.16s ease;
 }
 .view-switcher-btn:hover:not(:disabled) {
-    background: var(--bg-row-hover);
+    background: transparent;
     color: var(--text-primary);
+    box-shadow: inset 0 -2px 0 var(--border);
 }
-.view-switcher-btn.active {
-    background: var(--bg-row-selected);
+.view-switcher-btn:active:not(:disabled) {
+    transform: none;
+}
+.view-switcher-btn.active,
+.view-switcher-btn.active:hover:not(:disabled) {
     color: var(--text-primary);
     font-weight: 600;
+    box-shadow: inset 0 -2px 0 var(--mark);
 }
 .view-switcher-btn:disabled {
-    opacity: 0.5;
+    opacity: 0.45;
 }
 
 /* Status bar additions. */

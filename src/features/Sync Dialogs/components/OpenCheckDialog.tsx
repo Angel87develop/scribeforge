@@ -50,7 +50,6 @@ export function OpenCheckDialog({
                 {check.status === "open_elsewhere" && (
                     <>
                         <div className="dialog-header">
-                            <span className="sync-dialog-icon">🔒</span>
                             <span className="dialog-title">
                                 {t("This project is open on {device}", { device: deviceLabel(check.device_name) })}
                             </span>
@@ -73,7 +72,6 @@ export function OpenCheckDialog({
                 {check.status === "syncing" && (
                     <>
                         <div className="dialog-header">
-                            <span className="sync-dialog-icon">⏳</span>
                             <span className="dialog-title">{t("The latest version is still syncing")}</span>
                         </div>
                         <div className="dialog-body">
