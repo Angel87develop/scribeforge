@@ -14,7 +14,7 @@
  *   float above the desk.
  *
  * The variable names below are shared with the automatic wallpaper theme
- * (see features/preferences/wallpaper.ts), which overrides them inline.
+ * (see features/Preferences/wallpaper.ts), which overrides them inline.
  * New tokens are aliases of those so the automatic theme keeps working.
  */
 
