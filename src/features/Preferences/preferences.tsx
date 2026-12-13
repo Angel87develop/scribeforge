@@ -14,7 +14,7 @@
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { api, type BuiltinFormatProfile, type Preferences } from "../../shared/ipc";
 import { editorFormatVars, resolveProfile } from "./formatProfiles";
-import { setTypographyOptions } from "../Editor/SfExtensions";
+import { setTypographyOptions, type TypographyOptions } from "../Editor/SfExtensions";
 import { LanguageContext, getLanguage, setLanguage, type Language } from "../../shared/i18n";
 import { applyAppearanceOf } from "./wallpaper";
 
@@ -46,12 +46,20 @@ export function applyEditorFormat(p: Preferences, builtins: BuiltinFormatProfile
     root.style.setProperty("--editor-text-width", `${p.editor.text_width_px}px`);
 }
 
+/// The quotation marks to type: the chosen ones, or with "auto" those usual
+/// in the interface language.
+export function quotesOf(p: Preferences): TypographyOptions["quotes"] {
+    const chosen = p.editor.smart_quotes ?? "auto";
+    if (chosen !== "auto") return chosen;
+    return p.general.language === "es" ? "angular" : "curly";
+}
+
 export async function applyPreferences(p: Preferences, builtins: BuiltinFormatProfile[]) {
     setLanguage(p.general.language);
     await applyAppearanceOf(p);
     applyEditorFormat(p, builtins);
     setTypographyOptions({
-        quotes: p.editor.smart_quotes ?? "angular",
+        quotes: quotesOf(p),
         ellipsis: p.editor.smart_ellipsis ?? true,
         dialogueDash: p.editor.dialogue_dash ?? true,
     });

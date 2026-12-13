@@ -29,6 +29,10 @@ export interface CompileSettings {
     page_break_before_chapters: boolean;
     title_page: boolean;
     keep_formatting: boolean;
+    /** Draw scene breaks with their designs; otherwise the separator text. */
+    scene_break_designs: boolean;
+    /** Draw quotes in their styles; otherwise indented italics. */
+    quote_designs: boolean;
     page_size: "letter" | "a4" | "a5";
     /** Inches. */
     margin: number;

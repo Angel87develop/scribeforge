@@ -4,6 +4,7 @@
 
 import { invoke } from "@tauri-apps/api/core";
 import type { CardPos } from "./organization";
+import type { TextImage } from "./text-images";
 
 export interface DocumentMetaDto {
     id: string;
@@ -63,15 +64,21 @@ export type Mark =
 export interface RichSpan {
     text: string;
     marks?: Mark[];
+    /** A picture inside the sentence. Such a span has no text. */
+    image?: TextImage;
 }
 
-export interface RichBlock {
+/** Blocks of type "image" have the fields of their picture. */
+export interface RichBlock extends Partial<TextImage> {
     type: string;
     attrs?: ParaAttrs;
     spans?: RichSpan[];
     level?: number;
     items?: { spans?: RichSpan[] }[];
     text?: string;
+    /** Dividers (scene breaks) and quotes: id of the design, absent for the
+     *  first one. */
+    design?: string;
 }
 
 export interface RichDoc {
@@ -109,6 +116,8 @@ export interface SheetField {
     value: string;
 }
 
+/** The rest of a relationship between characters is read and changed through
+ *  the relationship map (see `relationships.ts`). */
 export interface SheetRelation {
     target: string;
     label: string;

@@ -167,7 +167,14 @@
     text-indent: var(--editor-indent, 0);
     text-align: var(--editor-align, left);
 }
-.rt-editor-content :is(h1, h2, h3, h4, h5, h6, hr, blockquote) + p {
+.rt-editor-content :is(h1, h2, h3, h4, h5, h6, .scene-break, blockquote) + p {
+    text-indent: var(--editor-indent-after-heading, 0);
+}
+/* The pictures beside, over or under that paragraph come before it. */
+.rt-editor-content
+    :is(h1, h2, h3, h4, h5, h6, .scene-break, blockquote)
+    + .text-image:is([data-layout="wrap"], [data-layout="behind"], [data-layout="front"])
+    + p {
     text-indent: var(--editor-indent-after-heading, 0);
 }
 .rt-editor-content :is(li, blockquote) p,
@@ -189,12 +196,10 @@
 .rt-editor-content h2 { font-size: 22px; }
 .rt-editor-content h3 { font-size: 19px; }
 .rt-editor-content h4 { font-size: 17px; }
-.rt-editor-content blockquote {
-    border-left: 2px solid var(--border-strong);
-    padding: 2px 0 2px 16px;
-    margin: 1em 0;
-    color: var(--text-secondary);
-    font-style: italic;
+/* Quotes are drawn by Quotes/quotes.css. Their paragraphs follow the
+   alignment of the quote, which is the one that is saved. */
+.rt-editor-content blockquote p {
+    text-align: inherit !important;
 }
 .rt-editor-content ul,
 .rt-editor-content ol {
@@ -226,11 +231,6 @@
     background: var(--bg-panel);
     padding: 1px 4px;
     border-radius: 3px;
-}
-.rt-editor-content hr {
-    border: none;
-    border-top: 1px solid var(--separator);
-    margin: 2em 0;
 }
 .rt-editor-content a {
     color: var(--accent);

@@ -6,7 +6,10 @@
 /// the boundary so the `.scri` file keeps its stable, documented format.
 
 import type { JSONContent } from "@tiptap/core";
-import type { Mark, ParaAttrs, RichBlock, RichDoc, RichSpan } from "../../shared/ipc";
+import type { Mark, ParaAttrs, RichBlock, RichDoc, RichSpan, TextImage } from "../../shared/ipc";
+import { QUOTE } from "./Quote";
+import { SCENE_BREAK } from "./SceneBreak";
+import { INLINE_PICTURE, PICTURE } from "./textImageCommands";
 
 // ---------------------------------------------------------------------------
 // RichDoc -> ProseMirror JSON
@@ -37,12 +40,9 @@ function spanToPmInline(span: RichSpan): JSONContent {
     if (Object.keys(textStyles).length > 0) {
         others.push({ type: "textStyle", attrs: textStyles });
     }
-    const text = span.text;
-    return {
-        type: "text",
-        text,
-        ...(others.length ? { marks: others } : {}),
-    } as JSONContent;
+    const marks = others.length ? { marks: others } : {};
+    if (span.image) return { type: INLINE_PICTURE, attrs: { image: span.image }, ...marks } as JSONContent;
+    return { type: "text", text: span.text, ...marks } as JSONContent;
 }
 
 function markToPm(m: Mark): { type: string; attrs?: Record<string, unknown> } | null {
@@ -130,11 +130,16 @@ function pmAttrsToPara(attrs: Record<string, unknown> | undefined): ParaAttrs {
     return out;
 }
 
+/** The editor does not take texts without letters. */
+function inlinePm(spans: RichSpan[] | undefined): JSONContent[] {
+    return (spans ?? []).filter((span) => span.text || span.image).map(spanToPmInline);
+}
+
 function paragraphPm(attrs: ParaAttrs | undefined, spans: RichSpan[] | undefined): JSONContent {
     return {
         type: "paragraph",
         attrs: paraAttrsToPm(attrs),
-        content: (spans ?? []).map(spanToPmInline),
+        content: inlinePm(spans),
     } as JSONContent;
 }
 
@@ -142,15 +147,27 @@ function headingPm(level: number, attrs: ParaAttrs | undefined, spans: RichSpan[
     return {
         type: "heading",
         attrs: { level, ...paraAttrsToPm(attrs) },
-        content: (spans ?? []).map(spanToPmInline),
+        content: inlinePm(spans),
     } as JSONContent;
 }
 
-function blockquotePm(attrs: ParaAttrs | undefined, spans: RichSpan[] | undefined): JSONContent {
+/** The paragraphs of a quote are stored as lines of one text. */
+function quotePm(design: string | undefined, attrs: ParaAttrs | undefined, spans: RichSpan[] | undefined): JSONContent {
+    const lines: RichSpan[][] = [[]];
+    for (const span of spans ?? []) {
+        if (span.image) {
+            lines[lines.length - 1].push(span);
+            continue;
+        }
+        span.text.split("\n").forEach((text, i) => {
+            if (i > 0) lines.push([]);
+            if (text) lines[lines.length - 1].push({ ...span, text });
+        });
+    }
     return {
-        type: "blockquote",
-        attrs: paraAttrsToPm(attrs),
-        content: [paragraphPm(undefined, spans)],
+        type: QUOTE,
+        attrs: { design: design ?? "", ...paraAttrsToPm(attrs) },
+        content: lines.map((line) => paragraphPm(undefined, line)),
     } as JSONContent;
 }
 
@@ -187,7 +204,7 @@ export function richDocToPm(doc: RichDoc): JSONContent {
                 content.push(headingPm(b.level ?? 2, b.attrs, b.spans));
                 break;
             case "block_quote":
-                content.push(blockquotePm(b.attrs, b.spans));
+                content.push(quotePm(b.design, b.attrs, b.spans));
                 break;
             case "list_ordered":
                 content.push(listPm("ordered", b.items));
@@ -199,8 +216,13 @@ export function richDocToPm(doc: RichDoc): JSONContent {
                 content.push(codeBlockPm(b.text ?? ""));
                 break;
             case "divider":
-                content.push({ type: "horizontalRule" } as JSONContent);
+                content.push({ type: SCENE_BREAK, attrs: { design: b.design ?? "" } });
                 break;
+            case "image": {
+                const { type: _, ...image } = b;
+                content.push({ type: PICTURE, attrs: { image } });
+                break;
+            }
         }
     }
     if (content.length === 0) {
@@ -218,15 +240,16 @@ function inlineToSpans(node: JSONContent): RichSpan[] {
     const walk = (n: JSONContent, marks: Mark[]) => {
         if (!n || typeof n !== "object") return;
         const obj = n as Record<string, unknown>;
-        if (obj.type === "text") {
+        if (obj.type === "text" || obj.type === INLINE_PICTURE) {
             const text = String(obj.text ?? "");
+            const image = (obj.attrs as { image?: TextImage } | undefined)?.image;
             const pmMarks = (obj.marks as { type: string; attrs?: Record<string, unknown> }[]) ?? [];
             const extra: Mark[] = [];
             for (const pm of pmMarks) {
                 extra.push(...pmMarkToMark(pm));
             }
             const all = [...marks, ...extra];
-            out.push({ text, marks: all.length ? all : undefined });
+            out.push({ text, marks: all.length ? all : undefined, ...(image ? { image } : {}) });
         } else if (obj.type === "hardBreak") {
             out.push({ text: "\n" });
         } else if (Array.isArray(obj.content)) {
@@ -264,22 +287,13 @@ export function pmToRichDoc(pm: JSONContent): RichDoc {
                 blocks.push({ type: "heading", level, attrs, spans });
                 break;
             }
-            case "blockquote": {
-                // ProseMirror nests paragraphs inside blockquote; flatten to
-                // our model by concatenating inline content from each child.
-                const contentArr = (n.content as JSONContent[]) ?? [];
-                const spans: RichSpan[] = [];
-                for (const child of contentArr) {
-                    spans.push(...inlineToSpans(child));
-                    if (spans.length > 0) {
-                        // Insert a break between paragraphs within the quote.
-                        spans.push({ text: "\n" });
-                    }
-                }
-                if (spans.length > 0 && spans[spans.length - 1].text === "\n") {
-                    spans.pop();
-                }
-                blocks.push({ type: "block_quote", attrs, spans });
+            case QUOTE: {
+                const spans = ((n.content as JSONContent[]) ?? []).flatMap((paragraph, i) => [
+                    ...(i > 0 ? [{ text: "\n" }] : []),
+                    ...inlineToSpans(paragraph),
+                ]);
+                const design = (n.attrs as { design?: string } | undefined)?.design;
+                blocks.push({ type: "block_quote", ...(design ? { design } : {}), attrs, spans });
                 break;
             }
             case "orderedList":
@@ -312,9 +326,16 @@ export function pmToRichDoc(pm: JSONContent): RichDoc {
                 blocks.push({ type: "code_block", text });
                 break;
             }
-            case "horizontalRule":
-                blocks.push({ type: "divider" });
+            case SCENE_BREAK: {
+                const design = (n.attrs as { design?: string } | undefined)?.design;
+                blocks.push(design ? { type: "divider", design } : { type: "divider" });
                 break;
+            }
+            case PICTURE: {
+                const { image } = n.attrs as { image: TextImage };
+                blocks.push({ ...image, type: "image" });
+                break;
+            }
         }
     }
 

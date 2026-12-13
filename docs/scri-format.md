@@ -31,7 +31,9 @@ MyProject.scri
 ├── metadata/
 │   ├── project.json         (required)  Mirror of manifest.config for tooling.
 │   ├── stats.json           (optional)  Words written per day.
-│   └── dictionary.json      (optional)  Personal spelling dictionary.
+│   ├── dictionary.json      (optional)  Personal spelling dictionary.
+│   ├── relationship-map.json (optional) The relationship map (section 5b).
+│   └── place-map.json       (optional)  The map of places (section 5b).
 └── [future dirs]            research/, backups/ — reserved.
 ```
 
@@ -59,7 +61,9 @@ absolute (`/…`), relative-up (`…/../…`), or contain a Windows drive letter
     "project_word_goal": 0,
     "backup_count": 5,
     "deadline": "2027-03-01",       // optional; YYYY-MM-DD
-    "spell_language": "es"          // "es" | "en" | "es,en" | "off"
+    "spell_language": "es",         // "es" | "en" | "es,en" | "off"
+    "scene_break": "crossed-swords" // design of new scene breaks; absent or
+                                    // "" = the basic line
   }
 }
 ```
@@ -122,7 +126,24 @@ One JSON object per document:
       "created_at": "…",
       "modified_at": "…"
     }
-  ]
+  ],
+  "character": {                    // optional; only on character sheets
+    "color": "#c2475a",             // absent = chosen automatically
+    "aliases": ["Elena"],           // other names in the text; absent =
+                                    // suggested from the title
+    "role": "protagonist",          // optional; part in the story
+    "portrait": {
+      "id": "uuid",                 // matches assets/<uuid>.<ext>
+      "x": 0.5,                     // point of the image at the centre of
+      "y": 0.4,                     // the circle, as a fraction of its size
+      "zoom": 1.5                   // 1 = the shorter side fills the circle
+    }
+  },
+  "place": {                        // optional; only on place sheets
+    "color": "#3c7cc0",             // absent = chosen automatically
+    "kind": "city",                 // optional; type of place
+    "picture": { … }                // like the portrait of a character
+  }
 }
 ```
 
@@ -135,8 +156,11 @@ Structural invariants enforced by the reader:
 
 ## 5a. assets/<uuid>.<ext>
 
-Binary image data referenced by `documents/<uuid>.json` attachments. The
-`<uuid>` in the filename is the attachment id (distinct from the document id);
+Binary image data referenced by `documents/<uuid>.json`: attachments,
+character portraits and pictures of places (stored whole, not cropped), and the
+pictures of the text and of both maps.
+The `<uuid>` in the filename is the id of the attachment, portrait or picture
+(distinct from the document id);
 the extension encodes the format (`png`, `jpg`, `gif`, `webp`, `bmp`, `svg`).
 
 Properties:
@@ -148,6 +172,9 @@ Properties:
 - Hard limit: 10 MB per image.
 - Assets are duplicated with fresh ids when a document is duplicated, and
   removed when a document is permanently purged (Trash keeps them restorable).
+- The pictures of the text are the exception: their bytes never change, so the
+  copies and the snapshots of a document share them. A save writes the ones
+  that some text or snapshot uses.
 - Portability: like everything else in the container, assets travel with the
   file; no absolute paths are stored.
 
@@ -163,13 +190,45 @@ open with empty defaults.
 - `metadata/stats.json` — `{ "days": { "YYYY-MM-DD": { "added": n,
   "removed": n } } }`, keyed by the writer's local date.
 - `metadata/dictionary.json` — `{ "words": ["Eldoria", …] }`.
+- `metadata/relationship-map.json` — `{ characters, bends, items, arrows,
+  background }`: where the card of each character is (`{ "<document-id>":
+  { x, y, hidden } }`), how far from a straight line each relationship or
+  arrow is, what is pinned around the characters, from the back to the
+  front, and the arrows that join it. Positions are CSS pixels without
+  limits. An item is `{ id, x, y, width, height, kind, … }`, where `kind` is
+  `note`, `text`, `quote`, `tasks`, `palette`, `shape`, `image` (its `image`
+  matches `assets/<uuid>.<ext>`), `drawing` (its `points` are fractions of the
+  size) or `document`.
+- `metadata/place-map.json` — the same for the places. Their cards are in
+  `characters` too.
+- What is between two characters, or between two places, is not in the map but
+  in the sheet of the one it starts from, in `sheet.relations`: `{ id, target,
+  label, back, mutual, kind, color, line, note }`. Only `target` and `label`
+  are always there. `label` says what the owner of the sheet is to the target;
+  `back`, what the target is to the owner, when it is another word.
 
 ## 6. RichDoc content model
 
 A minimal, editor-agnostic block/span tree:
 
-- **Blocks**: `paragraph`, `heading` (level 1–6), `block_quote`,
-  `list_ordered`, `list_unordered`, `code_block`, `divider`.
+- **Blocks**: `paragraph`, `heading` (level 1–6), `block_quote { design }`,
+  `list_ordered`, `list_unordered`, `code_block`, `divider { design }`.
+  A divider is a scene break; `design` is the id of its ornament, absent for
+  the basic line. Readers show an id they do not know as the basic line and
+  keep it when saving. The `design` of a quote is the id of its style, absent
+  for the first one (`classic`), with the same rule. A line break in the text
+  of a quote separates two of its paragraphs.
+- **Pictures**: a block `image { id, ratio, width, opacity, layout, align, x,
+  y, whole }`, or a span with an empty text and an `image` with the same
+  fields for the ones inside a sentence. `id` is the asset and `ratio` its
+  width divided by its height. `width` is a fraction of the width of the text
+  and `opacity` goes from 0 to 1. `layout` is `line` (on its own line), `wrap`
+  (text beside it), `behind`, `front` or `page`; `align` is `left`, `center`
+  or `right`. `x` and `y` place the ones behind and in front: the distance
+  from the start of the next block, as fractions of the width of the text.
+  `whole` shows all of a `page` picture instead of filling the page. Fields
+  with their default value are not written (`opacity` 1, `layout` `line`,
+  `align` `center`, 0, false). Pictures count no words and are not compiled.
 - **Spans**: text runs with optional marks.
 - **Marks**: `bold`, `italic`, `underline`, `strikethrough`, `code_span`,
   `link { href }`, `font_family`, `font_size`, `color`, `highlight`, and
@@ -265,3 +324,9 @@ sidecars are ignored.
 |---------|------------|-------------------------------------------|
 | 1       | 0.1.0      | Initial format.                            |
 | 1       | 0.1.0      | Additive: snapshots, stats, dictionary, comments, word targets, deadline, spell language. |
+| 1       | 0.1.0      | Additive: `character` on character sheets (color, other names, portrait). |
+| 1       | 0.1.0      | Additive: `design` on dividers and `scene_break` in the configuration. |
+| 1       | 0.1.0      | Additive: `design` on block quotes. |
+| 1       | 0.1.0      | Additive: `image` blocks and spans. |
+| 1       | 0.1.0      | Additive: `metadata/relationship-map.json`, `role` on characters, and `id`, `back`, `mutual`, `kind`, `color`, `line` and `note` on the relations of a sheet. |
+| 1       | 0.1.0      | Additive: `metadata/place-map.json` and `place` on place sheets (color, type, picture). |

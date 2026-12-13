@@ -56,6 +56,7 @@
     --danger: #a3321f;
     --success: #3f6b3a;
     --warning: #9a6a12;
+    --info: #2867b2;
 
     /* Aliases that follow the automatic theme. */
     --bg-paper: var(--bg-elevated);
@@ -131,6 +132,7 @@
     --danger: #e07a64;
     --success: #8fbf7f;
     --warning: #d9a548;
+    --info: #5b9be0;
 
     --shadow-float: 0 1px 1px rgba(0, 0, 0, 0.3), 0 8px 22px -6px rgba(0, 0, 0, 0.6);
     --shadow-sheet: 0 1px 2px rgba(0, 0, 0, 0.4), 0 24px 56px -12px rgba(0, 0, 0, 0.7);

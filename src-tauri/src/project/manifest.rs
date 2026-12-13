@@ -65,6 +65,10 @@ pub struct ProjectConfig {
     /// Spell-check languages: "es", "en", "es,en" or "off".
     #[serde(default = "default_spell_language")]
     pub spell_language: String,
+    /// Design of new scene breaks (see `scene_breaks`); empty for the basic
+    /// line.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub scene_break: String,
     /// The labels offered for documents, each with its colour.
     #[serde(default = "default_labels")]
     pub labels: Vec<ColorDef>,
@@ -118,6 +122,7 @@ impl Default for ProjectConfig {
             backup_count: 5,
             deadline: None,
             spell_language: default_spell_language(),
+            scene_break: String::new(),
             labels: default_labels(),
             statuses: default_statuses(),
         }

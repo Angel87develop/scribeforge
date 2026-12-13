@@ -34,9 +34,9 @@ fn fixture() -> Fixture {
         blocks: vec![Block::Paragraph {
             attrs: ParaAttrs::default(),
             spans: vec![
-                Span { text: "It was a ".into(), marks: vec![] },
-                Span { text: "dark".into(), marks: vec![Mark::Italic] },
-                Span { text: " night, señor.".into(), marks: vec![] },
+                Span::new("It was a ", vec![]),
+                Span::new("dark", vec![Mark::Italic]),
+                Span::new(" night, señor.", vec![]),
             ],
         }],
     };

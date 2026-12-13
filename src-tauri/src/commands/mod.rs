@@ -6,16 +6,21 @@
 //! Tauri serialises `AppError` into a string for the frontend.
 
 pub mod backups;
+pub mod characters;
 mod common;
 pub mod compile;
 pub mod current_project;
 pub mod documents;
 pub mod images;
 pub mod organization;
+pub mod places;
 pub mod preferences;
 pub mod projects;
+pub mod relationships;
+pub mod scene_breaks;
 pub mod search;
 pub mod snapshots;
 pub mod spelling;
 pub mod sync;
+pub mod text_images;
 pub mod writing;

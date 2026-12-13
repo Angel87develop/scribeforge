@@ -1,0 +1,335 @@
+/* Characters: the panel in the binder, the circles, the edit dialog and the
+ * box drawn around names in the text.
+ *
+ * Everything takes its colour from `--character`. The circle and the box in
+ * the text are the same thing at two sizes: a faint wash with a thin edge. */
+
+/* ---- Names in the text ---- */
+
+/* The margin takes back what the padding adds and the edge is a shadow, so
+   the box never moves the letters or the lines around it while typing. It is
+   no taller than the text, to stay clear of the next line. */
+.sf-character {
+    margin: 0 -2px;
+    padding: 0 2px;
+    background: color-mix(in srgb, var(--character) 15%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--character) 42%, transparent);
+    border-radius: 3px;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+}
+
+/* ---- Circle ---- */
+
+.character-avatar {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    overflow: hidden;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--character) 20%, var(--bg-paper));
+    color: color-mix(in srgb, var(--character) 72%, var(--ink));
+    font-family: var(--font-display);
+    line-height: 1;
+}
+/* The ring lies over the portrait too. */
+.character-avatar::after,
+.portrait-circle::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 1.5px var(--character);
+    pointer-events: none;
+}
+.character-avatar img,
+.portrait-circle img {
+    position: absolute;
+    max-width: none;
+    user-select: none;
+}
+
+/* ---- Panel ---- */
+
+.characters-panel {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+    container-type: inline-size;
+}
+
+/* Two halves of one switch; the paper slides under the chosen word. */
+.characters-scope {
+    /* Where the first half ends. */
+    --split: 50%;
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--split) 1fr;
+    flex-shrink: 0;
+    margin: 10px 12px 6px;
+    padding: 2px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--bg-sidebar-hover);
+}
+.characters-scope::before {
+    content: "";
+    position: absolute;
+    top: 2px;
+    bottom: 2px;
+    left: 2px;
+    right: calc(100% - var(--split));
+    border-radius: var(--radius);
+    background: var(--bg-paper);
+    box-shadow: 0 0 0 1px var(--border-light), 0 1px 2px rgba(31, 24, 16, 0.12);
+    transition: left 0.18s var(--ease-out), right 0.18s var(--ease-out);
+}
+.characters-scope[data-scope="chapter"]::before {
+    left: var(--split);
+    right: 2px;
+}
+/* In a narrow binder the longer name gets more room. */
+@container (max-width: 210px) {
+    .characters-scope {
+        --split: 34%;
+    }
+    .characters-scope button {
+        padding: 2px 1px;
+    }
+}
+.characters-scope button {
+    position: relative;
+    min-width: 0;
+    min-height: 22px;
+    padding: 2px 6px;
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: var(--font-size-sm);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.characters-scope button:hover:not(:disabled),
+.characters-scope button[aria-selected="true"] {
+    background: transparent;
+    color: var(--text-primary);
+}
+.characters-scope button:active:not(:disabled) {
+    transform: none;
+}
+
+.characters-chapter {
+    flex-shrink: 0;
+    padding: 2px 14px 4px;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: var(--font-size-md);
+    color: var(--text-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.characters-list {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 2px 0 8px;
+}
+.character-row {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    width: 100%;
+    min-height: 38px;
+    padding: 4px 14px 4px 12px;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    color: var(--text-sidebar);
+    text-align: left;
+}
+.character-row:hover:not(:disabled) {
+    background: var(--bg-sidebar-hover);
+}
+.character-row:active:not(:disabled) {
+    transform: none;
+}
+.character-row:focus-visible {
+    outline-offset: -2px;
+}
+.character-name {
+    flex: 1 1 auto;
+    min-width: 0;
+    line-height: 1.5;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.character-count {
+    flex-shrink: 0;
+    font-family: var(--font-figures);
+    font-stretch: semi-condensed;
+    font-variant-numeric: tabular-nums;
+    font-size: var(--font-size-sm);
+    color: var(--text-secondary);
+}
+.character-row.absent .character-name,
+.character-row.absent .character-count {
+    color: var(--text-muted);
+}
+.characters-empty {
+    padding: 14px;
+    color: var(--text-muted);
+    font-family: var(--font-display);
+    font-size: var(--font-size-md);
+    font-style: italic;
+}
+
+.characters-add {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+    padding: 8px 8px 8px 12px;
+    border-top: 1px solid var(--border-light);
+}
+.characters-add input {
+    min-width: 0;
+}
+.characters-add button {
+    display: flex;
+    align-items: center;
+    padding: 3px 6px;
+}
+
+/* ---- Edit dialog ---- */
+
+.dialog.character-dialog {
+    width: 560px;
+}
+.character-body {
+    display: grid;
+    grid-template-columns: 188px minmax(0, 1fr);
+    gap: 24px;
+}
+.character-hint {
+    font-size: var(--font-size-sm);
+    color: var(--text-muted);
+}
+.character-sheet-link {
+    margin-right: auto;
+    margin-left: -12px;
+}
+.character-colors {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, 24px);
+    gap: 8px;
+    padding: 3px;
+}
+.character-color {
+    position: relative;
+    width: 24px;
+    height: 24px;
+    min-height: 0;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: var(--character);
+    cursor: pointer;
+}
+.character-color:hover:not(:disabled) {
+    background: var(--character);
+}
+.character-color[aria-checked="true"],
+.character-color.custom.active {
+    box-shadow: 0 0 0 2px var(--bg-paper), 0 0 0 4px var(--character);
+}
+/* Any other colour: a small colour wheel until one is chosen. */
+.character-color.custom:not(.active) {
+    background: conic-gradient(#c2475a, #c9981f, #3f8f6b, #3c7cc0, #8e6fbf, #c2475a);
+}
+.character-color.custom input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+}
+.character-color.custom:focus-within {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 1px;
+}
+.character-sample {
+    margin-top: 8px;
+    font-family: var(--font-editor);
+    font-size: 16px;
+    line-height: 1.8;
+}
+
+.portrait-editor {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+/* The whole image shows dimmed around the circle, so it is clear what can be
+   brought into it. */
+.portrait-stage {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 188px;
+    height: 188px;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-lg);
+    background: var(--bg-panel);
+    cursor: grab;
+    touch-action: none;
+}
+.portrait-stage.dragging {
+    cursor: grabbing;
+}
+.portrait-stage.empty {
+    cursor: pointer;
+}
+.portrait-circle {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 148px;
+    height: 148px;
+    border-radius: 50%;
+}
+.portrait-stage.empty .portrait-circle {
+    background: color-mix(in srgb, var(--character) 20%, var(--bg-paper));
+    color: color-mix(in srgb, var(--character) 72%, var(--ink));
+    font-family: var(--font-display);
+    font-size: 72px;
+    line-height: 1;
+}
+.portrait-stage:not(.empty) .portrait-circle::after {
+    box-shadow: inset 0 0 0 2px var(--character), 0 0 0 60px color-mix(in srgb, var(--bg-panel) 72%, transparent);
+}
+.portrait-zoom {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: var(--font-size-sm);
+    color: var(--text-secondary);
+}
+.portrait-actions {
+    display: flex;
+    gap: 6px;
+}
+.portrait-actions button {
+    padding: 4px 9px;
+}

@@ -271,6 +271,7 @@
     min-height: 0;
     padding-top: 6px;
     padding-bottom: 6px;
+    --page-top: 6px;
 }
 .scriv-root .rt-editor-content .ProseMirror {
     min-height: 2em;

@@ -14,7 +14,8 @@
 ///   selection, or Draft root if nothing is selected).
 /// - Roots (Draft / Research / Trash) cannot be deleted, renamed, or moved.
 /// - Each row shows its label colour and its status (see Labels and Status).
-/// - Collection tabs above the tree: a manual collection lists the documents
+/// - A Characters tab beside the tree's: who is in the story and how often.
+/// - Collection tabs after it: a manual collection lists the documents
 ///   added to it; a saved search lists whatever matches it now. Right-click
 ///   a tab to edit, move or delete it.
 /// - Character and place sheets can be created from the context menu.
@@ -23,13 +24,14 @@
 /// `components/` draw them.
 
 import { useMemo, useState } from "react";
-import { api, type Collection, type DocumentMetaDto } from "../../shared/ipc";
+import { api, type Collection, type DocumentMetaDto, type MapAbout } from "../../shared/ipc";
 import { t } from "../../shared/i18n";
+import { CharactersPanel } from "../Characters/CharactersPanel";
 import { CollectionDialog } from "../Organization/CollectionDialog";
 import "./binder.css";
 import "../Organization/organization.css";
 import { buildTree } from "./binderTree";
-import { useCollections } from "./hooks/useCollections";
+import { CHARACTERS_TAB, useCollections } from "./hooks/useCollections";
 import { useBinderCommands } from "./hooks/useBinderCommands";
 import { useTreeDrag } from "./hooks/useTreeDrag";
 import { BinderHeader } from "./components/BinderHeader";
@@ -47,12 +49,23 @@ interface Props {
     onToggle: (id: string) => void;
     onRefresh: () => void;
     onError: (msg: string) => void;
+    /** Opens a map, on one of its cards when there is one. */
+    onOpenMap: (about: MapAbout, focus?: string) => void;
 }
 
 type ItemMenu = { x: number; y: number; target: DocumentMetaDto } | null;
 type CollectionDialogState = { collection: Collection | null; kind: "manual" | "search"; items?: string[] } | null;
 
-export function Binder({ binder, selectedId, expanded, onSelect, onToggle, onRefresh, onError }: Props) {
+export function Binder({
+    binder,
+    selectedId,
+    expanded,
+    onSelect,
+    onToggle,
+    onRefresh,
+    onError,
+    onOpenMap,
+}: Props) {
     const tree = useMemo(() => buildTree(binder), [binder]);
     const [menu, setMenu] = useState<ItemMenu>(null);
     const [renamingId, setRenamingId] = useState<string | null>(null);
@@ -62,6 +75,7 @@ export function Binder({ binder, selectedId, expanded, onSelect, onToggle, onRef
 
     const closeMenu = () => setMenu(null);
     const cols = useCollections(binder, onError);
+    const charactersOpen = cols.activeTab === CHARACTERS_TAB;
     const drag = useTreeDrag({ binder, expanded, onToggle, onRefresh, onError });
     const commands = useBinderCommands({
         binder,
@@ -87,13 +101,23 @@ export function Binder({ binder, selectedId, expanded, onSelect, onToggle, onRef
             <CollectionTabs
                 collections={cols.collections}
                 active={cols.active}
+                charactersOpen={charactersOpen}
                 onChoose={cols.chooseTab}
+                onOpenMap={onOpenMap}
                 onEdit={(c) => setCollectionDialog({ collection: c, kind: c.kind })}
                 onContextMenu={(c, x, y) => setTabMenu({ x, y, collection: c })}
                 onAdd={(x, y) => setAddMenu({ x, y })}
             />
 
-            {cols.active ? (
+            {charactersOpen ? (
+                <CharactersPanel
+                    binder={binder}
+                    onOpenDocument={onSelect}
+                    onShowOnMap={(id) => onOpenMap("characters", id)}
+                    onRefresh={onRefresh}
+                    onError={onError}
+                />
+            ) : cols.active ? (
                 <CollectionList
                     collection={cols.active}
                     items={cols.items}
@@ -193,6 +217,10 @@ export function Binder({ binder, selectedId, expanded, onSelect, onToggle, onRef
                     }}
                     onNewSheet={(kind) => commands.handleNewSheet(menu.target.id, kind)}
                     onAddSheet={(kind) => commands.handleAddSheet(menu.target, kind)}
+                    onShowOnMap={(about) => {
+                        setMenu(null);
+                        onOpenMap(about, menu.target.id);
+                    }}
                     onClose={closeMenu}
                     onRename={(id) => {
                         setRenamingId(id);

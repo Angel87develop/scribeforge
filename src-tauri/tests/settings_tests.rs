@@ -43,3 +43,29 @@ fn old_settings_files_load_without_a_wallpaper() {
     assert_eq!(s.appearance.wallpaper.file, "");
     assert!((s.appearance.wallpaper.visibility - 0.8).abs() < 1e-6);
 }
+
+#[test]
+fn quotation_marks_follow_the_interface_language_until_the_user_chooses() {
+    assert_eq!(Settings::default().editor.smart_quotes, "auto");
+
+    // Settings saved before the option existed.
+    let old: Settings = serde_json::from_str(
+        r#"{ "editor": { "font_family": "Georgia" } }"#,
+    )
+    .unwrap();
+    assert_eq!(old.editor.smart_quotes, "auto");
+
+    // What the user chose is kept; nonsense is not.
+    for (stored, kept) in [
+        ("angular", "angular"),
+        ("curly", "curly"),
+        ("off", "off"),
+        ("auto", "auto"),
+        ("baroque", "auto"),
+    ] {
+        let mut s = Settings::default();
+        s.editor.smart_quotes = stored.into();
+        s.sanitize();
+        assert_eq!(s.editor.smart_quotes, kept);
+    }
+}

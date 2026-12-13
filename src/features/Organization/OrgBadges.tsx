@@ -61,7 +61,7 @@ export function StatusSelect({
     const known = statuses.some((s) => s.name === value);
     return (
         <select className={className} value={value} onChange={(e) => onChange(e.target.value)}>
-            {!known && <option value={value}>{value || "(none)"}</option>}
+            {!known && <option value={value}>{value || t("(none)")}</option>}
             {statuses.map((s) => (
                 <option key={s.name} value={s.name} style={{ color: s.color }}>
                     ● {s.name}

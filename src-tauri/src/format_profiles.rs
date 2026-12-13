@@ -290,6 +290,8 @@ impl FormatProfile {
             page_break_before_chapters: e.chapter_start == "new_page",
             title_page: true,
             keep_formatting: true,
+            scene_break_designs: true,
+            quote_designs: true,
             page_size: e.page_size.clone(),
             margin: inches(e.margin_cm),
             margin_left: inches(e.inner_margin_cm),

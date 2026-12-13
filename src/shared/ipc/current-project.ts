@@ -14,6 +14,8 @@ export interface CurrentProjectDto {
     binder: DocumentMetaDto[];
     word_count: number;
     dirty: boolean;
+    /** Design of new scene breaks; empty for the basic line. */
+    scene_break: string;
 }
 
 export const currentProjectApi = {

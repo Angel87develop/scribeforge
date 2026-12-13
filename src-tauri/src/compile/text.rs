@@ -2,6 +2,7 @@
 
 use super::{span_link, span_style, spans_text, Compiled, Flow};
 use crate::project::document::{Block, Span};
+use crate::quotes::paragraphs;
 
 // ---------------------------------------------------------------------------
 // Plain text
@@ -48,9 +49,10 @@ fn txt_block(b: &Block, out: &mut String) {
             out.push_str("\n\n");
         }
         Block::BlockQuote { spans, .. } => {
-            out.push_str("    ");
-            out.push_str(&spans_text(spans));
-            out.push_str("\n\n");
+            for p in paragraphs(spans) {
+                out.push_str(&format!("    {}\n", spans_text(&p)));
+            }
+            out.push('\n');
         }
         Block::ListUnordered { items } => {
             for it in items {
@@ -70,7 +72,9 @@ fn txt_block(b: &Block, out: &mut String) {
             out.push_str(text);
             out.push_str("\n\n");
         }
-        Block::Divider => out.push_str("----\n\n"),
+        // Pictures are only shown in the editor.
+        Block::Image(_) => {}
+        Block::Divider { .. } => out.push_str("----\n\n"),
     }
 }
 
@@ -130,8 +134,9 @@ fn md_block(b: &Block, keep: bool, out: &mut String) {
             out.push_str(&format!("{} {}\n\n", "#".repeat(lvl), md_inline(spans, keep)));
         }
         Block::BlockQuote { spans, .. } => {
-            out.push_str("> ");
-            out.push_str(&md_inline(spans, keep));
+            let lines: Vec<String> =
+                paragraphs(spans).iter().map(|p| format!("> {}", md_inline(p, keep))).collect();
+            out.push_str(&lines.join("\n>\n"));
             out.push_str("\n\n");
         }
         Block::ListUnordered { items } => {
@@ -156,7 +161,8 @@ fn md_block(b: &Block, keep: bool, out: &mut String) {
             }
             out.push_str("```\n\n");
         }
-        Block::Divider => out.push_str("---\n\n"),
+        Block::Image(_) => {}
+        Block::Divider { .. } => out.push_str("---\n\n"),
     }
 }
 

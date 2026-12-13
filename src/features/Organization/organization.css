@@ -104,8 +104,13 @@
     color: var(--text-primary);
     box-shadow: inset 0 -2px 0 var(--mark);
 }
-.collection-tab.add {
-    padding: 2px 2px 3px;
+/* Always at hand, over the tabs that do not fit. */
+.collection-tab.add,
+.collection-tab.add:hover:not(:disabled) {
+    position: sticky;
+    right: -12px;
+    padding: 2px 12px 3px 4px;
+    background: var(--bg-sidebar);
 }
 .collection-empty {
     padding: 16px 14px;
@@ -415,6 +420,27 @@
 .sheet-relation select {
     min-width: 0;
     font-size: var(--font-size-sm);
+}
+
+.sheet-relation.from-other {
+    grid-template-columns: 1fr 1fr auto;
+    align-items: center;
+    min-height: 26px;
+    color: var(--text-secondary);
+    font-size: var(--font-size-sm);
+}
+.sheet-relation.from-other span {
+    overflow: hidden;
+    padding: 0 9px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.sheet-relation.from-other i {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    margin-right: 7px;
+    border-radius: 50%;
 }
 
 /* ---- Corkboard: modes, colours, dragging ---- */

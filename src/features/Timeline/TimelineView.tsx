@@ -13,7 +13,7 @@ import { descendants, isFolderKind } from "../Binder/binderTree";
 import { DocIcon } from "../Binder/DocIcons";
 import { IconClose, IconOpen, IconPlus } from "../../shared/ui/Icons";
 import "../Organization/organization.css";
-import { t } from "../../shared/i18n";
+import { t, tn } from "../../shared/i18n";
 
 interface Props {
     binder: DocumentMetaDto[];
@@ -24,7 +24,14 @@ interface Props {
     onError: (msg: string) => void;
 }
 
+/// Track of the events that name none. Only an internal value: `trackName`
+/// gives the text to show.
 const MAIN_TRACK = "Main story";
+
+function trackName(track: string): string {
+    return track === MAIN_TRACK ? t("Main story") : track;
+}
+
 const COLORS = ["#3c7cc0", "#c2475a", "#3f8f6b", "#c7773b", "#8e6fbf", "#d0a62a", "#6b7280"];
 
 function newEvent(document: string | null): TimelineEvent {
@@ -99,7 +106,9 @@ export function TimelineView({ binder, currentDocumentId, onOpenDocument, onClos
 
     async function save(e: TimelineEvent) {
         try {
-            setEvents(await api.saveTimelineEvent(e));
+            // Typing the name shown for the main track means no track of its own.
+            const track = e.track.trim() === t("Main story") ? "" : e.track;
+            setEvents(await api.saveTimelineEvent({ ...e, track }));
             setEditing(null);
         } catch (err) {
             onError(String(err));
@@ -130,9 +139,9 @@ export function TimelineView({ binder, currentDocumentId, onOpenDocument, onClos
                     </button>
                     <select value={trackFilter} onChange={(e) => setTrackFilter(e.target.value)} aria-label={t("Track")}>
                         <option value="">{t("All tracks")}</option>
-                        {tracks.map((t) => (
-                            <option key={t} value={t}>
-                                {t}
+                        {tracks.map((track) => (
+                            <option key={track} value={track}>
+                                {trackName(track)}
                             </option>
                         ))}
                     </select>
@@ -149,7 +158,7 @@ export function TimelineView({ binder, currentDocumentId, onOpenDocument, onClos
                         ))}
                     </select>
                     <span className="timeline-count">
-                        {shown.length} {shown.length === 1 ? "event" : "events"}
+                        {tn(shown.length, "{n} event", "{n} events")}
                     </span>
                     <button type="button" className="timeline-close" title={t("Close (Esc)")} aria-label={t("Close")} onClick={onClose}>
                         <IconClose size={16} />
@@ -170,9 +179,9 @@ export function TimelineView({ binder, currentDocumentId, onOpenDocument, onClos
                                 style={{ gridTemplateColumns: `130px repeat(${lanes.length}, minmax(210px, 1fr))` }}
                             >
                                 <div className="timeline-head timeline-date-head">{t("Date")}</div>
-                                {lanes.map((t) => (
-                                    <div key={t} className="timeline-head">
-                                        {t}
+                                {lanes.map((lane) => (
+                                    <div key={lane} className="timeline-head">
+                                        {trackName(lane)}
                                     </div>
                                 ))}
                                 {rows.map((r, i) => (
@@ -337,7 +346,7 @@ function EventEditor({
                     type="text"
                     list="timeline-tracks"
                     value={e.track}
-                    placeholder={MAIN_TRACK}
+                    placeholder={trackName(MAIN_TRACK)}
                     onChange={(x) => set({ track: x.target.value })}
                 />
                 <datalist id="timeline-tracks">

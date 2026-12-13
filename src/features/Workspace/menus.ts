@@ -1,6 +1,7 @@
 /// The menu bar definition and the rules that disable its items. Pure
 /// functions: the workspace calls them with the current state.
 
+import type { ReactNode } from "react";
 import type { DocumentMetaDto } from "../../shared/ipc";
 import type { MenuAction, MenuDef } from "./MenuBar";
 import { isFolderKind, isRootKind } from "./model";
@@ -11,6 +12,13 @@ export interface MenuState {
     hasEditor: boolean;
     typewriterOn: boolean;
     disabledActions: Set<MenuAction>;
+    sceneBreak: {
+        /** The design in use, drawn. */
+        preview: ReactNode;
+        gallery: (close: () => void) => ReactNode;
+    };
+    /** The styles of quote, to choose one. */
+    quotePanel: (close: () => void) => ReactNode;
 }
 
 /** Which actions make no sense for the current selection. */
@@ -37,7 +45,15 @@ export function computeDisabledActions(
     return s;
 }
 
-export function buildMenus({ binderOpen, inspectorOpen, hasEditor, typewriterOn, disabledActions }: MenuState): MenuDef[] {
+export function buildMenus({
+    binderOpen,
+    inspectorOpen,
+    hasEditor,
+    typewriterOn,
+    disabledActions,
+    sceneBreak,
+    quotePanel,
+}: MenuState): MenuDef[] {
     return [
         {
             label: "File",
@@ -79,6 +95,21 @@ export function buildMenus({ binderOpen, inspectorOpen, hasEditor, typewriterOn,
             ],
         },
         {
+            label: "Insert",
+            items: [
+                {
+                    // Never disabled: folders have editors too (continuous
+                    // text), and a style can be chosen without one.
+                    label: "Scene Breaker",
+                    action: "scene-break",
+                    shortcut: "Ctrl+Alt+Enter",
+                    submenu: [{ label: "Style", preview: sceneBreak.preview, panel: sceneBreak.gallery }],
+                },
+                { label: "Quote", panel: quotePanel, panelWidth: 340 },
+                { label: "Image…", action: "insert-image" },
+            ],
+        },
+        {
             label: "View",
             items: [
                 { label: binderOpen ? "Hide Binder" : "Show Binder", action: "toggle-binder", shortcut: "Ctrl+Shift+B" },
@@ -91,6 +122,8 @@ export function buildMenus({ binderOpen, inspectorOpen, hasEditor, typewriterOn,
                     shortcut: "Ctrl+Shift+T",
                 },
                 { label: "Timeline", action: "timeline", shortcut: "Ctrl+Shift+L" },
+                { label: "Relationship Map", action: "relationship-map", shortcut: "Ctrl+Shift+G" },
+                { label: "Place Map", action: "place-map", shortcut: "Ctrl+Shift+K" },
                 { separator: true, label: "" },
                 { label: "Zoom In", action: "zoom-in", shortcut: "Ctrl+=" },
                 { label: "Zoom Out", action: "zoom-out", shortcut: "Ctrl+-" },

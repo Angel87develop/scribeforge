@@ -10,6 +10,7 @@ import { DocIcon } from "../Binder/DocIcons";
 import { IconChevronDown, IconChevronRight, IconClose, IconOpen, IconPlus } from "../../shared/ui/Icons";
 import "../Organization/organization.css";
 import { t } from "../../shared/i18n";
+import { RelationsFromOthers } from "./RelationsFromOthers";
 
 interface Props {
     sheet: Sheet;
@@ -36,7 +37,8 @@ export function SheetPanel({ sheet, documentId, binder, editable, onChange, onRe
         return [...docs.filter((d) => d.sheet_kind), ...docs.filter((d) => !d.sheet_kind)];
     }, [binder, documentId]);
 
-    const kindLabel = sheet.kind === "character" ? "Character sheet" : sheet.kind === "place" ? "Place sheet" : "Sheet";
+    const kindLabel =
+        sheet.kind === "character" ? t("Character sheet") : sheet.kind === "place" ? t("Place sheet") : t("Sheet");
     const setField = (i: number, patch: Partial<Sheet["fields"][number]>) =>
         onChange({ ...sheet, fields: sheet.fields.map((f, j) => (j === i ? { ...f, ...patch } : f)) });
     const setRelation = (i: number, patch: Partial<Sheet["relations"][number]>) =>
@@ -109,7 +111,6 @@ export function SheetPanel({ sheet, documentId, binder, editable, onChange, onRe
 
                     <div className="sheet-relations">
                         <h4>{t("Relationships")}</h4>
-                        {sheet.relations.length === 0 && <div className="inspector-note">{t("None yet.")}</div>}
                         {sheet.relations.map((r, i) => {
                             const target = binder.find((d) => d.id === r.target);
                             return (
@@ -158,6 +159,15 @@ export function SheetPanel({ sheet, documentId, binder, editable, onChange, onRe
                                 </div>
                             );
                         })}
+                        {(sheet.kind === "character" || sheet.kind === "place") && (
+                            <RelationsFromOthers
+                                about={sheet.kind === "character" ? "characters" : "places"}
+                                documentId={documentId}
+                                own={sheet.relations}
+                                binder={binder}
+                                onOpenDocument={onOpenDocument}
+                            />
+                        )}
                         {editable && targets.length > 0 && (
                             <button
                                 type="button"

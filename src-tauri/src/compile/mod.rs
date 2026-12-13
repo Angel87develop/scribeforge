@@ -11,7 +11,7 @@
 //!
 //! Settings start from a preset (standard manuscript, ebook, screenplay) and
 //! the user may adjust any field before compiling. No writer depends on
-//! external libraries: DOCX and EPUB are ZIP containers built with the same
+//! document libraries: DOCX and EPUB are ZIP containers built with the same
 //! `zip` crate as `.scri`, and the PDF writer emits the file by hand using
 //! the standard PDF base fonts.
 
@@ -29,6 +29,9 @@ use uuid::Uuid;
 use crate::errors::{AppError, AppResult};
 use crate::project::document::{Block, DocumentKind, Mark, RichDoc, Span};
 use crate::project::model::Project;
+use crate::artwork::Drawing;
+use crate::quotes::{self, Style};
+use crate::scene_breaks;
 
 // ---------------------------------------------------------------------------
 // Formats
@@ -111,6 +114,11 @@ pub struct CompileSettings {
     pub title_page: bool,
     /// Keep bold, italic, underline and the like from the documents.
     pub keep_formatting: bool,
+    /// Draw the scene breaks inside documents with their designs. Otherwise
+    /// they are written as the separator text.
+    pub scene_break_designs: bool,
+    /// Draw quotes in their styles. Otherwise they are indented italics.
+    pub quote_designs: bool,
     /// "letter", "a4" or "a5".
     pub page_size: String,
     /// Top, right and bottom margins, in inches.
@@ -149,6 +157,8 @@ fn manuscript_settings() -> CompileSettings {
         page_break_before_chapters: true,
         title_page: true,
         keep_formatting: true,
+        scene_break_designs: false,
+        quote_designs: false,
         page_size: "letter".into(),
         margin: 1.0,
         margin_left: 1.0,
@@ -176,6 +186,8 @@ fn ebook_settings() -> CompileSettings {
         page_break_before_chapters: true,
         title_page: true,
         keep_formatting: true,
+        scene_break_designs: true,
+        quote_designs: true,
         page_size: "a4".into(),
         margin: 0.8,
         margin_left: 0.8,
@@ -203,6 +215,8 @@ fn screenplay_settings() -> CompileSettings {
         page_break_before_chapters: false,
         title_page: true,
         keep_formatting: false,
+        scene_break_designs: false,
+        quote_designs: false,
         page_size: "letter".into(),
         margin: 1.0,
         margin_left: 1.5,
@@ -292,6 +306,26 @@ impl CompileSettings {
             "a5" => (419.53, 595.28),
             _ => (612.0, 792.0),
         }
+    }
+
+    /// The drawing of a scene break, or `None` when it is written as text.
+    pub fn scene_break(&self, design: &str) -> Option<&'static Drawing> {
+        self.scene_break_designs.then(|| scene_breaks::find(design))
+    }
+
+    /// The text of a scene break that has no drawing. Unlike the separator
+    /// between documents it is never blank: the writer put it there.
+    pub fn scene_break_text(&self) -> &str {
+        if self.separator.trim().is_empty() {
+            scene_breaks::TEXT
+        } else {
+            &self.separator
+        }
+    }
+
+    /// The style of a quote, or `None` when it is only indented.
+    pub fn quote(&self, design: &str) -> Option<&'static Style> {
+        self.quote_designs.then(|| quotes::find(design))
     }
 
     pub fn title_text(&self, title: &str) -> String {
@@ -452,7 +486,7 @@ impl<'a> Compiled<'a> {
 
 fn is_blank(b: &Block) -> bool {
     match b {
-        Block::Paragraph { spans, .. } => spans.iter().all(|s| s.text.trim().is_empty()),
+        Block::Paragraph { spans, .. } | Block::BlockQuote { spans, .. } => spans.iter().all(|s| s.text.trim().is_empty()),
         _ => false,
     }
 }

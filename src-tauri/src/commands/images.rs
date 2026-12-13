@@ -34,8 +34,6 @@ fn attachment_dto(
     bytes: &[u8],
     mime: &str,
 ) -> AttachmentDto {
-    use base64::Engine;
-    let b64 = base64::engine::general_purpose::STANDARD.encode(bytes);
     AttachmentDto {
         id: att.id.to_string(),
         document_id: document_id.to_string(),
@@ -43,7 +41,7 @@ fn attachment_dto(
         mime_type: mime.to_string(),
         display_width: att.display_width,
         display_height: att.display_height,
-        data_url: format!("data:{mime};base64,{b64}"),
+        data_url: image_data_url(mime, bytes),
     }
 }
 

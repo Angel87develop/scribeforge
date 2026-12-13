@@ -81,7 +81,7 @@ pub fn to_epub(c: &Compiled) -> AppResult<Vec<u8>> {
         zip.write_all(toc_ncx(c, &chapters).as_bytes())?;
 
         zip.start_file("OEBPS/content.opf", deflated)?;
-        zip.write_all(content_opf(c, chapters.len()).as_bytes())?;
+        zip.write_all(content_opf(c, &chapters).as_bytes())?;
 
         zip.finish()?;
     }
@@ -155,7 +155,7 @@ fn toc_ncx(c: &Compiled, chapters: &[Chapter]) -> String {
     )
 }
 
-fn content_opf(c: &Compiled, chapter_count: usize) -> String {
+fn content_opf(c: &Compiled, chapters: &[Chapter]) -> String {
     let mut manifest = String::from(
         "<item id=\"nav\" href=\"nav.xhtml\" media-type=\"application/xhtml+xml\" properties=\"nav\"/>\n\
          <item id=\"ncx\" href=\"toc.ncx\" media-type=\"application/x-dtbncx+xml\"/>\n\
@@ -166,9 +166,11 @@ fn content_opf(c: &Compiled, chapter_count: usize) -> String {
         manifest.push_str("<item id=\"title\" href=\"title.xhtml\" media-type=\"application/xhtml+xml\"/>\n");
         spine.push_str("<itemref idref=\"title\"/>\n");
     }
-    for i in 1..=chapter_count {
+    for (i, ch) in (1..).zip(chapters) {
+        // The specification asks to declare the files with drawings in them.
+        let properties = if ch.body.contains("<svg ") { " properties=\"svg\"" } else { "" };
         manifest.push_str(&format!(
-            "<item id=\"ch{i}\" href=\"chapter-{i}.xhtml\" media-type=\"application/xhtml+xml\"/>\n"
+            "<item id=\"ch{i}\" href=\"chapter-{i}.xhtml\" media-type=\"application/xhtml+xml\"{properties}/>\n"
         ));
         spine.push_str(&format!("<itemref idref=\"ch{i}\"/>\n"));
     }

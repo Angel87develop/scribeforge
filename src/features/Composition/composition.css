@@ -70,6 +70,8 @@
 .comp-page .rt-editor-content {
     color: var(--comp-text);
     padding: 56px 64px 30vh;
+    --page-x: 64px;
+    --page-top: 56px;
     max-width: none;
     background: transparent;
     border: none;
@@ -81,11 +83,11 @@
 }
 .comp-page .scriv-root .rt-editor-content {
     padding: 0 64px;
+    --page-top: 0px;
 }
 .comp-page .scriv-root {
     padding: 56px 0 30vh;
 }
-.comp-page .rt-editor-content blockquote,
 .comp-page .rt-editor-content [data-para-style="subtitle"],
 .comp-page .rt-editor-content [data-para-style="caption"],
 .comp-page .rt-editor-content [data-para-style="attribution"] {

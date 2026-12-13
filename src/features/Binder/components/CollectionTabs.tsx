@@ -1,30 +1,70 @@
-/// The tabs above the binder: "Binder" first, then one per collection, and a
-/// "+" button. Double-click or right-click a collection to edit or move it.
+/// The tabs above the binder: "Binder" and "Characters" first, a button for
+/// each map, then one tab per collection, and a "+" button. Double-click or
+/// right-click a collection to edit or move it.
 
-import type { Collection } from "../../../shared/ipc";
+import type { Collection, MapAbout } from "../../../shared/ipc";
 import { t } from "../../../shared/i18n";
 import { IconPlus, IconSearch } from "../../../shared/ui/Icons";
+import { CHARACTERS_TAB } from "../hooks/useCollections";
 
 interface Props {
     collections: Collection[];
     active: Collection | null;
+    charactersOpen: boolean;
     onChoose: (id: string | null) => void;
+    onOpenMap: (about: MapAbout) => void;
     onEdit: (collection: Collection) => void;
     onContextMenu: (collection: Collection, x: number, y: number) => void;
     onAdd: (x: number, y: number) => void;
 }
 
-export function CollectionTabs({ collections, active, onChoose, onEdit, onContextMenu, onAdd }: Props) {
+export function CollectionTabs({
+    collections,
+    active,
+    charactersOpen,
+    onChoose,
+    onOpenMap,
+    onEdit,
+    onContextMenu,
+    onAdd,
+}: Props) {
+    const treeOpen = !active && !charactersOpen;
     return (
-        <div className="collection-tabs" role="tablist" aria-label={t("Binder and collections")}>
+        <div
+            className="collection-tabs"
+            role="tablist"
+            aria-label={t("Binder and collections")}
+            // The wheel reaches the ones that do not fit.
+            onWheel={(e) => (e.currentTarget.scrollLeft += e.deltaY)}
+        >
             <button
                 type="button"
                 role="tab"
-                aria-selected={!active}
-                className={`collection-tab${!active ? " active" : ""}`}
+                aria-selected={treeOpen}
+                className={`collection-tab${treeOpen ? " active" : ""}`}
                 onClick={() => onChoose(null)}
             >
                 {t("Binder")}
+            </button>
+            <button
+                type="button"
+                role="tab"
+                aria-selected={charactersOpen}
+                className={`collection-tab${charactersOpen ? " active" : ""}`}
+                onClick={() => onChoose(CHARACTERS_TAB)}
+            >
+                {t("Characters")}
+            </button>
+            <button
+                type="button"
+                className="collection-tab"
+                title={t("Relationship Map (Ctrl+Shift+G)")}
+                onClick={() => onOpenMap("characters")}
+            >
+                {t("Relations")}
+            </button>
+            <button type="button" className="collection-tab" title={t("Place Map (Ctrl+Shift+K)")} onClick={() => onOpenMap("places")}>
+                {t("Places")}
             </button>
             {collections.map((c) => (
                 <button

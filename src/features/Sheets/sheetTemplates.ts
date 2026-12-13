@@ -43,11 +43,16 @@ export async function addSheet(meta: DocumentMetaDto, kind: SheetKind) {
     });
 }
 
-/** Create a new sheet document under `parent`. Returns its id. */
-export async function createSheet(binder: DocumentMetaDto[], parent: string, kind: SheetKind): Promise<string> {
+/** Create a new sheet document under `parent`, with a default title unless
+ *  one is given. Returns its id. */
+export async function createSheet(
+    binder: DocumentMetaDto[],
+    parent: string,
+    kind: SheetKind,
+    title = kind === "character" ? t("New Character") : t("New Place"),
+): Promise<string> {
     const p = binder.find((d) => d.id === parent);
     const inResearch = p?.kind === "research_root" || p?.kind === "research" || isUnderResearch(binder, parent);
-    const title = kind === "character" ? t("New Character") : t("New Place");
     const meta = await api.createDocument(parent, inResearch ? "research" : "document", title);
     await addSheet(meta, kind);
     return meta.id;

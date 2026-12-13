@@ -38,6 +38,8 @@ pub struct Fingerprints {
     meta: Fp,
     collections: Fp,
     timeline: Fp,
+    map: Fp,
+    place_map: Fp,
 }
 
 /// Name, author and settings: the manifest without its timestamps, which
@@ -52,6 +54,8 @@ pub fn fingerprints(p: &Project) -> Fingerprints {
         meta: meta_fp(p),
         collections: fp(&p.collections),
         timeline: fp(&p.timeline),
+        map: fp(&p.map),
+        place_map: fp(&p.place_map),
     }
 }
 
@@ -212,8 +216,8 @@ pub fn apply(
         mine.removed = mine.removed.max(theirs.removed);
     }
 
-    // Name and settings, collections and timeline: taken from the other
-    // computer when only it changed them.
+    // Name and settings, collections, timeline and the two maps: taken from
+    // the other computer when only it changed them.
     if let Some(b) = base {
         if meta_fp(remote) != b.meta && meta_fp(local) == b.meta {
             out.manifest.name = remote.manifest.name.clone();
@@ -225,6 +229,12 @@ pub fn apply(
         }
         if fp(&remote.timeline) != b.timeline && fp(&local.timeline) == b.timeline {
             out.timeline = remote.timeline.clone();
+        }
+        if fp(&remote.map) != b.map && fp(&local.map) == b.map {
+            out.map = remote.map.clone();
+        }
+        if fp(&remote.place_map) != b.place_map && fp(&local.place_map) == b.place_map {
+            out.place_map = remote.place_map.clone();
         }
     }
 

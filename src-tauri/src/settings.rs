@@ -103,7 +103,8 @@ pub struct EditorSettings {
     /// Keep the line being written centred vertically in the editor.
     #[serde(default)]
     pub typewriter_mode: bool,
-    /// What a typed `"` becomes: "angular" (« »), "curly" (“ ”) or "off".
+    /// What a typed `"` becomes: "angular" (« »), "curly" (“ ”), "off", or
+    /// "auto": « » with the interface in Spanish and “ ” in English.
     #[serde(default = "default_smart_quotes")]
     pub smart_quotes: String,
     /// Three dots become an ellipsis (…).
@@ -335,7 +336,7 @@ fn default_text_width() -> u32 {
     720
 }
 fn default_smart_quotes() -> String {
-    "angular".to_string()
+    "auto".to_string()
 }
 fn default_density() -> String {
     "comfortable".to_string()
@@ -487,7 +488,7 @@ impl Settings {
         }
         e.line_height = e.line_height.clamp(1.0, 3.0);
         e.text_width_px = e.text_width_px.clamp(400, 1600);
-        if !matches!(e.smart_quotes.as_str(), "angular" | "curly" | "off") {
+        if !matches!(e.smart_quotes.as_str(), "auto" | "angular" | "curly" | "off") {
             e.smart_quotes = default_smart_quotes();
         }
 

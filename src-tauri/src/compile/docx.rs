@@ -2,7 +2,11 @@
 //!
 //! Produces the minimal set of parts Word, LibreOffice and Google Docs need:
 //! content types, package relationships, the main document, a style sheet,
-//! a page-number header or footer, and core properties.
+//! a page-number header or footer, and core properties. Scene breaks are
+//! pictures, one file per design used, and quotes in their styles are tables
+//! (`quote`).
+
+mod quote;
 
 use std::io::{Cursor, Write};
 
@@ -12,11 +16,21 @@ use zip::{CompressionMethod, ZipWriter};
 
 use super::html::escape;
 use super::{is_centered_style, span_style, CompileSettings, Compiled, Flow};
-use crate::errors::AppResult;
+use crate::artwork::{self, Drawing};
+use crate::errors::{AppError, AppResult};
 use crate::project::document::{Block, ParaAttrs, Span};
 
 const W_NS: &str = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
 const R_NS: &str = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+
+const WP_NS: &str = "http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing";
+const A_NS: &str = "http://schemas.openxmlformats.org/drawingml/2006/main";
+const PIC_NS: &str = "http://schemas.openxmlformats.org/drawingml/2006/picture";
+
+/// Resolution of the pictures, enough for printing.
+const PICTURE_DPI: f32 = 600.0;
+/// Relationship id of the first picture; the ones before are fixed parts.
+const FIRST_PICTURE_REL: usize = 10;
 
 fn twips(inches: f32) -> i64 {
     (inches * 1440.0).round() as i64
@@ -28,19 +42,26 @@ struct Para<'a> {
     align: Option<&'a str>,
     first_line: Option<i64>,
     left: Option<i64>,
+    /// Space before and after, in twips, instead of the document's.
+    spacing: Option<i64>,
     page_break: bool,
     runs: String,
 }
 
 impl<'a> Para<'a> {
     fn new(style: &'static str) -> Self {
-        Self { style, align: None, first_line: None, left: None, page_break: false, runs: String::new() }
+        Self { style, align: None, first_line: None, left: None, spacing: None, page_break: false, runs: String::new() }
     }
 
     fn xml(&self) -> String {
         let mut ppr = format!("<w:pStyle w:val=\"{}\"/>", self.style);
         if self.page_break {
             ppr.push_str("<w:pageBreakBefore/>");
+        }
+        if let Some(v) = self.spacing {
+            ppr.push_str(&format!(
+                "<w:spacing w:before=\"{v}\" w:after=\"{v}\" w:line=\"240\" w:lineRule=\"auto\"/>"
+            ));
         }
         if self.first_line.is_some() || self.left.is_some() {
             ppr.push_str("<w:ind");
@@ -71,6 +92,11 @@ struct Writer<'a> {
     pending_break: bool,
     /// The next body paragraph follows a heading or separator: no indent.
     after_break: bool,
+    /// The drawings used so far, each one a file, and the largest width in
+    /// points they are shown at.
+    pictures: Vec<(&'static Drawing, f32)>,
+    /// Pictures placed so far: every one needs its own id.
+    placed: usize,
 }
 
 impl<'a> Writer<'a> {
@@ -152,10 +178,15 @@ impl<'a> Writer<'a> {
                 self.push(p);
                 self.after_break = true;
             }
-            Block::BlockQuote { spans, .. } => {
-                let mut p = Para::new("Quote");
-                p.runs = runs(spans, keep);
-                self.push(p);
+            Block::BlockQuote { design, attrs, spans } => {
+                match self.s.quote(design) {
+                    Some(style) => self.quote(style, attrs, spans),
+                    None => {
+                        let mut p = Para::new("Quote");
+                        p.runs = runs(spans, keep);
+                        self.push(p);
+                    }
+                }
                 self.after_break = true;
             }
             Block::ListUnordered { items } | Block::ListOrdered { items } => {
@@ -179,19 +210,78 @@ impl<'a> Writer<'a> {
                 }
                 self.after_break = true;
             }
-            Block::Divider => {
+            // Pictures are only shown in the editor.
+            Block::Image(_) => {}
+            Block::Divider { design } => {
                 let mut p = Para::new("Normal");
                 p.align = Some("center");
                 p.first_line = Some(0);
-                p.runs = text_run("* * *", "");
+                match self.s.scene_break(design) {
+                    Some(design) => {
+                        p.spacing = Some((self.s.font_size * self.s.line_spacing * 0.6 * 20.0).round() as i64);
+                        p.runs = self.picture(design, picture_size(design, self.s), "Scene break", false);
+                    }
+                    None => p.runs = text_run(self.s.scene_break_text(), ""),
+                }
                 self.push(p);
                 self.after_break = true;
             }
         }
     }
+
+    /// The run that shows a drawing at this size, in points.
+    fn picture(&mut self, drawing: &'static Drawing, (w, h): (f32, f32), name: &str, faint: bool) -> String {
+        let index = self.pictures.iter().position(|(d, _)| d.id == drawing.id).unwrap_or_else(|| {
+            self.pictures.push((drawing, w));
+            self.pictures.len() - 1
+        });
+        self.pictures[index].1 = self.pictures[index].1.max(w);
+        self.placed += 1;
+        let alpha = if faint { "<a:alphaModFix amt=\"35000\"/>" } else { "" };
+        // Drawings measure in EMU: 12700 to a point.
+        let (cx, cy) = ((w * 12700.0).round() as i64, (h * 12700.0).round() as i64);
+        format!(
+            "<w:r><w:drawing><wp:inline distT=\"0\" distB=\"0\" distL=\"0\" distR=\"0\">\
+<wp:extent cx=\"{cx}\" cy=\"{cy}\"/><wp:docPr id=\"{n}\" name=\"{name} {n}\" descr=\"{name}\"/>\
+<wp:cNvGraphicFramePr><a:graphicFrameLocks noChangeAspect=\"1\"/></wp:cNvGraphicFramePr>\
+<a:graphic><a:graphicData uri=\"{PIC_NS}\"><pic:pic>\
+<pic:nvPicPr><pic:cNvPr id=\"{n}\" name=\"{id}.png\"/><pic:cNvPicPr/></pic:nvPicPr>\
+<pic:blipFill><a:blip r:embed=\"rId{rel}\">{alpha}</a:blip><a:stretch><a:fillRect/></a:stretch></pic:blipFill>\
+<pic:spPr><a:xfrm><a:off x=\"0\" y=\"0\"/><a:ext cx=\"{cx}\" cy=\"{cy}\"/></a:xfrm>\
+<a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom></pic:spPr>\
+</pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>",
+            n = self.placed,
+            id = drawing.id,
+            rel = FIRST_PICTURE_REL + index,
+        )
+    }
+}
+
+/// Width of the text on the page, in points.
+fn text_width(s: &CompileSettings) -> f32 {
+    s.page_size_points().0 - (s.margin_left + s.margin) * 72.0
+}
+
+/// Size of a scene break on the page, in points.
+fn picture_size(design: &Drawing, s: &CompileSettings) -> (f32, f32) {
+    design.size(s.font_size, text_width(s))
+}
+
+/// How a whole passage is set, whatever the marks of its words.
+#[derive(Default)]
+struct Base {
+    bold: bool,
+    italic: bool,
+    sans: bool,
+    /// Size of the text, in points, instead of the document's.
+    size: Option<f32>,
 }
 
 fn runs(spans: &[Span], keep: bool) -> String {
+    runs_on(&Base::default(), spans, keep)
+}
+
+fn runs_on(base: &Base, spans: &[Span], keep: bool) -> String {
     let mut out = String::new();
     for span in spans {
         if span.text.is_empty() {
@@ -199,10 +289,10 @@ fn runs(spans: &[Span], keep: bool) -> String {
         }
         let st = span_style(span, keep);
         let mut rpr = String::new();
-        if st.bold {
+        if base.bold || st.bold {
             rpr.push_str("<w:b/>");
         }
-        if st.italic {
+        if base.italic || st.italic {
             rpr.push_str("<w:i/>");
         }
         if st.underline {
@@ -215,6 +305,12 @@ fn runs(spans: &[Span], keep: bool) -> String {
             rpr.push_str(
                 "<w:rFonts w:ascii=\"Courier New\" w:hAnsi=\"Courier New\" w:cs=\"Courier New\"/>",
             );
+        } else if base.sans {
+            rpr.push_str("<w:rFonts w:ascii=\"Arial\" w:hAnsi=\"Arial\" w:cs=\"Arial\"/>");
+        }
+        if let Some(size) = base.size {
+            let hs = (size * 2.0).round() as i64;
+            rpr.push_str(&format!("<w:sz w:val=\"{hs}\"/><w:szCs w:val=\"{hs}\"/>"));
         }
         out.push_str(&text_run(&span.text, &rpr));
     }
@@ -239,7 +335,7 @@ fn text_run(text: &str, rpr: &str) -> String {
 
 pub fn to_docx(c: &Compiled) -> AppResult<Vec<u8>> {
     let s = c.settings;
-    let mut w = Writer { s, body: String::new(), pending_break: false, after_break: true };
+    let mut w = Writer { s, body: String::new(), pending_break: false, after_break: true, pictures: Vec::new(), placed: 0 };
 
     if s.title_page {
         if s.preset == "manuscript" {
@@ -264,7 +360,7 @@ pub fn to_docx(c: &Compiled) -> AppResult<Vec<u8>> {
     for f in c.flow() {
         w.flow(&f);
     }
-    let body = w.body;
+    let Writer { body, pictures, .. } = w;
 
     let (page_w, page_h) = s.page_size_points();
     let (page_w, page_h) = ((page_w * 20.0).round() as i64, (page_h * 20.0).round() as i64);
@@ -291,7 +387,7 @@ pub fn to_docx(c: &Compiled) -> AppResult<Vec<u8>> {
 
     let document = format!(
         "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n\
-<w:document xmlns:w=\"{W_NS}\" xmlns:r=\"{R_NS}\"><w:body>\n{body}{sect}</w:body></w:document>\n"
+<w:document xmlns:w=\"{W_NS}\" xmlns:r=\"{R_NS}\" xmlns:wp=\"{WP_NS}\" xmlns:a=\"{A_NS}\" xmlns:pic=\"{PIC_NS}\"><w:body>\n{body}{sect}</w:body></w:document>\n"
     );
 
     let mut rels = String::from(
@@ -306,12 +402,20 @@ pub fn to_docx(c: &Compiled) -> AppResult<Vec<u8>> {
         rels.push_str("<Relationship Id=\"rId3\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer\" Target=\"footer1.xml\"/>");
         overrides.push_str("<Override PartName=\"/word/footer1.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml\"/>");
     }
+    for (i, (drawing, _)) in pictures.iter().enumerate() {
+        rels.push_str(&format!(
+            "<Relationship Id=\"rId{}\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/image\" Target=\"media/{}.png\"/>",
+            FIRST_PICTURE_REL + i,
+            drawing.id
+        ));
+    }
 
     let content_types = format!(
         "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n\
 <Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\">\
 <Default Extension=\"rels\" ContentType=\"application/vnd.openxmlformats-package.relationships+xml\"/>\
 <Default Extension=\"xml\" ContentType=\"application/xml\"/>\
+<Default Extension=\"png\" ContentType=\"image/png\"/>\
 <Override PartName=\"/word/document.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml\"/>\
 <Override PartName=\"/word/styles.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml\"/>\
 {overrides}\
@@ -381,6 +485,13 @@ xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\
             put("word/footer1.xml", &part("ftr", &page_number_para("center", "")))?;
         }
         put("docProps/core.xml", &core)?;
+        for (drawing, width) in &pictures {
+            let width = width * PICTURE_DPI / 72.0;
+            let png = artwork::png(drawing, (width.round() as u32).max(1))
+                .ok_or_else(|| AppError::Other(format!("cannot draw {}", drawing.id)))?;
+            zip.start_file(format!("word/media/{}.png", drawing.id), opts)?;
+            zip.write_all(&png)?;
+        }
         zip.finish()?;
     }
     Ok(buf.into_inner())

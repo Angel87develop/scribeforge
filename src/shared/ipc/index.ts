@@ -17,6 +17,11 @@ export * from "./writing";
 export * from "./snapshots";
 export * from "./spelling";
 export * from "./organization";
+export * from "./characters";
+export * from "./places";
+export * from "./relationships";
+export * from "./scene-breaks";
+export * from "./text-images";
 export * from "./sync";
 export * from "./backups";
 
@@ -31,6 +36,11 @@ import { writingApi } from "./writing";
 import { snapshotApi } from "./snapshots";
 import { spellingApi } from "./spelling";
 import { organizationApi } from "./organization";
+import { characterApi } from "./characters";
+import { placeApi } from "./places";
+import { relationshipApi } from "./relationships";
+import { sceneBreakApi } from "./scene-breaks";
+import { textImageApi } from "./text-images";
 import { syncApi } from "./sync";
 import { backupApi } from "./backups";
 
@@ -46,6 +56,11 @@ export const api = {
     ...snapshotApi,
     ...spellingApi,
     ...organizationApi,
+    ...characterApi,
+    ...placeApi,
+    ...relationshipApi,
+    ...sceneBreakApi,
+    ...textImageApi,
     ...syncApi,
     ...backupApi,
 };

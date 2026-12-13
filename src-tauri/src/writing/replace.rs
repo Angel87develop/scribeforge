@@ -156,7 +156,7 @@ fn units(doc: &Document, opts: &FindOptions) -> Vec<(Field, String)> {
                     }
                 }
                 Block::CodeBlock { text } => out.push((Field::Text { block: b, item: 0 }, text.clone())),
-                Block::Divider => {}
+                Block::Divider { .. } | Block::Image(_) => {}
             }
         }
     }
@@ -237,11 +237,16 @@ pub fn splice_spans(spans: &mut Vec<Span>, start: usize, end: usize, with: &str)
     let mut out: Vec<Span> = Vec::with_capacity(spans.len() + 1);
     let mut offset = 0usize;
     let mut inserted = false;
-    spans.retain(|s| !s.text.is_empty());
+    spans.retain(|s| !s.is_empty());
     for span in spans.drain(..) {
         let s0 = offset;
         let s1 = offset + span.text.len();
         offset = s1;
+        // A picture takes no text and stays where it is.
+        if span.image.is_some() {
+            out.push(span);
+            continue;
+        }
         // Entirely before or after the replaced range: keep as is.
         if s1 <= start || s0 >= end {
             out.push(span);
@@ -250,20 +255,20 @@ pub fn splice_spans(spans: &mut Vec<Span>, start: usize, end: usize, with: &str)
         let before = if start > s0 { &span.text[..start - s0] } else { "" };
         let after = if end < s1 { &span.text[end - s0..] } else { "" };
         if !before.is_empty() {
-            out.push(Span { text: before.to_string(), marks: span.marks.clone() });
+            out.push(Span::new(before, span.marks.clone()));
         }
         if !inserted {
-            out.push(Span { text: with.to_string(), marks: span.marks.clone() });
+            out.push(Span::new(with, span.marks.clone()));
             inserted = true;
         }
         if !after.is_empty() {
-            out.push(Span { text: after.to_string(), marks: span.marks.clone() });
+            out.push(Span::new(after, span.marks.clone()));
         }
     }
     if !inserted {
-        out.push(Span { text: with.to_string(), marks: Vec::new() });
+        out.push(Span::new(with, Vec::new()));
     }
-    out.retain(|s| !s.text.is_empty());
+    out.retain(|s| !s.is_empty());
     *spans = out;
 }
 
@@ -342,7 +347,7 @@ pub fn replace(
                             replace_range(text, *s, *e, r);
                         }
                     }
-                    Block::Divider => continue,
+                    Block::Divider { .. } | Block::Image(_) => continue,
                 },
             }
             replaced += todo.len();
@@ -365,7 +370,7 @@ mod tests {
     use crate::project::document::Mark;
 
     fn span(text: &str, marks: Vec<Mark>) -> Span {
-        Span { text: text.into(), marks }
+        Span::new(text, marks)
     }
 
     #[test]

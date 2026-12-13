@@ -59,10 +59,10 @@ export function CollectionDialog({ collection, kind, initialItems, onSaved, onCl
     // Suggest a name from the criteria while the user has not typed one.
     const suggested =
         draft.kind === "search"
-            ? [q.status, q.label, q.sheet === "character" ? "Characters" : q.sheet === "place" ? "Places" : "", q.keyword, q.text && `“${q.text}”`]
+            ? [q.status, q.label, q.sheet === "character" ? t("Characters") : q.sheet === "place" ? t("Places") : "", q.keyword, q.text && `“${q.text}”`]
                   .filter(Boolean)
-                  .join(" · ") || "Saved search"
-            : "New collection";
+                  .join(" · ") || t("Saved search")
+            : t("New collection");
 
     async function save() {
         try {

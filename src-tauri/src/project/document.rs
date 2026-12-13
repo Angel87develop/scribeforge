@@ -9,6 +9,8 @@ use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
+pub use super::text_image::{ImageAlign, ImageLayout, TextImage};
+
 /// Top-level kind of a binder node. Folders may contain other nodes; documents
 /// hold editable rich text. Research and Trash are special root folders.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, Hash)]
@@ -104,12 +106,92 @@ pub struct SheetField {
     pub value: String,
 }
 
-/// "Sister of" → another document (usually another sheet).
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+/// "Sister of" → another document (usually another sheet). The rest is what
+/// the maps add (see `relationships::Relationship`).
+#[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq)]
 pub struct SheetRelation {
+    /// Nil until the map is saved.
+    #[serde(default, skip_serializing_if = "Uuid::is_nil")]
+    pub id: Uuid,
     pub target: Uuid,
     #[serde(default)]
     pub label: String,
+    /// The same relationship said by the other side.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub back: String,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub mutual: bool,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub kind: String,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub color: String,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub line: String,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub note: String,
+}
+
+/// What a character sheet adds for the Characters panel and the editor. Kept
+/// apart from `Sheet`, which the sheet form saves as a whole.
+#[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq)]
+pub struct CharacterProfile {
+    /// CSS hex colour; empty while it is chosen automatically.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub color: String,
+    /// Other names in the text. `None` until the user edits them: a short
+    /// name is suggested meanwhile (see `characters::names`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub aliases: Option<Vec<String>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub portrait: Option<Portrait>,
+    /// Part in the story: "protagonist", "antagonist"…; empty for none.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub role: String,
+}
+
+/// What a place sheet adds for the map of places. Apart from `Sheet` for the
+/// same reason.
+#[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq)]
+pub struct PlaceProfile {
+    /// CSS hex colour; empty while it is chosen automatically.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub color: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub picture: Option<Portrait>,
+    /// "city", "forest", "building"…; empty for none.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub kind: String,
+}
+
+/// The picture of a character or a place and the part of it shown in the
+/// circle. The bytes live in `Project::assets` under `id`, uncropped.
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq)]
+pub struct Portrait {
+    pub id: Uuid,
+    #[serde(flatten)]
+    pub view: PortraitView,
+}
+
+/// The point of the image at the centre of the circle, as a fraction of its
+/// width and height, and the zoom (1 = the shorter side fills the circle).
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq)]
+pub struct PortraitView {
+    pub x: f32,
+    pub y: f32,
+    pub zoom: f32,
+}
+
+impl PortraitView {
+    pub const MAX_ZOOM: f32 = 5.0;
+
+    pub fn sanitize(self) -> Self {
+        let within = |v: f32, lo: f32, hi: f32, def: f32| if v.is_finite() { v.clamp(lo, hi) } else { def };
+        Self {
+            x: within(self.x, 0.0, 1.0, 0.5),
+            y: within(self.y, 0.0, 1.0, 0.5),
+            zoom: within(self.zoom, 1.0, Self::MAX_ZOOM, 1.0),
+        }
+    }
 }
 
 /// Where a card sits on a freeform corkboard, in CSS pixels.
@@ -172,6 +254,12 @@ pub struct Document {
     /// Character or place sheet, when the document is one.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sheet: Option<Sheet>,
+    /// Colour, other names and portrait, when the sheet is a character's.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub character: Option<CharacterProfile>,
+    /// Colour, picture and type, when the sheet is a place's.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub place: Option<PlaceProfile>,
     /// Position on the parent's freeform corkboard.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub card_pos: Option<CardPos>,
@@ -210,6 +298,8 @@ impl Document {
             word_goal: 0,
             comments: Vec::new(),
             sheet: None,
+            character: None,
+            place: None,
             card_pos: None,
         }
     }
@@ -222,6 +312,13 @@ impl Document {
     pub fn touch(&mut self) {
         self.recount_words();
         self.modified_at = Utc::now();
+    }
+
+    /// Ids of the images this document owns in `Project::assets`.
+    pub fn asset_ids(&self) -> Vec<Uuid> {
+        let portrait = self.character.as_ref().and_then(|c| c.portrait);
+        let picture = self.place.as_ref().and_then(|p| p.picture);
+        self.attachments.iter().map(|a| a.id).chain(portrait.map(|p| p.id)).chain(picture.map(|p| p.id)).collect()
     }
 }
 
@@ -279,7 +376,11 @@ pub enum Block {
         #[serde(default)]
         spans: Vec<Span>,
     },
+    /// `design` is an id of `quotes::STYLES`; empty for the first, which is
+    /// also what files without it show.
     BlockQuote {
+        #[serde(default, skip_serializing_if = "String::is_empty")]
+        design: String,
         #[serde(default)]
         attrs: ParaAttrs,
         #[serde(default)]
@@ -297,7 +398,26 @@ pub enum Block {
         #[serde(default)]
         text: String,
     },
-    Divider,
+    /// A scene break. `design` is an id of the `scene_breaks` catalogue; empty
+    /// for the basic line, which is what files without it meant.
+    Divider {
+        #[serde(default, skip_serializing_if = "String::is_empty")]
+        design: String,
+    },
+    /// A picture between two paragraphs. The ones that text runs beside, over
+    /// or under belong to the block after them.
+    Image(TextImage),
+}
+
+impl Block {
+    /// The texts of the block: one, or one for each item of a list.
+    fn texts(&self) -> Vec<&Vec<Span>> {
+        match self {
+            Block::Paragraph { spans, .. } | Block::Heading { spans, .. } | Block::BlockQuote { spans, .. } => vec![spans],
+            Block::ListOrdered { items } | Block::ListUnordered { items } => items.iter().map(|i| &i.spans).collect(),
+            Block::CodeBlock { .. } | Block::Divider { .. } | Block::Image(_) => Vec::new(),
+        }
+    }
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
@@ -312,6 +432,24 @@ pub struct Span {
     pub text: String,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub marks: Vec<Mark>,
+    /// A picture inside the sentence. Such a span has no text.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub image: Option<TextImage>,
+}
+
+impl Span {
+    pub fn new(text: impl Into<String>, marks: Vec<Mark>) -> Self {
+        Self { text: text.into(), marks, image: None }
+    }
+
+    pub fn image(image: TextImage) -> Self {
+        Self { image: Some(image), ..Self::default() }
+    }
+
+    /// Neither text nor a picture.
+    pub fn is_empty(&self) -> bool {
+        self.text.is_empty() && self.image.is_none()
+    }
 }
 
 /// Character marks. New variants (code_span, font_family, font_size, color,
@@ -352,7 +490,7 @@ impl RichDoc {
     pub fn from_paragraph(text: &str) -> Self {
         let mut blocks = Vec::new();
         for line in text.split("\n\n") {
-            let spans = vec![Span { text: line.to_string(), marks: Vec::new() }];
+            let spans = vec![Span::new(line, Vec::new())];
             blocks.push(Block::Paragraph {
                 attrs: ParaAttrs::default(),
                 spans,
@@ -386,10 +524,23 @@ impl RichDoc {
                     out.push_str(text);
                     out.push('\n');
                 }
-                Block::Divider => out.push('\n'),
+                Block::Divider { .. } => out.push('\n'),
+                Block::Image(_) => {}
             }
         }
         out
+    }
+
+    /// Ids of the pictures in the text.
+    pub fn image_ids(&self) -> Vec<Uuid> {
+        self.blocks
+            .iter()
+            .flat_map(|b| {
+                let alone = if let Block::Image(i) = b { Some(i.id) } else { None };
+                let inside = b.texts().into_iter().flatten().filter_map(|s| s.image.map(|i| i.id));
+                alone.into_iter().chain(inside)
+            })
+            .collect()
     }
 
     /// Whitespace-separated word count across the whole document.
@@ -400,7 +551,7 @@ impl RichDoc {
     pub fn is_empty(&self) -> bool {
         self.blocks.is_empty()
             || self.blocks.iter().all(|b| {
-                matches!(b, Block::Paragraph { spans, .. } if spans.iter().all(|s| s.text.is_empty()))
+                matches!(b, Block::Paragraph { spans, .. } if spans.iter().all(Span::is_empty))
             })
     }
 }

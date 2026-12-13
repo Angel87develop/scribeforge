@@ -4,6 +4,9 @@
 import type { Editor } from "@tiptap/core";
 import type { CommentDto, ParaAttrs } from "../../shared/ipc";
 import { computeFormatState } from "./formatState";
+import { applyQuote, QUOTE, quoteStyleAt, removeQuote } from "./Quote";
+import { insertSceneBreak } from "./SceneBreak";
+import { alignPicture, selectedPicture } from "./textImageCommands";
 import { looksHardWrapped, looksLikeLine, wrapJoins, endsInSplitWord } from "./LineJoin";
 
 export interface EditorApi {
@@ -21,7 +24,7 @@ export interface EditorApi {
     unsetHighlight: () => void;
     toggleBulletList: () => void;
     toggleOrderedList: () => void;
-    /** Interpret a block-style id: heading_1, block_quote, code_block, verse… */
+    /** Interpret a block-style id: heading_1, code_block, verse… */
     applyBlockStyle: (id: string) => void;
     /** Interpret a character-style id: emphasis, strong, code, highlight… */
     applyCharacterStyle: (id: string) => void;
@@ -35,6 +38,19 @@ export interface EditorApi {
      *  (pasted from a PDF), in the selection or the whole document. Returns
      *  how many line breaks were removed. */
     joinBrokenLines: () => number;
+    /** Insert a scene break at the caret. False when the document cannot be
+     *  edited here. */
+    insertSceneBreak: (design: string) => boolean;
+    /** Set the selected paragraphs as a quote, or change the style of the
+     *  quote at the caret. False when the document cannot be edited here. */
+    applyQuote: (style: string) => boolean;
+    /** Turn the quote at the caret back into paragraphs. */
+    removeQuote: () => void;
+    /** Id of the style of the quote at the caret, null outside quotes. */
+    getQuoteStyle: () => string | null;
+    /** Choose image files and put them in the text. False when the document
+     *  cannot be edited here. */
+    insertImage: () => boolean;
     focus: () => void;
     flush: () => void;
 }
@@ -49,6 +65,8 @@ export interface EditorApiDeps {
     /** Tell the parent the comments changed. */
     emitComments?: (comments: CommentDto[]) => void;
     setActiveComment: (id: string) => void;
+    /** Ask for image files and insert them at the caret. */
+    pickImages: () => void;
 }
 
 export function createEditorApi(editor: Editor, deps: EditorApiDeps): EditorApi {
@@ -58,7 +76,13 @@ export function createEditorApi(editor: Editor, deps: EditorApiDeps): EditorApi 
         setUnderline: () => editor.chain().focus().toggleUnderline().run(),
         setStrike: () => editor.chain().focus().toggleStrike().run(),
         setCode: () => editor.chain().focus().toggleCode().run(),
-        setAlign: (a) => editor.chain().focus().setTextAlign(a).run(),
+        setAlign: (a) => {
+            // The picture, when one is selected.
+            const picture = selectedPicture(editor.state);
+            const tr = picture && editor.isEditable && a !== "justify" ? alignPicture(editor.state, picture, a) : null;
+            if (tr) editor.view.dispatch(tr);
+            else editor.chain().focus().setTextAlign(a).run();
+        },
         setFontFamily: (family) => {
             if (family) editor.chain().focus().setFontFamily(family).run();
             else editor.chain().focus().unsetFontFamily().run();
@@ -77,26 +101,42 @@ export function createEditorApi(editor: Editor, deps: EditorApiDeps): EditorApi 
         getParagraphAttrs: () => computeFormatState(editor).paragraphAttrs,
         addComment: () => addComment(editor, deps),
         joinBrokenLines: () => joinBrokenLines(editor),
+        insertSceneBreak: (design) => {
+            if (!editor.isEditable) return false;
+            editor.view.dispatch(insertSceneBreak(editor.state, design));
+            editor.commands.focus();
+            return true;
+        },
+        applyQuote: (style) => {
+            if (!editor.isEditable) return false;
+            editor.view.dispatch(applyQuote(editor.state, style));
+            editor.commands.focus();
+            return true;
+        },
+        removeQuote: () => {
+            const tr = editor.isEditable ? removeQuote(editor.state) : null;
+            if (tr) editor.view.dispatch(tr);
+            editor.commands.focus();
+        },
+        getQuoteStyle: () => quoteStyleAt(editor.state),
+        insertImage: () => {
+            if (!editor.isEditable) return false;
+            deps.pickImages();
+            return true;
+        },
         focus: () => editor.commands.focus(),
         flush: deps.flush,
     };
 }
 
 function applyBlockStyle(editor: Editor, id: string) {
-    // Leave a block quote first unless that is the target style, so every
-    // style below applies to a plain paragraph.
-    if (id !== "block_quote" && editor.isActive("blockquote")) {
-        editor.chain().focus().lift("blockquote").run();
+    // Leave a quote first, so every style below applies to a plain paragraph.
+    if (editor.isActive(QUOTE)) {
+        editor.chain().focus().lift(QUOTE).run();
     }
     if (id.startsWith("heading_")) {
         const level = Math.min(6, Math.max(1, parseInt(id.slice("heading_".length), 10) || 1)) as 1 | 2 | 3 | 4 | 5 | 6;
         editor.chain().focus().setHeading({ level }).run();
-    } else if (id === "block_quote") {
-        if (editor.isActive("blockquote")) {
-            editor.chain().focus().setParagraph().run();
-        } else {
-            editor.chain().focus().setParagraph().setBlockquote().run();
-        }
     } else if (id === "code_block") {
         editor.chain().focus().toggleCodeBlock().run();
     } else if (id === "" || id === "paragraph") {

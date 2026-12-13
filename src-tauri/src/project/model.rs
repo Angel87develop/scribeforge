@@ -4,7 +4,7 @@
 //! is the unit that the storage layer serialises into a `.scri` container and
 //! the unit that the workspace state keeps in memory while a project is open.
 
-use std::collections::{BTreeSet, HashMap};
+use std::collections::{BTreeSet, HashMap, HashSet};
 
 use chrono::Utc;
 use uuid::Uuid;
@@ -13,6 +13,7 @@ use super::document::{Document, DocumentKind, DocumentMetaDto};
 use super::manifest::Manifest;
 use crate::organization::collections::Collection;
 use crate::organization::timeline::TimelineEvent;
+use crate::relationships::{map::RelationshipMap, About};
 use crate::writing::snapshots::{Snapshot, SnapshotMeta};
 use crate::writing::stats::{self, SessionStats, WritingStats};
 
@@ -52,6 +53,10 @@ pub struct Project {
     pub collections: Vec<Collection>,
     /// Story timeline events.
     pub timeline: Vec<TimelineEvent>,
+    /// The map of the relationships between characters.
+    pub map: RelationshipMap,
+    /// The map of the places and what joins them.
+    pub place_map: RelationshipMap,
 }
 
 /// Errors specific to tree manipulation. Mapped to `AppError` by the command
@@ -106,6 +111,8 @@ impl Project {
             session: SessionStats::default(),
             collections: Vec::new(),
             timeline: Vec::new(),
+            map: RelationshipMap::default(),
+            place_map: RelationshipMap::default(),
         }
     }
 
@@ -181,6 +188,31 @@ impl Project {
         match self.root_id(DocumentKind::ResearchRoot) {
             Some(r) => self.is_ancestor_of(r, id),
             None => false,
+        }
+    }
+
+    /// Documents with a sheet of this kind outside the Trash, oldest first.
+    pub fn sheets(&self, kind: &str) -> Vec<&Document> {
+        let mut list: Vec<&Document> = self
+            .documents
+            .values()
+            .filter(|d| d.sheet.as_ref().is_some_and(|s| s.kind == kind) && !self.in_trash(d.id))
+            .collect();
+        list.sort_by(|a, b| a.created_at.cmp(&b.created_at).then(a.id.cmp(&b.id)));
+        list
+    }
+
+    pub fn map_of(&self, about: About) -> &RelationshipMap {
+        match about {
+            About::Characters => &self.map,
+            About::Places => &self.place_map,
+        }
+    }
+
+    pub fn map_of_mut(&mut self, about: About) -> &mut RelationshipMap {
+        match about {
+            About::Characters => &mut self.map,
+            About::Places => &mut self.place_map,
         }
     }
 
@@ -295,7 +327,8 @@ impl Project {
     }
 
     /// Duplicate a document. The copy gets new ids for itself and for each
-    /// image attachment (the asset bytes are copied too).
+    /// image attachment (the asset bytes are copied too). The pictures of the
+    /// text are shared: their bytes never change.
     pub fn duplicate(&mut self, id: Uuid) -> TreeResult<Uuid> {
         let original = self
             .documents
@@ -330,6 +363,22 @@ impl Project {
             new_attachments.push(new_att);
         }
         copy.attachments = new_attachments;
+        // A copied character or place gets its own picture and its own colour.
+        let character = copy.character.as_mut().map(|c| (&mut c.color, &mut c.portrait));
+        let place = copy.place.as_mut().map(|p| (&mut p.color, &mut p.picture));
+        for (color, portrait) in character.into_iter().chain(place) {
+            color.clear();
+            if let Some(portrait) = portrait {
+                let old = std::mem::replace(&mut portrait.id, Uuid::new_v4());
+                if let Some(asset) = self.assets.get(&old).cloned() {
+                    self.assets.insert(portrait.id, asset);
+                }
+            }
+        }
+        // Its relationships are others.
+        for relation in copy.sheet.iter_mut().flat_map(|s| &mut s.relations) {
+            relation.id = Uuid::nil();
+        }
         // Insert after the original among siblings.
         let parent = original.parent;
         let insert_at = original.order + 1;
@@ -338,6 +387,8 @@ impl Project {
         copy.touch();
         let new_id = copy.id;
         self.documents.insert(new_id, copy);
+        crate::characters::fix_color(self, new_id);
+        crate::places::fix_color(self, new_id);
         self.renumber_siblings(parent);
         self.manifest.touch();
         Ok(new_id)
@@ -497,6 +548,16 @@ impl Project {
         Ok(destination)
     }
 
+    /// Ids of every image in use: the ones each document owns, the pictures
+    /// of the texts, snapshots included, and those on the maps.
+    pub fn used_assets(&self) -> HashSet<Uuid> {
+        let owned = self.documents.values().flat_map(|d| d.asset_ids());
+        let texts = self.documents.values().flat_map(|d| d.content.image_ids());
+        let snapshots = self.snapshots.values().flatten().flat_map(|s| s.content.image_ids());
+        let maps = self.map.image_ids().chain(self.place_map.image_ids());
+        owned.chain(texts).chain(snapshots).chain(maps).collect()
+    }
+
     /// Permanently remove a document and its entire subtree. Also removes
     /// any image assets referenced by the purged documents.
     pub fn purge_subtree(&mut self, id: Uuid) -> TreeResult<()> {
@@ -513,14 +574,15 @@ impl Project {
         let subtree = self.subtree_ids(id);
         for r in &subtree {
             if let Some(doc) = self.documents.get(r) {
-                for att in &doc.attachments {
-                    self.assets.remove(&att.id);
+                for asset in doc.asset_ids() {
+                    self.assets.remove(&asset);
                 }
             }
             self.documents.remove(r);
             self.snapshots.remove(r);
         }
-        // Forget purged documents in collections and on the timeline.
+        // Forget purged documents in collections, on the timeline and on the
+        // maps.
         for c in &mut self.collections {
             c.items.retain(|i| !subtree.contains(i));
         }
@@ -530,6 +592,8 @@ impl Project {
             }
             e.characters.retain(|c| !subtree.contains(c));
         }
+        self.map.forget(&subtree);
+        self.place_map.forget(&subtree);
         self.renumber_siblings(parent);
         self.manifest.touch();
         Ok(())

@@ -110,6 +110,43 @@
     color: var(--text-muted);
 }
 
+/* Items that open a second menu or a panel beside them. */
+.menubar-nest {
+    position: relative;
+}
+.menubar-entry.open:not(:disabled) {
+    background: var(--bg-row-hover);
+}
+.menubar-entry-arrow {
+    margin-left: -10px;
+    color: var(--text-muted);
+}
+.menubar-entry-label {
+    flex: 1 1 auto;
+}
+.menubar-entry-preview {
+    display: flex;
+    align-items: center;
+    max-width: 96px;
+    font-size: 11px;
+    color: var(--text-secondary);
+}
+.menubar-submenu {
+    top: -6px;
+    left: calc(100% + 2px);
+    animation: none;
+}
+/* Placed by MenuPanel. */
+.menubar-panel {
+    position: fixed;
+    overflow: hidden;
+    cursor: default;
+    background: var(--bg-paper);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sheet);
+}
+
 .menubar-sep {
     height: 1px;
     background: var(--separator);
@@ -173,6 +210,26 @@
     background: var(--bg-paper);
     border-color: var(--border);
     color: var(--text-primary);
+}
+
+/* Shows or hides the Inspector, from the corner right above it. The one blue
+   thing on the chrome: a solid disc while the panel is open, a ring while
+   it is put away. */
+.toolbar-inspector {
+    margin-left: auto;
+    flex-shrink: 0;
+}
+.toolbar-inspector,
+.toolbar-inspector:hover:not(:disabled) {
+    color: var(--info);
+}
+
+.toolbar-inspector.open .icon-inspector > circle {
+    fill: var(--info);
+}
+.toolbar-inspector.open .icon-inspector-letter {
+    color: var(--bg-elevated);
+    stroke: var(--bg-elevated);
 }
 
 .toolbar-btn-text {

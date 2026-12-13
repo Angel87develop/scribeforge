@@ -161,9 +161,9 @@ fn writing_data_survives_save_and_reopen() {
             blocks: vec![Block::Paragraph {
                 attrs: ParaAttrs::default(),
                 spans: vec![
-                    Span { text: "Hola ".into(), marks: vec![] },
-                    Span { text: "mundo".into(), marks: vec![Mark::Comment { id: comment_id }] },
-                    Span { text: " cruel.".into(), marks: vec![] },
+                    Span::new("Hola ", vec![]),
+                    Span::new("mundo", vec![Mark::Comment { id: comment_id }]),
+                    Span::new(" cruel.", vec![]),
                 ],
             }],
         };

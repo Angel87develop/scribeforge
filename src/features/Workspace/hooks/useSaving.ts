@@ -16,6 +16,7 @@ interface Deps {
 }
 
 export function useSaving({ prefs, editorApisRef, setProject, setStatus, setError, handleExternalChange }: Deps) {
+    /** True when the file was written. */
     const save = useCallback(async () => {
         try {
             // Flush every open editor's pending edits before writing the file.
@@ -23,9 +24,11 @@ export function useSaving({ prefs, editorApisRef, setProject, setStatus, setErro
             await api.saveCurrentProject();
             setStatus(t("Project saved"));
             setProject((p) => (p ? { ...p, dirty: false } : p));
+            return true;
         } catch (e) {
             if (isExternalChange(e)) handleExternalChange();
             else setError(String(e));
+            return false;
         }
     }, [handleExternalChange, editorApisRef, setProject, setStatus, setError]);
 

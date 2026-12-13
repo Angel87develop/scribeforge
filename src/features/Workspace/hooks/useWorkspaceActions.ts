@@ -23,7 +23,7 @@ interface Deps {
     editorApisRef: MutableRefObject<Map<string, EditorApi>>;
     focusedPaneRef: MutableRefObject<string>;
     flushEditors: () => Promise<void>;
-    save: () => Promise<void>;
+    save: () => Promise<boolean>;
     closeThen: (after: () => void | Promise<void>) => Promise<void>;
     refresh: () => Promise<void>;
     selectDoc: (id: string, kind: string) => void;
@@ -191,6 +191,18 @@ export function useWorkspaceActions(deps: Deps) {
                         );
                         return;
                     }
+                    case "scene-break": {
+                        const editor = editorApisRef.current.get(focusedPaneRef.current);
+                        if (!editor?.insertSceneBreak(project?.scene_break ?? "")) {
+                            setStatus(t("Open a document in the Text view first."));
+                        }
+                        return;
+                    }
+                    case "insert-image":
+                        if (!editorApisRef.current.get(focusedPaneRef.current)?.insertImage()) {
+                            setStatus(t("Open a document in the Text view first."));
+                        }
+                        return;
                     case "take-snapshot": {
                         const sel = binder.find((d) => d.id === selectedId);
                         if (!sel || isFolderKind(sel.kind)) {
@@ -220,6 +232,12 @@ export function useWorkspaceActions(deps: Deps) {
                     case "timeline":
                         await flushEditors();
                         dialogs.setTimelineOpen(true);
+                        return;
+                    case "relationship-map":
+                    case "place-map":
+                        await flushEditors();
+                        dialogs.setCompositionOpen(false);
+                        dialogs.setMap({ about: a === "place-map" ? "places" : "characters", focus: null });
                         return;
                     case "new-character-sheet":
                     case "new-place-sheet": {
@@ -298,7 +316,7 @@ export function useWorkspaceActions(deps: Deps) {
                     case "shortcuts":
                         setStatus(
                             t(
-                                "Ctrl+S save · Ctrl+N new doc · Ctrl+F find · Ctrl+B/I/U format · Ctrl+Shift+B/I panels · Ctrl+Shift+P compile · F11 composition · Ctrl+, preferences.",
+                                "Ctrl+S save · Ctrl+N new doc · Ctrl+F find · Ctrl+B/I/U format · Ctrl+Alt+Enter scene break · Ctrl+Shift+B/I panels · Ctrl+Shift+G relationship map · Ctrl+Shift+K place map · Ctrl+Shift+P compile · F11 composition · Ctrl+, preferences.",
                             ),
                         );
                         return;

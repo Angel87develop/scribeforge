@@ -17,12 +17,16 @@
 ///   smart typography, margin comments (when the parent passes `comments`)
 ///   and typewriter scrolling (from the preferences).
 /// - `[[wiki links]]` to other documents, with a title list while typing.
+/// - Character names boxed in their character's colour.
+/// - Scene breaks; a click on one opens the gallery to change it.
+/// - Quotes in several styles, from the Insert menu.
+/// - Pictures (see `TextImage.ts`), with a panel for the selected one.
 ///
 /// The pieces live next to it: `formatState.ts` (what the toolbar reads),
 /// `editorApi.ts` (the imperative API), `hooks/` (saving and typewriter) and
 /// `components/` (spelling menu, link list).
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useEditor, EditorContent } from "@tiptap/react";
 import type { Editor } from "@tiptap/core";
 import Color from "@tiptap/extension-color";
@@ -35,20 +39,32 @@ import StarterKit from "@tiptap/starter-kit";
 import type { JSONContent } from "@tiptap/core";
 import { api, type CommentDto, type RichDoc } from "../../shared/ipc";
 import { usePreferences } from "../Preferences/preferences";
+import { SceneBreakPopover } from "../Scene Breaks/SceneBreakPopover";
+import { useSceneBreak } from "../Scene Breaks/sceneBreaks";
 import { CommentMargin } from "./CommentMargin";
 import { richDocToPm } from "./RichDocConversion";
 import { SfComment, SfEmDash, SfFontSize, SfParagraphAttrs, SfSmartTypography } from "./SfExtensions";
 import { misspelledAt, SfSpellcheck } from "./Spellcheck";
 import { onLinkQuery, SfWikiLinks, type LinkQuery } from "./WikiLinks";
+import { SfCharacterMarks } from "./CharacterMarks";
+import { QUOTE, SfQuote } from "./Quote";
+import { changeSceneBreak, leaveSceneBreak, SCENE_BREAK, SfSceneBreak } from "./SceneBreak";
+import { SfDocument, SfInlinePicture, SfPicture, SfPictureEditing } from "./TextImage";
+import { TextImagePanel } from "../Text Images/TextImagePanel";
 import { unwrapPlainText } from "./LineJoin";
 import { computeFormatState, type FormatState } from "./formatState";
 import { createEditorApi, type EditorApi } from "./editorApi";
 import { useDebouncedPush } from "./hooks/useDebouncedPush";
+import { useTextImages } from "./hooks/useTextImages";
 import { useTypewriter } from "./hooks/useTypewriter";
 import { SpellMenu, type SpellMenuState } from "./components/SpellMenu";
 import { LinkList } from "./components/LinkList";
 import "./editor.css";
 import "../Writing/writing.css";
+import "../Characters/characters.css";
+import "../Scene Breaks/scene-breaks.css";
+import "../Quotes/quotes.css";
+import "../Text Images/text-images.css";
 
 interface Props {
     /** Kept for interface stability; the parent remounts per document id. */
@@ -65,6 +81,7 @@ interface Props {
     /** Margin comments of this document; enables the comment margin. */
     comments?: CommentDto[];
     onCommentsChange?: (comments: CommentDto[]) => void;
+    onError?: (message: string) => void;
 }
 
 export function RichTextEditor({
@@ -77,6 +94,7 @@ export function RichTextEditor({
     onFocused,
     comments,
     onCommentsChange,
+    onError,
 }: Props) {
     // Refs so the Tiptap event callbacks always see the latest handlers
     // without forcing the editor instance to be recreated.
@@ -96,6 +114,14 @@ export function RichTextEditor({
     const commentsOnRef = useRef(commentsOn);
     commentsOnRef.current = commentsOn;
 
+    const sceneBreak = useSceneBreak();
+    const sceneBreakRef = useRef(sceneBreak);
+    sceneBreakRef.current = sceneBreak;
+    /** The scene break being changed. */
+    const [breakMenu, setBreakMenu] = useState<{ pos: number; design: string; anchor: DOMRect } | null>(null);
+    const breakMenuRef = useRef(breakMenu);
+    breakMenuRef.current = breakMenu;
+
     const { prefs } = usePreferences();
     const typewriter = !!prefs?.editor.typewriter_mode;
     const hostRef = useRef<HTMLDivElement>(null);
@@ -108,14 +134,24 @@ export function RichTextEditor({
     const editorRef = useRef<Editor | null>(null);
     const initialPm = useMemo<JSONContent>(() => richDocToPm(initialContent), [initialContent]);
 
+    const images = useTextImages(editorRef, onError);
+    const imagesRef = useRef(images);
+    imagesRef.current = images;
+
     const { pushNow, schedulePush } = useDebouncedPush(editorRef, onContentChanged);
     const centerCaret = useTypewriter(typewriter, () => editorRef.current, hostRef, pointerAtRef);
 
     const editor = useEditor({
         extensions: [
-            StarterKit,
+            StarterKit.configure({ document: false, horizontalRule: false, blockquote: false }),
+            SfDocument,
+            SfPicture,
+            SfInlinePicture,
+            SfPictureEditing.configure({ addFiles: (files) => void imagesRef.current.addFiles(files) }),
+            SfQuote,
+            SfSceneBreak.configure({ design: () => sceneBreakRef.current }),
             Underline,
-            TextAlign.configure({ types: ["paragraph", "heading", "blockquote"] }),
+            TextAlign.configure({ types: ["paragraph", "heading", QUOTE] }),
             // TextStyle must come before the extensions that extend it.
             TextStyle,
             FontFamily,
@@ -128,6 +164,7 @@ export function RichTextEditor({
             SfComment,
             SfSpellcheck,
             SfWikiLinks,
+            SfCharacterMarks,
         ],
         // No Markdown: typing "# ", "**x**", "- ", "> ", "```"… or pasting
         // Markdown text must stay literal text, never become formatting.
@@ -142,6 +179,14 @@ export function RichTextEditor({
             // Text copied from a PDF arrives as one line per row; rejoin it
             // so it does not become one paragraph per line.
             transformPastedText: (text) => unwrapPlainText(text),
+            handleClickOn: (view, _pos, node, nodePos, event) => {
+                if (node.type.name !== SCENE_BREAK || !view.editable || event.button !== 0) return false;
+                const dom = view.nodeDOM(nodePos);
+                if (!(dom instanceof HTMLElement)) return false;
+                setBreakMenu({ pos: nodePos, design: node.attrs.design, anchor: dom.getBoundingClientRect() });
+                // The click still selects it, which shows what is changing.
+                return false;
+            },
         },
         onFocus: () => {
             onFocusedRef.current?.(paneIdRef.current);
@@ -157,6 +202,7 @@ export function RichTextEditor({
         },
         onTransaction: ({ editor }) => {
             registerFormatStateRef.current?.(computeFormatState(editor));
+            imagesRef.current.followSelection(editor);
         },
         onUpdate: () => {
             schedulePush();
@@ -190,6 +236,7 @@ export function RichTextEditor({
                 comments: () => commentsRef.current,
                 emitComments: (c) => onCommentsChangeRef.current?.(c),
                 setActiveComment,
+                pickImages: () => imagesRef.current.insert(),
             }),
         );
     }, [editor, registerApi, pushNow]);
@@ -230,6 +277,17 @@ export function RichTextEditor({
         editor.commands.focus();
     }
 
+    /** Close the gallery of a scene break, after changing or removing it. */
+    const closeBreakMenu = useCallback((design?: string | null) => {
+        setBreakMenu(null);
+        const editor = editorRef.current;
+        const pos = breakMenuRef.current?.pos;
+        if (!editor || pos === undefined) return;
+        const tr = design === undefined ? leaveSceneBreak(editor.state.tr, pos + 1) : changeSceneBreak(editor.state, pos, design);
+        if (tr) editor.view.dispatch(tr);
+        editor.view.focus();
+    }, []);
+
     const showMargin = commentsOn && !!editor && (comments?.length ?? 0) > 0;
 
     return (
@@ -256,6 +314,18 @@ export function RichTextEditor({
                 )}
             </div>
             {linkQuery && editor && <LinkList query={linkQuery} editor={editor} />}
+            {breakMenu && (
+                <SceneBreakPopover
+                    anchor={breakMenu.anchor}
+                    value={breakMenu.design}
+                    onChoose={(design) => closeBreakMenu(design)}
+                    onRemove={() => closeBreakMenu(null)}
+                    onClose={closeBreakMenu}
+                />
+            )}
+            {images.picture && editor && editable && (
+                <TextImagePanel editor={editor} picture={images.picture} onReplace={images.replace} />
+            )}
             {spellMenu && (
                 <SpellMenu
                     menu={spellMenu}

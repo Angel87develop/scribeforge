@@ -129,8 +129,13 @@ export function StatsDialog({ onClose, onError }: Props) {
     const hoverText = hover
         ? `${longDate(hover.date)} · ${tn(hover.added, "{n} word written", "{n} words written")}${hover.removed ? ` · ${t("{n} removed", { n: hover.removed.toLocaleString(getLanguage()) })}` : ""}`
         : stats.best_day
-            ? `Best day: ${longDate(parseDay(stats.best_day.date))}, ${stats.best_day.words.toLocaleString(getLanguage())} words · ${stats.days_written.toLocaleString(getLanguage())} writing days · ${stats.total_added.toLocaleString(getLanguage())} words in total`
-            : "No writing recorded yet. Words you type in the editor are counted here, day by day.";
+            ? t("Best day: {date}, {words} · {days} · {total} in total", {
+                date: longDate(parseDay(stats.best_day.date)),
+                words: tn(stats.best_day.words, "{n} word", "{n} words"),
+                days: tn(stats.days_written, "{n} writing day", "{n} writing days"),
+                total: tn(stats.total_added, "{n} word", "{n} words"),
+            })
+            : t("No writing recorded yet. Words you type in the editor are counted here, day by day.");
 
     return (
         <div className="overlay-root" onMouseDown={onClose}>

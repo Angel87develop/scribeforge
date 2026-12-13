@@ -501,6 +501,7 @@ export const EditorPane = memo(function EditorPane({
                     onFocused={onPaneFocused}
                     comments={doc.comments ?? []}
                     onCommentsChange={handleComments}
+                    onError={onError}
                 />
                 </>
             )}

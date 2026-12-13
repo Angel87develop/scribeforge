@@ -1,11 +1,13 @@
 /// Global keyboard shortcuts of the workspace (Ctrl+S, Ctrl+N, Ctrl+F, ...).
-/// Plain Ctrl+B / Ctrl+I are left to the editor (bold and italic).
+/// Plain Ctrl+B / Ctrl+I are left to the editor (bold and italic), and all of
+/// them to a map of the story while it is open.
 
 import { useEffect } from "react";
 import type { MenuAction } from "../MenuBar";
 
-export function useKeyboardShortcuts(action: (a: MenuAction) => void, compositionOpen: boolean) {
+export function useKeyboardShortcuts(action: (a: MenuAction) => void, compositionOpen: boolean, mapOpen: boolean) {
     useEffect(() => {
+        if (mapOpen) return;
         function onKey(e: KeyboardEvent) {
             if (e.key === "F11" && !compositionOpen) {
                 e.preventDefault();
@@ -28,6 +30,8 @@ export function useKeyboardShortcuts(action: (a: MenuAction) => void, compositio
                 m: "add-comment",
                 t: "toggle-typewriter",
                 l: "timeline",
+                g: "relationship-map",
+                k: "place-map",
                 b: "toggle-binder",
                 i: "toggle-inspector",
                 d: "duplicate",
@@ -50,5 +54,5 @@ export function useKeyboardShortcuts(action: (a: MenuAction) => void, compositio
         }
         window.addEventListener("keydown", onKey);
         return () => window.removeEventListener("keydown", onKey);
-    }, [action, compositionOpen]);
+    }, [action, compositionOpen, mapOpen]);
 }

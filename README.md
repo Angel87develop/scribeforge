@@ -69,6 +69,38 @@ The binder on the left holds the whole project as a tree.
 - Give any item its own icon. Right-click and choose Change Icon to pick from books, flags, notepads and way-station signs in several colors, character and location icons, to-do boxes, and about thirty more. Reset Icon to Default brings back the normal icon.
 - Deleting moves items to the Trash, where you can restore them or delete them for good. The Manuscript, Research and Trash sections themselves cannot be deleted or moved.
 
+### Characters
+
+The Characters tab, next to Binder, lists everyone in the story with how many times the text names them (x12). The switch below it chooses between All, for the whole manuscript, and In Chapter, for the chapter you are in.
+
+- Add a character by typing a name in the box at the bottom. Characters are the same thing as character sheets, so the sheets a project already has appear by themselves, and each character has a sheet to fill in.
+- Click a character to change the name, the color, other names that count as the same person (a nickname, a surname) or the picture. Drag the picture to choose the part that shows in the circle and use the wheel or the slider to zoom. Without a picture, the circle shows the initial.
+- Each character gets a color automatically. While you write, the names appear inside a faint box of that color. The boxes are only on screen: they are not part of the text and are never compiled.
+- Only whole names count, and capitals matter: for a character called Rosa, "Rosa" and "ROSA" count but "rosa" does not. Research, sheets and the Trash are not counted.
+
+### Relationship map
+
+The Relations tab, next to Characters, opens a map with a card for each character and lines that say what is between them. It also opens from View, from the toolbar and with Ctrl+Shift+G.
+
+- Drag one of the dots of a card to another character to join them. The panel on the right says what each one is to the other: family, love, friendship, alliance, conflict, guidance, work or secrets, with ready-made words for each or your own. A relationship can go both ways or one, and have notes, a color and a kind of line. Drag its name to bend the line.
+- Relationships are kept in the character sheets, so the ones a project already has appear by themselves. A sheet also lists the ones that start from other characters.
+- Each character can have a role (protagonist, antagonist, secondary...), which shows on the card.
+- Pass the pointer over a card to see only who is related to it. Right-click a character in the Characters tab to find it on the map.
+- The bar at the bottom adds notes, text, quotes, to-do lists, shapes, color palettes and pictures, and draws by hand. Chapters, places and other documents can be dragged from the panel on the left. Any of them can be joined to a character with an arrow.
+- The wheel zooms, dragging the sheet moves around, and Shift with a drag selects several things. The button with a question mark lists the rest of the shortcuts.
+- "Arrange the characters" places everybody again, related ones near each other. "What is shown" hides kinds of relationships and changes the background: kraft paper, white paper, dots, graph paper, cork or night.
+- The whole map can be saved as a PNG picture. It is not part of the text and is never compiled.
+
+### Place map
+
+The Places button next to Relations opens the same kind of map for the places of the story. It also opens from View, from the toolbar and with Ctrl+Shift+K.
+
+- Add a place by typing a name in the box at the bottom of the panel on the left. Places are the same thing as place sheets, so the sheets a project already has appear by themselves.
+- Each place can have a type (city, village, castle, forest, island, ruins...), a color and a picture. Without a picture, the card shows a drawing of its type. Double-click a card to change them.
+- Drag one of the dots of a card to another place to join them. The ready-made words are about places: ways (road, river, sea route, secret passage...), what is inside what, nearness, trade, alliance, conflict, power and the past.
+- Connections are kept in the place sheets, which also list the ones that start from other places. Right-click a place in the binder to find it on the map.
+- Notes, drawings, backgrounds, shortcuts and saving as a picture work as in the relationship map. Each map has its own.
+
 ### Write
 
 The editor is built on Tiptap. It supports:
@@ -76,16 +108,47 @@ The editor is built on Tiptap. It supports:
 - Bold, italic, underline and strikethrough
 - Font family, font size, text color and highlight color
 - Alignment, plus line spacing, paragraph spacing and indents (the ¶ button on the formatting bar)
-- Paragraph styles such as Title, Subtitle, Heading 1 to 3, Block Quote, Verse, Caption and Attribution
+- Paragraph styles such as Title, Subtitle, Heading 1 to 3, Verse, Caption and Attribution
 - Bulleted and numbered lists, and code blocks
 
 Some details:
 
 - Markdown is not converted. Typing `# `, `**`, `- ` or `> ` leaves the text exactly as you typed it, and so does pasting.
 - Two hyphens in a row (`--`) turn into an em dash (—). This does not happen inside code.
-- Smart typography (Preferences > Editor): a typed `"` becomes Spanish quotes « » (with “ ” inside them) or curly quotes “ ”, a typed `'` becomes ‘ or ’, three dots become an ellipsis (…), and a hyphen and a space at the start of a paragraph become a dialogue dash (—). Each can be turned off.
+- Smart typography (Preferences > Editor): a typed `"` becomes Spanish quotes « » (with “ ” inside them) or curly quotes “ ”, by default those usual in the interface language, a typed `'` becomes ‘ or ’, three dots become an ellipsis (…), and a hyphen and a space at the start of a paragraph become a dialogue dash (—). Each can be turned off.
 - Text copied from a PDF or an e-mail, where every line ends in a line break, is joined back into paragraphs when pasted (lines starting with a dialogue dash or a list marker always start a new paragraph). For text pasted before, Edit > Join Broken Lines does the same on the selection or the whole document; Ctrl+Z undoes it.
 - Your work is saved to the project shortly after you stop typing, and the whole project is autosaved every 30 seconds when it has changes. The interval can be changed in Preferences.
+
+### Scene breaks
+
+Ctrl+Alt+Enter, or Insert > Scene Breaker, puts a scene break at the caret and leaves you at the start of the next scene. In the middle of a paragraph it divides it.
+
+- Insert > Scene Breaker > Style opens a gallery with 191 designs in eleven groups. The one you choose is inserted, and Ctrl+Alt+Enter uses it from then on. Each project remembers its own.
+- Click a scene break in the text to change its design or remove it. Only that one changes.
+- Breaks take the color and size of the text. When compiling they are drawn in PDF, Word, EPUB and HTML; see Compile for how to get `#` or `* * *` instead.
+
+### Quotes
+
+Insert > Quote lists eight styles of quote, each with a sample: Classic, Editorial, Pull Quote, Ornamental, Framed, Spotlight, Minimal and Modern. The one you choose is applied to the paragraph at the caret, or to all the selected ones as a single quote. In an empty paragraph it starts a quote to write in.
+
+- With the caret in a quote, the same list changes the style of that quote alone, and "Remove quote formatting" turns it back into plain text.
+- Press Enter twice at the end of a quote to go on writing after it.
+- The text is centered unless you align it another way from the format bar.
+- When compiling, quotes keep their style in PDF, Word, EPUB and HTML. Word draws them with square corners.
+
+### Images
+
+Insert > Image puts pictures in the text of a chapter. You can also paste them or drop the files where you want them. Select a picture to open its panel:
+
+- **In the sentence**: part of the line, like one more word.
+- **Own line**: between two paragraphs, at the left, the center or the right.
+- **Wrap text**: at one side, with the text beside it. Its top lines up with the capitals of the first line and its bottom with a line of text; for that it is drawn up to 12 % larger or smaller.
+- **Behind text** and **In front of text**: anywhere on the page, without moving the words. To select one behind the text, click where there are no letters, or Alt+click.
+- **Full page**: as large as the page, margins included. It fills the page, or shows the whole picture.
+
+Drag a corner to change the size and drag the picture to move it; Escape cancels while you drag. The panel also has the width, the opacity, choosing another picture and deleting it. Typing with a picture selected goes on after it, and Ctrl+Z undoes each change in one step.
+
+Pictures are stored in the project file. Compiled files do not include them.
 
 ### Writing tools
 
@@ -132,7 +195,7 @@ Click a folder and its contents appear as index cards, one per document.
 
 ### Inspector
 
-The panel on the right shows details for the selected document:
+The panel on the right shows details for the selected document. The blue *i* at the right end of the toolbar hides it and brings it back (also View > Hide Inspector, or Ctrl+Shift+I); the choice is remembered.
 
 - **Synopsis**: a short summary, also shown on the corkboard.
 - **Notes**: free-form notes, with image attachments. Drop images in or use the image button, and right-click an image for more options. The arrow next to *Notes* folds the notes text away so the images get the whole tab. With *Fit* on (the default) images fill the panel width, never taller than the visible panel, and follow the Inspector as it is resized; with *Fit* off each image keeps its own size, which you set by dragging its corner. Images are stored inside the `.scri` file, up to 10 MB each.
@@ -154,7 +217,9 @@ File > Compile (Ctrl+Shift+P) turns the manuscript into a single file: PDF, Word
   - *Ebook*: serif type, comfortable spacing, `* * *` between scenes and one chapter per file in EPUB.
   - *Screenplay*: Courier 12 pt, single spaced, 1.5-inch left margin, scene titles in capitals and no paragraph indents.
   - *Writing Format*: the active writing format profile from Preferences > Format (see below), as it is now.
-- **Settings**: title and author, font, size, line spacing, alignment (left or justified), first-line indent, space before and after paragraphs, scene separator, chapter title size, folder and document titles, capitals, keeping bold and italics, title page, paper size (Letter, A4 or A5), margins, a running header, chapters on new pages and page numbers.
+- **Settings**: title and author, font, size, line spacing, alignment (left or justified), first-line indent, space before and after paragraphs, scene separator, chapter title size, folder and document titles, capitals, keeping bold and italics, drawing scene breaks and quotes with their style, title page, paper size (Letter, A4 or A5), margins, a running header, chapters on new pages and page numbers.
+- Scene breaks inside a document are drawn with their style, except in the *Standard Manuscript* and *Screenplay* presets, which write the scene separator instead. "Scene breaks with their style" changes it.
+- Quotes are drawn with their style in the same presets as scene breaks, and are indented italics in the others. "Quotes with their style" changes it.
 - Folders become chapter headings. Documents in the same folder are separated by the scene separator when their titles are hidden.
 - Plain text, Markdown and HTML can be previewed in the dialog before saving.
 
@@ -195,9 +260,12 @@ Tools > Preferences (Ctrl+,) sets:
 | Ctrl+Shift+M | Add a comment |
 | Ctrl+Shift+T | Typewriter mode |
 | Ctrl+B / Ctrl+I / Ctrl+U | Bold / italic / underline |
+| Ctrl+Alt+Enter | Insert a scene break |
 | Ctrl+Shift+B | Show or hide the binder |
 | Ctrl+Shift+I | Show or hide the Inspector |
 | Ctrl+Shift+D | Duplicate |
+| Ctrl+Shift+G | Open or close the relationship map |
+| Ctrl+Shift+K | Open or close the place map |
 | Ctrl+= / Ctrl+- | Zoom in / zoom out |
 | Ctrl+Shift+P | Compile |
 | F11 | Composition mode (Escape also leaves it) |
@@ -218,7 +286,9 @@ MyProject.scri
 └── metadata/
     ├── project.json     project preferences
     ├── stats.json       words written per day
-    └── dictionary.json  personal spelling dictionary
+    ├── dictionary.json  personal spelling dictionary
+    ├── relationship-map.json  the relationship map
+    └── place-map.json   the place map
 ```
 
 A few rules the code enforces, each covered by tests:
@@ -245,6 +315,12 @@ ScribeForge/
 │   ├── compile/             compiling to TXT, Markdown, HTML, DOCX, PDF and EPUB
 │   ├── writing/             statistics, snapshots and diffs, spelling, find and replace
 │   ├── organization/        labels, statuses, collections, links, timeline
+│   ├── characters/          the characters of the story: names, colors, counting
+│   ├── places/              the places of the story: names, colors, pictures, types
+│   ├── relationships/       what is between the characters, or the places, and their maps
+│   ├── scene_breaks/        the designs of scene breaks
+│   ├── quotes/              the styles of quotes
+│   ├── artwork/             the drawings of both, as SVG, PDF and PNG
 │   ├── sync/                working from several computers
 │   ├── import/              Scrivener import
 │   ├── format_profiles.rs   writing format profiles and their compile settings

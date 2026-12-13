@@ -137,7 +137,6 @@ export function FormatBar({ editorApi, format, onParagraphFormatting, onColorCha
             >
                 <option value="">{t("No Style")}</option>
                 <option value="attribution">{t("Attribution")}</option>
-                <option value="block_quote">{t("Block Quote")}</option>
                 <option value="caption">{t("Caption")}</option>
                 <option value="centered">{t("Centered Text")}</option>
                 <option value="code_block">{t("Code Block")}</option>
@@ -148,6 +147,11 @@ export function FormatBar({ editorApi, format, onParagraphFormatting, onColorCha
                 <option value="subtitle">{t("Subtitle")}</option>
                 <option value="verse">{t("Verse")}</option>
                 <option value="paragraph">{t("Normal Paragraph")}</option>
+                {/* Not a choice: quotes come from the Insert menu. It names
+                    what the caret is in. */}
+                <option value="quote" hidden disabled>
+                    {t("Quote")}
+                </option>
             </select>
 
             <div className="fb-sep" />

@@ -2,9 +2,9 @@
 /// of item: documents, folders, the Trash and the roots each get their own
 /// commands. Roots cannot be renamed, deleted or moved.
 
-import type { Collection, DocumentMetaDto } from "../../../shared/ipc";
+import type { Collection, DocumentMetaDto, MapAbout } from "../../../shared/ipc";
 import { t } from "../../../shared/i18n";
-import { IconDocument, IconFolder, IconTrash } from "../../../shared/ui/Icons";
+import { IconDocument, IconFolder, IconPlaceMap, IconRelations, IconTrash } from "../../../shared/ui/Icons";
 import type { SheetKind } from "../../Sheets/sheetTemplates";
 import { DocIcon, groupIconId, ICON_GROUPS, ICON_SINGLES } from "../DocIcons";
 import { isFolderKind, isRootKind } from "../binderTree";
@@ -32,6 +32,7 @@ export interface ContextMenuProps {
     onRemoveFromCollection: (collectionId: string) => void;
     onNewSheet: (kind: SheetKind) => void;
     onAddSheet: (kind: SheetKind) => void;
+    onShowOnMap: (about: MapAbout) => void;
 }
 
 export function ContextMenu(props: ContextMenuProps) {
@@ -114,7 +115,28 @@ function newItems(p: ContextMenuProps, isFolder: boolean, isTrashRoot: boolean, 
 }
 
 function sheetItems(p: ContextMenuProps, isFolder: boolean, inTrash: boolean, target: DocumentMetaDto): React.ReactNode[] {
-    if (isFolder || inTrash || target.sheet_kind) return [];
+    if (inTrash) return [];
+    if (target.sheet_kind === "character") {
+        return [
+            <MenuItem
+                key="see-on-map"
+                label={t("See on the relationship map")}
+                icon={<IconRelations size={14} />}
+                onClick={() => p.onShowOnMap("characters")}
+            />,
+        ];
+    }
+    if (target.sheet_kind === "place") {
+        return [
+            <MenuItem
+                key="see-on-map"
+                label={t("See on the place map")}
+                icon={<IconPlaceMap size={14} />}
+                onClick={() => p.onShowOnMap("places")}
+            />,
+        ];
+    }
+    if (isFolder || target.sheet_kind) return [];
     return [
         <Flyout key="add-sheet" label={t("Add Sheet")}>
             <MenuItem label={t("Character Sheet")} icon={<DocIcon id="character:sheet" size={14} />} onClick={() => p.onAddSheet("character")} />

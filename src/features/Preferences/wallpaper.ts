@@ -11,6 +11,7 @@
 /// a light and a dark interface, the dominant colour tints the surfaces and
 /// the most vivid frequent colour becomes the accent.
 
+import { loadImage, scaleDown } from "../../shared/images/scaleImage";
 import { api, type Preferences } from "../../shared/ipc";
 
 export interface Palette {
@@ -52,7 +53,7 @@ export function loadWallpaper(file: string): Promise<WallpaperLook> {
 /// Store a picked image as the wallpaper: scaled down, sent to the backend
 /// and cached. Resolves with the file name for `appearance.wallpaper.file`.
 export async function storeWallpaper(file: Blob): Promise<string> {
-    const dataUrl = await scaleDown(file);
+    const dataUrl = await scaleDown(file, MAX_SIDE, "image/jpeg");
     const name = await api.setWallpaper(dataUrl);
     cache.set(name, lookFromDataUrl(dataUrl));
     return name;
@@ -63,36 +64,6 @@ async function lookFromDataUrl(dataUrl: string): Promise<WallpaperLook> {
     const url = URL.createObjectURL(blob);
     const img = await loadImage(url);
     return { url, palette: extractPalette(img) };
-}
-
-function loadImage(src: string): Promise<HTMLImageElement> {
-    return new Promise((resolve, reject) => {
-        const img = new Image();
-        img.onload = () => resolve(img);
-        img.onerror = () => reject(new Error("The image could not be read."));
-        img.src = src;
-    });
-}
-
-/// Re-encode the image as JPEG, no larger than MAX_SIDE on its longest side.
-async function scaleDown(file: Blob): Promise<string> {
-    const src = URL.createObjectURL(file);
-    try {
-        const img = await loadImage(src);
-        const w = img.naturalWidth;
-        const h = img.naturalHeight;
-        if (!w || !h) throw new Error("The image has no size.");
-        const scale = Math.min(1, MAX_SIDE / Math.max(w, h));
-        const canvas = document.createElement("canvas");
-        canvas.width = Math.round(w * scale);
-        canvas.height = Math.round(h * scale);
-        const ctx = canvas.getContext("2d");
-        if (!ctx) throw new Error("The image could not be read.");
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        return canvas.toDataURL("image/jpeg", 0.9);
-    } finally {
-        URL.revokeObjectURL(src);
-    }
 }
 
 // ---------------------------------------------------------------------------

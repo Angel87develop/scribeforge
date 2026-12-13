@@ -2,7 +2,8 @@
 ///
 /// Text-formatting controls live in the per-pane FormatBar (see FormatBar.tsx)
 /// so each split editor has its own. This bar handles project, document,
-/// clipboard/history, and find actions.
+/// clipboard/history, and find actions. At its far right, over the Inspector,
+/// the blue "i" shows or hides that panel.
 
 import type { MenuAction } from "./MenuBar";
 import {
@@ -10,11 +11,14 @@ import {
     IconDocument,
     IconExport,
     IconFolder,
+    IconInspector,
     IconMaximize,
     IconOpen,
     IconPaste,
     IconPlus,
     IconRedo,
+    IconPlaceMap,
+    IconRelations,
     IconSave,
     IconScissors,
     IconSearch,
@@ -27,6 +31,7 @@ import { t } from "../../shared/i18n";
 interface Props {
     onAction: (action: MenuAction) => void;
     disabledActions: Set<MenuAction>;
+    inspectorOpen: boolean;
 }
 
 function Tb({
@@ -55,8 +60,11 @@ function Tb({
     );
 }
 
-export function Toolbar({ onAction, disabledActions }: Props) {
+export function Toolbar({ onAction, disabledActions, inspectorOpen }: Props) {
     const d = (a: MenuAction) => disabledActions.has(a);
+    const inspectorTitle = inspectorOpen
+        ? t("Hide Inspector (Ctrl+Shift+I)")
+        : t("Show Inspector (Ctrl+Shift+I)");
     return (
         <div className="toolbar" role="toolbar" aria-label={t("Main toolbar")}>
             {/* Project & documents */}
@@ -117,6 +125,12 @@ export function Toolbar({ onAction, disabledActions }: Props) {
                 >
                     <IconMaximize size={16} />
                 </Tb>
+                <Tb action="relationship-map" title={t("Relationship Map (Ctrl+Shift+G)")} onClick={onAction}>
+                    <IconRelations size={16} />
+                </Tb>
+                <Tb action="place-map" title={t("Place Map (Ctrl+Shift+K)")} onClick={onAction}>
+                    <IconPlaceMap size={16} />
+                </Tb>
                 <Tb action="compile" title={t("Compile (Ctrl+Shift+P)")} onClick={onAction}>
                     <IconExport size={16} />
                 </Tb>
@@ -124,6 +138,17 @@ export function Toolbar({ onAction, disabledActions }: Props) {
                     <IconSettings size={16} />
                 </Tb>
             </div>
+            {/* Inspector: solid while the panel is open, an outline while hidden */}
+            <button
+                className={`toolbar-btn toolbar-inspector${inspectorOpen ? " open" : ""}`}
+                title={inspectorTitle}
+                aria-label={t("Inspector")}
+                aria-expanded={inspectorOpen}
+                aria-controls="inspector-panel"
+                onClick={() => onAction("toggle-inspector")}
+            >
+                <IconInspector size={20} />
+            </button>
         </div>
     );
 }

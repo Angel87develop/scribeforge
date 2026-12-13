@@ -242,6 +242,11 @@ pub fn update_document(
         doc.touch();
         let delta = doc.word_count as i64 - words_before;
         let dto: DocumentDto = (&*doc).into();
+        // A new character or place keeps the colour it was given.
+        if args.sheet.is_some() {
+            crate::characters::fix_color(p, id);
+            crate::places::fix_color(p, id);
+        }
         // Typing in the editor is what counts as writing.
         if args.content.is_some() {
             p.record_writing(id, delta);

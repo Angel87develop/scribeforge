@@ -106,7 +106,7 @@ impl Builder {
         }
         match self.spans.last_mut() {
             Some(last) if last.marks == marks => last.text.push_str(text),
-            _ => self.spans.push(Span { text: text.to_string(), marks }),
+            _ => self.spans.push(Span::new(text, marks)),
         }
     }
 

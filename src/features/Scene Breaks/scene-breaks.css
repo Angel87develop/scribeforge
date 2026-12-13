@@ -1,0 +1,181 @@
+/* Scene breaks: the ornament in the text, the gallery of designs, and the
+ * popover that changes one of them.
+ *
+ * The drawings take the colour and the size of the text around them. */
+
+/* ---- In the text ---- */
+
+.rt-editor-content .scene-break {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    /* The thinnest designs are a line: the padding is there to be clicked. */
+    margin: 0.5em 0;
+    padding: 0.7em 0;
+    border-radius: var(--radius);
+    line-height: 1;
+    user-select: none;
+}
+.rt-editor-content .ProseMirror[contenteditable="true"] .scene-break {
+    cursor: pointer;
+}
+.rt-editor-content .ProseMirror[contenteditable="true"] .scene-break:hover {
+    background: color-mix(in srgb, currentColor 4%, transparent);
+}
+.rt-editor-content .scene-break.ProseMirror-selectednode {
+    background: var(--mark-wash);
+    outline: none;
+}
+
+.scene-break-art {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    max-width: 100%;
+    line-height: 1;
+}
+
+/* ---- Gallery ---- */
+
+.scene-gallery {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+}
+
+.scene-gallery-groups {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 2px;
+    padding: 6px 12px 0;
+    border-bottom: 1px solid var(--separator);
+}
+.scene-gallery-groups button {
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    min-height: 28px;
+    padding: 0 8px;
+    font-size: var(--font-size-sm);
+    color: var(--text-secondary);
+    white-space: nowrap;
+    box-shadow: inset 0 -2px 0 transparent;
+}
+.scene-gallery-groups button:hover:not(:disabled) {
+    background: transparent;
+    color: var(--text-primary);
+    box-shadow: inset 0 -2px 0 var(--border);
+}
+.scene-gallery-groups button:active:not(:disabled) {
+    transform: none;
+}
+.scene-gallery-groups button.active {
+    color: var(--text-primary);
+    font-weight: 600;
+    box-shadow: inset 0 -2px 0 var(--mark);
+}
+
+.scene-gallery-list {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 10px 14px 16px;
+}
+.scene-gallery-list h3 {
+    margin: 12px 2px 6px;
+    font-family: var(--font-display-small);
+    font-size: var(--font-size-md);
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+.scene-gallery-list section:first-child h3 {
+    margin-top: 0;
+}
+
+.scene-gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+    gap: 6px;
+}
+.scene-gallery-grid button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+    padding: 8px 8px 6px;
+    background: transparent;
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius);
+    color: var(--text-primary);
+}
+.scene-gallery-grid button:hover:not(:disabled) {
+    background: var(--bg-row-hover);
+    border-color: var(--border);
+}
+.scene-gallery-grid button:active:not(:disabled) {
+    transform: none;
+}
+.scene-gallery-grid button[aria-pressed="true"] {
+    background: var(--mark-wash);
+    border-color: var(--mark);
+}
+.scene-gallery-grid .scene-break-art {
+    height: 40px;
+    font-size: 15px;
+}
+.scene-gallery-name {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: var(--font-size-xs);
+    color: var(--text-muted);
+}
+.scene-gallery-grid button[aria-pressed="true"] .scene-gallery-name {
+    color: var(--text-secondary);
+}
+
+.scene-gallery-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 34px;
+    padding: 4px 16px;
+    border-top: 1px solid var(--separator);
+    font-size: var(--font-size-sm);
+    color: var(--text-secondary);
+}
+
+/* ---- Popover over the text ---- */
+
+/* Over composition mode as well. */
+.scene-popover-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 210;
+}
+.scene-popover-backdrop {
+    position: absolute;
+    inset: 0;
+}
+.scene-popover {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--bg-paper);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sheet);
+    animation: sf-drop 0.12s var(--ease-out);
+}
+.scene-popover-remove {
+    min-height: 24px;
+    padding: 0 10px;
+    font-size: var(--font-size-sm);
+}

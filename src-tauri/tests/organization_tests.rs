@@ -117,7 +117,7 @@ fn wiki_links_and_backlinks() {
     p.get_mut(luis).unwrap().sheet = Some(Sheet {
         kind: "character".into(),
         fields: vec![],
-        relations: vec![SheetRelation { target: ana, label: "hermano de".into() }],
+        relations: vec![SheetRelation { target: ana, label: "hermano de".into(), ..Default::default() }],
     });
 
     let out = links::links_of(&p, cap).outgoing;
@@ -152,7 +152,7 @@ fn organisation_data_survives_save_and_reopen() {
         d.sheet = Some(Sheet {
             kind: "character".into(),
             fields: vec![SheetField { label: "Edad".into(), value: "34".into() }],
-            relations: vec![SheetRelation { target: scene, label: "aparece en".into() }],
+            relations: vec![SheetRelation { target: scene, label: "aparece en".into(), ..Default::default() }],
         });
         d.card_pos = Some(CardPos { x: 120.0, y: 48.5 });
     }

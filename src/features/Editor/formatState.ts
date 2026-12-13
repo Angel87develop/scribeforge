@@ -3,6 +3,8 @@
 
 import type { Editor } from "@tiptap/core";
 import type { ParaAttrs } from "../../shared/ipc";
+import { QUOTE } from "./Quote";
+import { selectedPicture } from "./textImageCommands";
 
 export interface FormatState {
     bold: boolean;
@@ -47,7 +49,7 @@ export function emptyFormatState(): FormatState {
 export function blockStyleValue(f: FormatState | null): string {
     if (!f) return "";
     if (f.blockType === "heading" && f.headingLevel) return `heading_${f.headingLevel}`;
-    if (f.blockType === "blockquote") return "block_quote";
+    if (f.blockType === "blockquote") return "quote";
     if (f.blockType === "codeBlock") return "code_block";
     if (f.paragraphStyle) return f.paragraphStyle;
     return "";
@@ -66,7 +68,13 @@ export function computeFormatState(editor: Editor): FormatState {
             ? "right"
             : editor.isActive({ textAlign: "justify" })
                 ? "justify"
-                : "left";
+                : // Quotes are centred unless they say otherwise.
+                  editor.isActive(QUOTE) && !editor.isActive({ textAlign: "left" })
+                  ? "center"
+                  : "left";
+    const picture = selectedPicture(editor.state);
+    if (picture?.layout === "line") s.align = picture.image.align ?? "center";
+    if (picture?.layout === "wrap") s.align = picture.image.align ?? "left";
 
     // FontFamily / FontSize / Color all live on the textStyle mark.
     const ts = editor.getAttributes("textStyle");
@@ -84,7 +92,7 @@ export function computeFormatState(editor: Editor): FormatState {
     if (editor.isActive("heading")) {
         s.blockType = "heading";
         s.headingLevel = typeof attrs.level === "number" ? attrs.level : null;
-    } else if (editor.isActive("blockquote")) {
+    } else if (editor.isActive(QUOTE)) {
         s.blockType = "blockquote";
     } else if (editor.isActive("codeBlock")) {
         s.blockType = "codeBlock";

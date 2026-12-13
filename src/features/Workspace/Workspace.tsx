@@ -15,13 +15,19 @@
 /// every pane reloads what it shows.
 
 import { useEffect, useMemo } from "react";
-import { api, type DocumentMetaDto } from "../../shared/ipc";
+import { api, type DocumentMetaDto, type MapAbout } from "../../shared/ipc";
 import { usePreferences } from "../Preferences/preferences";
 import { resetSpellcheck } from "../Editor/Spellcheck";
 import { OrganizationProvider } from "../Organization/organization";
+import { CharactersProvider } from "../Characters/characters";
+import { SceneBreakContext } from "../Scene Breaks/sceneBreaks";
+import { forgetTextImages } from "../Text Images/lib/imageStore";
 import { Binder } from "../Binder/Binder";
 import { Composition } from "../Composition/Composition";
+import { PlaceMap } from "../Places/PlaceMap";
 import { PomodoroNotice } from "../Pomodoro/Pomodoro";
+import { RelationshipMap } from "../Relationship Map/RelationshipMap";
+import type { MapProps } from "../Relationship Map/StoryMap";
 import { Inspector } from "../Inspector/Inspector";
 import { SplitEditor } from "../Editor/SplitEditor";
 import { MenuBar } from "./MenuBar";
@@ -41,6 +47,8 @@ import { useProjectState } from "./hooks/useProjectState";
 import { useSyncSession } from "./hooks/useSyncSession";
 import { useSaving } from "./hooks/useSaving";
 import { useProjectSearch } from "./hooks/useProjectSearch";
+import { useQuotePanel } from "./hooks/useQuotePanel";
+import { useSceneBreakMenu } from "./hooks/useSceneBreakMenu";
 import { useWorkspaceActions } from "./hooks/useWorkspaceActions";
 import { useKeyboardShortcuts } from "./hooks/useKeyboardShortcuts";
 import { SearchOverlay } from "./components/SearchOverlay";
@@ -90,6 +98,20 @@ export function Workspace({ onBackToTemplates }: Props) {
         () => computeDisabledActions(proj.selectedId, selected, hasEditor),
         [proj.selectedId, selected, hasEditor],
     );
+    const sceneBreak = proj.project?.scene_break ?? "";
+    const sceneBreakMenu = useSceneBreakMenu({
+        design: sceneBreak,
+        editorApisRef: editors.editorApisRef,
+        focusedPaneRef: editors.focusedPaneRef,
+        setProject: proj.setProject,
+        setStatus: proj.setStatus,
+        setError: proj.setError,
+    });
+    const quotePanel = useQuotePanel({
+        editorApisRef: editors.editorApisRef,
+        focusedPaneRef: editors.focusedPaneRef,
+        setStatus: proj.setStatus,
+    });
     const menus = useMemo(
         () =>
             buildMenus({
@@ -98,8 +120,10 @@ export function Workspace({ onBackToTemplates }: Props) {
                 hasEditor,
                 typewriterOn: !!prefs?.editor.typewriter_mode,
                 disabledActions,
+                sceneBreak: sceneBreakMenu,
+                quotePanel,
             }),
-        [panels.binderOpen, panels.inspectorOpen, hasEditor, prefs, disabledActions],
+        [panels.binderOpen, panels.inspectorOpen, hasEditor, prefs, disabledActions, sceneBreakMenu, quotePanel],
     );
 
     const action = useWorkspaceActions({
@@ -128,7 +152,12 @@ export function Workspace({ onBackToTemplates }: Props) {
         dialogs,
         setSearchOpen: search.setSearchOpen,
     });
-    useKeyboardShortcuts(action, dialogs.compositionOpen);
+    useKeyboardShortcuts(action, dialogs.compositionOpen, dialogs.map !== null);
+
+    const openMap = async (about: MapAbout, focus: string | null = null) => {
+        await editors.flushEditors();
+        dialogs.setMap({ about, focus });
+    };
 
     // Load the project and its side information once, when the workspace opens.
     useEffect(() => {
@@ -139,6 +168,7 @@ export function Workspace({ onBackToTemplates }: Props) {
             .then((s) => resetSpellcheck(s.language !== "off"))
             .catch(() => undefined);
         sync.loadConflictCopies();
+        return forgetTextImages;
     }, []);
 
     if (!proj.project) {
@@ -150,80 +180,120 @@ export function Workspace({ onBackToTemplates }: Props) {
     }
     const project = proj.project;
 
+    const mapProps: MapProps = {
+        project,
+        binder: proj.binder,
+        focus: dialogs.map?.focus ?? null,
+        readOnly: sync.readOnly,
+        reloadToken: proj.reloadToken,
+        flushRef: editors.flushMapRef,
+        error: proj.error,
+        onChanged: () => proj.setProject((p) => (p && !p.dirty ? { ...p, dirty: true } : p)),
+        onSave: save,
+        onError: proj.setError,
+        onClose: async (sheets, open) => {
+            dialogs.setMap(null);
+            if (sheets) {
+                await proj.refresh();
+                proj.textReplaced();
+            }
+            if (open) proj.selectDoc(open, proj.binder.find((d) => d.id === open)?.kind ?? "document");
+        },
+    };
+
     return (
         <OrganizationProvider onError={proj.setError} onSaved={proj.refresh}>
-            <div className="ws-root">
-                <MenuBar menus={menus} onAction={action} />
-                <Toolbar onAction={action} disabledActions={disabledActions} />
+            <CharactersProvider
+                binder={proj.binder}
+                selectedId={proj.selectedId}
+                pendingSavesRef={editors.pendingSavesRef}
+                onRefresh={proj.refresh}
+                onError={proj.setError}
+            >
+                <SceneBreakContext.Provider value={sceneBreak}>
+                    <div className="ws-root">
+                        <MenuBar menus={menus} onAction={action} />
+                        <Toolbar onAction={action} disabledActions={disabledActions} inspectorOpen={panels.inspectorOpen} />
 
-                <SyncBanners
-                    readOnly={sync.readOnly}
-                    openElsewhere={sync.openElsewhere}
-                    newVersionFrom={sync.newVersionFrom}
-                    onTakeOver={sync.takeOver}
-                    onReload={(device) => sync.reloadFromOtherComputer(device).catch((e) => proj.setError(String(e)))}
-                />
+                        <SyncBanners
+                            readOnly={sync.readOnly}
+                            openElsewhere={sync.openElsewhere}
+                            newVersionFrom={sync.newVersionFrom}
+                            onTakeOver={sync.takeOver}
+                            onReload={(device) => sync.reloadFromOtherComputer(device).catch((e) => proj.setError(String(e)))}
+                        />
 
-                <div className="ws-body" style={{ fontSize: `${panels.zoom}em` }}>
-                    {panels.binderOpen && (
-                        <>
-                            <div style={{ width: `${panels.binderWidth}px`, flexShrink: 0, height: "100%", display: "flex" }}>
-                                <Binder
-                                    binder={proj.binder}
-                                    selectedId={proj.selectedId}
-                                    expanded={proj.expanded}
-                                    onSelect={proj.selectDoc}
-                                    onToggle={proj.toggleExpand}
-                                    onRefresh={proj.refresh}
-                                    onError={proj.setError}
+                        <div className="ws-body" style={{ fontSize: `${panels.zoom}em` }}>
+                            {panels.binderOpen && (
+                                <>
+                                    <div style={{ width: `${panels.binderWidth}px`, flexShrink: 0, height: "100%", display: "flex" }}>
+                                        <Binder
+                                            binder={proj.binder}
+                                            selectedId={proj.selectedId}
+                                            expanded={proj.expanded}
+                                            onSelect={proj.selectDoc}
+                                            onToggle={proj.toggleExpand}
+                                            onRefresh={proj.refresh}
+                                            onError={proj.setError}
+                                            onOpenMap={openMap}
+                                        />
+                                    </div>
+                                    <div
+                                        className="binder-resizer"
+                                        title={t("Drag to resize · double-click to restore")}
+                                        onMouseDown={panels.startResize("binder")}
+                                        onDoubleClick={() => panels.setBinderWidth(BINDER_DEFAULT_WIDTH)}
+                                    />
+                                </>
+                            )}
+
+                            <SplitEditor
+                                binder={proj.binder}
+                                selectedId={proj.selectedId}
+                                onSelect={(id, kind) => {
+                                    proj.setSelectedId(id);
+                                    proj.setSelectedKind(kind);
+                                }}
+                                onContentChanged={proj.handleContentChanged}
+                                onTitleChanged={proj.handleTitleChanged}
+                                onRefresh={proj.refresh}
+                                onError={proj.setError}
+                                registerEditorApi={editors.registerEditorApi}
+                                onPaneFocused={editors.onPaneFocused}
+                                suspended={dialogs.compositionOpen}
+                                readOnly={sync.readOnly}
+                                reloadToken={proj.reloadToken}
+                                toolbarExtra={
+                                    <button
+                                        className={`split-tb-btn${prefs?.editor.typewriter_mode ? " active" : ""}`}
+                                        title={t("Typewriter mode: keep the current line in the middle (Ctrl+Shift+T)")}
+                                        aria-pressed={!!prefs?.editor.typewriter_mode}
+                                        onClick={() => action("toggle-typewriter")}
+                                    >
+                                        {t("Typewriter")}
+                                    </button>
+                                }
+                            />
+
+                            {panels.inspectorOpen && (
+                                <div
+                                    className="inspector-resizer"
+                                    title={t("Drag to resize · double-click to restore")}
+                                    onMouseDown={panels.startResize("inspector")}
+                                    onDoubleClick={() => panels.setInspectorWidth(INSPECTOR_DEFAULT_WIDTH)}
                                 />
-                            </div>
+                            )}
+                            {/* Hidden rather than unmounted: it comes back on the same
+                                tab, with any text still waiting to be saved. */}
                             <div
-                                className="binder-resizer"
-                                title={t("Drag to resize · double-click to restore")}
-                                onMouseDown={panels.startResize("binder")}
-                                onDoubleClick={() => panels.setBinderWidth(BINDER_DEFAULT_WIDTH)}
-                            />
-                        </>
-                    )}
-
-                    <SplitEditor
-                        binder={proj.binder}
-                        selectedId={proj.selectedId}
-                        onSelect={(id, kind) => {
-                            proj.setSelectedId(id);
-                            proj.setSelectedKind(kind);
-                        }}
-                        onContentChanged={proj.handleContentChanged}
-                        onTitleChanged={proj.handleTitleChanged}
-                        onRefresh={proj.refresh}
-                        onError={proj.setError}
-                        registerEditorApi={editors.registerEditorApi}
-                        onPaneFocused={editors.onPaneFocused}
-                        suspended={dialogs.compositionOpen}
-                        readOnly={sync.readOnly}
-                        reloadToken={proj.reloadToken}
-                        toolbarExtra={
-                            <button
-                                className={`split-tb-btn${prefs?.editor.typewriter_mode ? " active" : ""}`}
-                                title={t("Typewriter mode: keep the current line in the middle (Ctrl+Shift+T)")}
-                                aria-pressed={!!prefs?.editor.typewriter_mode}
-                                onClick={() => action("toggle-typewriter")}
+                                id="inspector-panel"
+                                style={{
+                                    width: `${panels.inspectorWidth}px`,
+                                    flexShrink: 0,
+                                    height: "100%",
+                                    display: panels.inspectorOpen ? "flex" : "none",
+                                }}
                             >
-                                {t("Typewriter")}
-                            </button>
-                        }
-                    />
-
-                    {panels.inspectorOpen && (
-                        <>
-                            <div
-                                className="inspector-resizer"
-                                title={t("Drag to resize · double-click to restore")}
-                                onMouseDown={panels.startResize("inspector")}
-                                onDoubleClick={() => panels.setInspectorWidth(INSPECTOR_DEFAULT_WIDTH)}
-                            />
-                            <div style={{ width: `${panels.inspectorWidth}px`, flexShrink: 0, height: "100%", display: "flex" }}>
                                 <Inspector
                                     documentId={proj.selectedId}
                                     meta={selected}
@@ -243,69 +313,72 @@ export function Workspace({ onBackToTemplates }: Props) {
                                     binder={proj.binder}
                                 />
                             </div>
-                        </>
-                    )}
-                </div>
+                        </div>
 
-                <StatusBar
-                    project={project}
-                    binder={proj.binder}
-                    selected={selected}
-                    error={proj.error}
-                    status={proj.status}
-                    goals={writingGoals.goals}
-                    readOnly={sync.readOnly}
-                    openElsewhere={sync.openElsewhere}
-                    syncStatus={sync.syncStatus}
-                    onOpenTargets={() => action("project-targets")}
-                />
+                        <StatusBar
+                            project={project}
+                            binder={proj.binder}
+                            selected={selected}
+                            error={proj.error}
+                            status={proj.status}
+                            goals={writingGoals.goals}
+                            readOnly={sync.readOnly}
+                            openElsewhere={sync.openElsewhere}
+                            syncStatus={sync.syncStatus}
+                            onOpenTargets={() => action("project-targets")}
+                        />
 
-                <PomodoroNotice />
-                {dialogs.compositionOpen && selected && (
-                    <Composition
-                        target={selected}
-                        binder={proj.binder}
-                        onContentChanged={proj.handleContentChanged}
-                        registerEditorApi={editors.registerEditorApi}
-                        onExit={() => dialogs.setCompositionOpen(false)}
-                        onError={proj.setError}
-                    />
-                )}
+                        <PomodoroNotice />
+                        {dialogs.compositionOpen && selected && (
+                            <Composition
+                                target={selected}
+                                binder={proj.binder}
+                                onContentChanged={proj.handleContentChanged}
+                                registerEditorApi={editors.registerEditorApi}
+                                onExit={() => dialogs.setCompositionOpen(false)}
+                                onError={proj.setError}
+                            />
+                        )}
 
-                <WorkspaceDialogs
-                    project={project}
-                    binder={proj.binder}
-                    selectedId={proj.selectedId}
-                    selected={selected}
-                    dialogs={dialogs}
-                    conflict={sync.conflict}
-                    conflictCopies={sync.conflictCopies}
-                    flushEditors={editors.flushEditors}
-                    refresh={proj.refresh}
-                    textReplaced={proj.textReplaced}
-                    selectDoc={proj.selectDoc}
-                    setStatus={proj.setStatus}
-                    setError={proj.setError}
-                    setGoals={writingGoals.setGoals}
-                    setProject={proj.setProject}
-                    onConflictDone={sync.conflictDone}
-                    onReviewCopy={sync.reviewConflictCopy}
-                    onIgnoreCopies={sync.ignoreConflictCopies}
-                />
+                        {dialogs.map?.about === "characters" && <RelationshipMap {...mapProps} />}
+                        {dialogs.map?.about === "places" && <PlaceMap {...mapProps} onRefresh={proj.refresh} />}
 
-                {search.searchOpen && (
-                    <SearchOverlay
-                        query={search.searchQuery}
-                        onQuery={search.changeQuery}
-                        hits={search.searchHits}
-                        onClose={() => search.setSearchOpen(false)}
-                        onOpen={(id) => {
-                            search.setSearchOpen(false);
-                            proj.selectDoc(id, "document");
-                        }}
-                    />
-                )}
-            </div>
+                        <WorkspaceDialogs
+                            project={project}
+                            binder={proj.binder}
+                            selectedId={proj.selectedId}
+                            selected={selected}
+                            dialogs={dialogs}
+                            conflict={sync.conflict}
+                            conflictCopies={sync.conflictCopies}
+                            flushEditors={editors.flushEditors}
+                            refresh={proj.refresh}
+                            textReplaced={proj.textReplaced}
+                            selectDoc={proj.selectDoc}
+                            setStatus={proj.setStatus}
+                            setError={proj.setError}
+                            setGoals={writingGoals.setGoals}
+                            setProject={proj.setProject}
+                            onConflictDone={sync.conflictDone}
+                            onReviewCopy={sync.reviewConflictCopy}
+                            onIgnoreCopies={sync.ignoreConflictCopies}
+                        />
+
+                        {search.searchOpen && (
+                            <SearchOverlay
+                                query={search.searchQuery}
+                                onQuery={search.changeQuery}
+                                hits={search.searchHits}
+                                onClose={() => search.setSearchOpen(false)}
+                                onOpen={(id) => {
+                                    search.setSearchOpen(false);
+                                    proj.selectDoc(id, "document");
+                                }}
+                            />
+                        )}
+                    </div>
+                </SceneBreakContext.Provider>
+            </CharactersProvider>
         </OrganizationProvider>
     );
 }

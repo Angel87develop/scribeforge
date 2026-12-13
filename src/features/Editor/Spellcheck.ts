@@ -6,7 +6,8 @@
 /// inline decorations. Answers are cached per word and shared by every open
 /// editor, so after the first check only new words reach the backend.
 ///
-/// The word being typed is not underlined until the cursor leaves it. The
+/// The names of the characters are never underlined, and the word being
+/// typed is not until the cursor leaves it. The
 /// WebView's own spell checker is turned off on the editor so it never draws
 /// a second underline.
 
@@ -14,6 +15,7 @@ import { Extension } from "@tiptap/core";
 import { Plugin, PluginKey, type EditorState } from "@tiptap/pm/state";
 import { Decoration, DecorationSet, type EditorView } from "@tiptap/pm/view";
 import { api } from "../../shared/ipc";
+import { isNameWord } from "./CharacterMarks";
 
 /** Letters (any script, with accents) joined by inner apostrophes. */
 const WORD_RE = /[\p{L}\p{M}]+(?:['’][\p{L}\p{M}]+)*/gu;
@@ -122,7 +124,7 @@ async function check(view: EditorView) {
     const head = state.selection.head;
     const decos: Decoration[] = [];
     for (const w of collectWords(state)) {
-        if (!cache.get(w.word) || ignored.has(w.word)) continue;
+        if (!cache.get(w.word) || ignored.has(w.word) || isNameWord(w.word)) continue;
         if (typing && head >= w.from && head <= w.to) continue;
         decos.push(Decoration.inline(w.from, w.to, { class: "sf-misspelled" }, { word: w.word }));
     }

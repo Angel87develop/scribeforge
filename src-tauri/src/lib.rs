@@ -3,13 +3,19 @@
 //! Wires the Tauri runtime, registers the command surface and shared state,
 //! and installs the global error logger.
 
+pub mod artwork;
+pub mod characters;
 mod commands;
 pub mod compile;
 pub mod errors;
 pub mod format_profiles;
 pub mod import;
 pub mod organization;
+pub mod places;
 pub mod project;
+pub mod quotes;
+pub mod relationships;
+pub mod scene_breaks;
 pub mod settings;
 mod state;
 pub mod storage;
@@ -62,6 +68,8 @@ pub fn run() {
             commands::sync::cancel_sync_conflict,
             commands::sync::trash_conflict_copy,
             commands::sync::sync_take_over,
+            commands::text_images::add_text_image,
+            commands::text_images::get_text_image,
             commands::backups::list_local_backups,
             commands::backups::restore_local_backup,
             commands::projects::open_project_at_path,
@@ -133,6 +141,16 @@ pub fn run() {
             commands::organization::save_timeline_event,
             commands::organization::delete_timeline_event,
             commands::organization::reset_card_positions,
+            commands::scene_breaks::set_scene_break,
+            commands::characters::list_characters,
+            commands::characters::update_character,
+            commands::characters::get_character_portrait,
+            commands::places::list_places,
+            commands::places::update_place,
+            commands::relationships::get_relationship_map,
+            commands::relationships::list_relationships,
+            commands::relationships::save_relationship_map,
+            commands::relationships::export_relationship_map,
             commands::preferences::quit_app,
         ])
         .run(tauri::generate_context!())

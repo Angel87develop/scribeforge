@@ -4,6 +4,7 @@
 // - literal arguments of t() and tn() in src/;
 // - English data drawn through t(variable): menu, tab, column and icon
 //   labels, sheet fields, compile formats... (DATA_FILES below);
+// - the names of the scene breaks and their groups (designs.json);
 // - text that arrives from Rust and is translated in the interface:
 //   template catalogue, format profiles and compile presets (RUST_FILES).
 // Then compares them with the keys of src/shared/i18n/es.ts.
@@ -34,6 +35,18 @@ const DATA_FILES = {
     "src/features/Writing/FindReplaceDialog.tsx": ["*record"],
     "src/features/Editor/ParagraphFormatDialog.tsx": ["label", "*tuple"],
     "src/features/Pomodoro/Pomodoro.tsx": ["*record"],
+    "src/features/Quotes/styles.ts": ["name"],
+    "src/features/Text Images/TextImagePanel.tsx": ["label", "hint"],
+    "src/features/Characters/lib/roles.ts": ["name"],
+    "src/features/Places/lib/placeTypes.ts": ["name"],
+    "src/features/Relationship Map/lib/kind.ts": ["name"],
+    "src/features/Relationship Map/lib/relationshipKinds.ts": ["name", "label", "back"],
+    "src/features/Relationship Map/lib/connectionKinds.ts": ["name", "label", "back"],
+    "src/features/Relationship Map/lib/subjects.ts": ["*record", "*array"],
+    "src/features/Relationship Map/lib/items.ts": ["name"],
+    "src/features/Relationship Map/lib/backgrounds.ts": ["name"],
+    "src/features/Relationship Map/components/Tools.tsx": ["name", "*array"],
+    "src/features/Relationship Map/components/Details.tsx": ["name"],
 };
 
 /** Rust sources whose display strings the interface translates. */
@@ -115,6 +128,9 @@ for (const { file, fields, entries } of RUST_FILES) {
         }
     }
 }
+const SCENE_BREAKS = "src/features/Scene Breaks/designs.json";
+const { groups, designs } = JSON.parse(fs.readFileSync(path.join(ROOT, SCENE_BREAKS), "utf8"));
+for (const { name } of [...groups, ...designs]) add(name, SCENE_BREAKS);
 // Built by the Rust command around the active profile's name.
 add("Writing Format: {name}", "src/features/Compile/lib/compileOptions.ts");
 

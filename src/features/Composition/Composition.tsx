@@ -115,6 +115,9 @@ export function Composition({ target, binder, onContentChanged, registerEditorAp
 
     useEffect(() => {
         const onKey = (e: KeyboardEvent) => {
+            // Escape closes the gallery of a scene break or leaves a picture
+            // first.
+            if (e.key === "Escape" && document.querySelector('.scene-popover, .text-image-panel:not([style*="hidden"])')) return;
             if (e.key === "Escape" || e.key === "F11") {
                 e.preventDefault();
                 e.stopPropagation();
@@ -203,6 +206,7 @@ export function Composition({ target, binder, onContentChanged, registerEditorAp
                             paneId="composition"
                             onContentChanged={(rich, n) => onContentChanged(doc.id, rich, n)}
                             registerApi={register}
+                            onError={onError}
                         />
                     ) : (
                         <div className="comp-loading">{t("Loading…")}</div>

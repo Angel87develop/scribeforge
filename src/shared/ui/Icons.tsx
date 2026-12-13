@@ -112,6 +112,19 @@ export function IconSettings({ size = 16, className, style }: IconProps) {
     ));
 }
 
+/** An italic "i" in a ring; inside an `.open` button the ring is filled. */
+export function IconInspector({ size = 16, className, style }: IconProps) {
+    return svg(size, `icon-inspector${className ? ` ${className}` : ""}`, style, (
+        <>
+            <circle cx="12" cy="12" r="10.5" />
+            <g className="icon-inspector-letter">
+                <path d="M9.6 10.6h2.9l-1.7 6.1q-.2.9.7.9 1 0 1.9-1" />
+                <circle cx="13.6" cy="6.7" r="1.35" fill="currentColor" stroke="none" />
+            </g>
+        </>
+    ));
+}
+
 export function IconSearch({ size = 16, className, style }: IconProps) {
     return svg(size, className, style, (
         <>
@@ -522,6 +535,341 @@ export function IconCheck({ size = 16, className, style }: IconProps) {
     return svg(size, className, style, (
         <>
             <path d="M4 12.5l5 5L20 6.5" />
+        </>
+    ));
+}
+
+export function IconRelations({ size = 16, className, style }: IconProps) {
+    return svg(size, className, style, (
+        <>
+            <circle cx="6" cy="6" r="2.7" />
+            <circle cx="18" cy="8" r="2.7" />
+            <circle cx="10" cy="18" r="2.7" />
+            <path d="M8.6 6.5l6.7 1M6.9 8.6l2.2 6.8M16.4 10.2l-4.7 5.6" />
+        </>
+    ));
+}
+
+export function IconHand({ size = 16, className, style }: IconProps) {
+    return svg(size, className, style, (
+        <>
+            <path d="M8 12.5V6a1.5 1.5 0 0 1 3 0v5M11 11V4.5a1.5 1.5 0 0 1 3 0V11M14 11V6a1.5 1.5 0 0 1 3 0v8a6.5 6.5 0 0 1-6.5 6.5c-2.6 0-4-1-5.2-3.2L3.2 13a1.4 1.4 0 0 1 2.4-1.5L8 14.5" />
+        </>
+    ));
+}
+
+export function IconCursor({ size = 16, className, style }: IconProps) {
+    return svg(size, className, style, (
+        <>
+            <path d="M5 3.5l13.5 7-6 1.8-2.3 6.2z" />
+        </>
+    ));
+}
+
+export function IconEraser({ size = 16, className, style }: IconProps) {
+    return svg(size, className, style, (
+        <>
+            <path d="M8.5 19.5l-4.6-4.6a1.5 1.5 0 0 1 0-2.1l8.9-8.9a1.5 1.5 0 0 1 2.1 0l5.2 5.2a1.5 1.5 0 0 1 0 2.1l-8.3 8.3zM8.5 8.3l7.2 7.2M8 19.5h12" />
+        </>
+    ));
+}
+
+export function IconShapes({ size = 16, className, style }: IconProps) {
+    return svg(size, className, style, (
+        <>
+            <path d="M12 3l4.5 7.5h-9z" />
+            <rect x="3.5" y="13.5" width="7" height="7" rx="1" />
+            <circle cx="17" cy="17" r="3.5" />
+        </>
+    ));
+}
+
+export function IconNote({ size = 16, className, style }: IconProps) {
+    return svg(size, className, style, (
+        <>
+            <path d="M5 4h14a1 1 0 0 1 1 1v9.5L14.5 20H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z" />
+            <path d="M20 14.5h-4.5a1 1 0 0 0-1 1V20" />
+        </>
+    ));
+}
+
+export function IconQuote({ size = 16, className, style }: IconProps) {
+    return svg(size, className, style, (
+        <>
+            <path d="M10 7c-3.3.7-5 2.8-5 6v4h5v-5H7.4c0-1.6.9-2.7 2.6-3.2zM19 7c-3.3.7-5 2.8-5 6v4h5v-5h-2.6c0-1.6.9-2.7 2.6-3.2z" />
+        </>
+    ));
+}
+
+export function IconTasks({ size = 16, className, style }: IconProps) {
+    return svg(size, className, style, (
+        <>
+            <path d="M4 6.5l1.6 1.6L8.5 5M4 13l1.6 1.6 2.9-3.1M4 19.5l1.6 1.6L8.5 18M12 7h8M12 13.5h8M12 20h8" />
+        </>
+    ));
+}
+
+export function IconPalette({ size = 16, className, style }: IconProps) {
+    return svg(size, className, style, (
+        <>
+            <path d="M12 3.5a8.5 8.5 0 0 0 0 17c1.5 0 2-.9 2-1.8 0-1.4-1-1.7-1-2.9 0-1 .8-1.8 2-1.8h2.2c2 0 3.3-1.3 3.3-3.3 0-4-3.7-7.2-8.5-7.2z" />
+            <path d="M7.5 12h.01M9.5 8h.01M14.5 7.5h.01" strokeWidth={2.6} />
+        </>
+    ));
+}
+
+export function IconEye({ size = 16, className, style }: IconProps) {
+    return svg(size, className, style, (
+        <>
+            <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" />
+            <circle cx="12" cy="12" r="2.8" />
+        </>
+    ));
+}
+
+export function IconEyeOff({ size = 16, className, style }: IconProps) {
+    return svg(size, className, style, (
+        <>
+            <path d="M4 4l16 16M9.5 5.8A9.5 9.5 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a16 16 0 0 1-3 3.7M6.3 7.3A16 16 0 0 0 2.5 12S6 18.5 12 18.5a9.5 9.5 0 0 0 4-.9M10 10a2.8 2.8 0 0 0 4 4" />
+        </>
+    ));
+}
+
+export function IconLock({ size = 16, className, style }: IconProps) {
+    return svg(size, className, style, (
+        <>
+            <rect x="5" y="11" width="14" height="9" rx="1.5" />
+            <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+        </>
+    ));
+}
+
+export function IconUnlock({ size = 16, className, style }: IconProps) {
+    return svg(size, className, style, (
+        <>
+            <rect x="5" y="11" width="14" height="9" rx="1.5" />
+            <path d="M8 11V8a4 4 0 0 1 7.7-1.5" />
+        </>
+    ));
+}
+
+export function IconFit({ size = 16, className, style }: IconProps) {
+    return svg(size, className, style, (
+        <>
+            <path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4" />
+        </>
+    ));
+}
+
+export function IconMinimap({ size = 16, className, style }: IconProps) {
+    return svg(size, className, style, (
+        <>
+            <rect x="3.5" y="5" width="17" height="14" rx="1.5" />
+            <rect x="11.5" y="11" width="6" height="5" rx=".5" />
+        </>
+    ));
+}
+
+export function IconArrange({ size = 16, className, style }: IconProps) {
+    return svg(size, className, style, (
+        <>
+            <rect x="9" y="3.5" width="6" height="5" rx="1" />
+            <rect x="3.5" y="15.5" width="6" height="5" rx="1" />
+            <rect x="14.5" y="15.5" width="6" height="5" rx="1" />
+            <path d="M12 8.5V12M6.5 15.5V12h11v3.5" />
+        </>
+    ));
+}
+
+export function IconSliders({ size = 16, className, style }: IconProps) {
+    return svg(size, className, style, (
+        <>
+            <path d="M4 7h9M17 7h3M4 17h3M11 17h9" />
+            <circle cx="15" cy="7" r="2" />
+            <circle cx="9" cy="17" r="2" />
+        </>
+    ));
+}
+
+export function IconSwap({ size = 16, className, style }: IconProps) {
+    return svg(size, className, style, (
+        <>
+            <path d="M4 8.5h15l-3.5-3.5M20 15.5H5L8.5 19" />
+        </>
+    ));
+}
+
+export function IconArrowRight({ size = 16, className, style }: IconProps) {
+    return svg(size, className, style, (
+        <>
+            <path d="M4 12h15M13.5 6.5L19 12l-5.5 5.5" />
+        </>
+    ));
+}
+
+export function IconArrowBoth({ size = 16, className, style }: IconProps) {
+    return svg(size, className, style, (
+        <>
+            <path d="M3.5 12h17M8.5 7l-5 5 5 5M15.5 7l5 5-5 5" />
+        </>
+    ));
+}
+
+export function IconMinus({ size = 16, className, style }: IconProps) {
+    return svg(size, className, style, (
+        <>
+            <path d="M5 12h14" />
+        </>
+    ));
+}
+
+export function IconToFront({ size = 16, className, style }: IconProps) {
+    return svg(size, className, style, (
+        <>
+            <rect x="4" y="4" width="11" height="11" rx="1" fill="currentColor" stroke="none" />
+            <path d="M19 9v10a1 1 0 0 1-1 1H9" />
+        </>
+    ));
+}
+
+export function IconToBack({ size = 16, className, style }: IconProps) {
+    return svg(size, className, style, (
+        <>
+            <path d="M15 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h3" />
+            <rect x="9.5" y="9.5" width="10.5" height="10.5" rx="1" fill="currentColor" stroke="none" />
+        </>
+    ));
+}
+
+export function IconPlace({ size = 16, className, style }: IconProps) {
+    return svg(size, className, style, (
+        <>
+            <path d="M12 21s-6.5-6.1-6.5-11a6.5 6.5 0 0 1 13 0c0 4.9-6.5 11-6.5 11z" />
+            <circle cx="12" cy="10" r="2.4" />
+        </>
+    ));
+}
+
+export function IconPlaceMap({ size = 16, className, style }: IconProps) {
+    return svg(size, className, style, (
+        <>
+            <path d="M9 5L3.5 7v13L9 18l6 2 5.5-2v-6M9 5v13M15 14v6" />
+            <path d="M16.5 11.5s-3.5-3.2-3.5-5.7a3.5 3.5 0 0 1 7 0c0 2.5-3.5 5.7-3.5 5.7z" />
+        </>
+    ));
+}
+
+export function IconCity({ size = 16, className, style }: IconProps) {
+    return svg(size, className, style, (
+        <>
+            <path d="M3.5 20.5V11h5v9.5M8.5 20.5V4l6 2.5v14M14.5 20.5V10h6v10.5M2 20.5h20" />
+            <path d="M11.5 9v.01M11.5 12.5v.01M11.5 16v.01M17.5 13.5v.01M17.5 17v.01M6 14.5v.01" />
+        </>
+    ));
+}
+
+export function IconVillage({ size = 16, className, style }: IconProps) {
+    return svg(size, className, style, (
+        <>
+            <path d="M2.5 12.5L8 7.5l5.5 5M4 11.5v8.5h8v-8.5M14.5 9.5L17 7.3l4.5 4M15 12.5V20h5v-9.7M2 20h20" />
+            <path d="M6.8 20v-4h2.4v4" />
+        </>
+    ));
+}
+
+export function IconCastle({ size = 16, className, style }: IconProps) {
+    return svg(size, className, style, (
+        <>
+            <path d="M4 20.5V5h2.5v2.5H9V5h1.5v5h3V5H15v2.5h2.5V5H20v15.5zM4 11.5h6.5M13.5 11.5H20" />
+            <path d="M10 20.5V17a2 2 0 0 1 4 0v3.5" />
+        </>
+    ));
+}
+
+export function IconBuilding({ size = 16, className, style }: IconProps) {
+    return svg(size, className, style, (
+        <>
+            <path d="M3 11.5L12 4l9 7.5M5.5 9.7V20h13V9.7M16 7.2V4.5h2v4.3" />
+            <path d="M10 20v-5.5h4V20" />
+        </>
+    ));
+}
+
+export function IconRegion({ size = 16, className, style }: IconProps) {
+    return svg(size, className, style, (
+        <>
+            <path d="M6 21V4M6 4.5h11.5l-2.3 3.7 2.3 3.8H6" />
+            <path d="M3 21h6M12.5 21h1.5M17.5 21H19" />
+        </>
+    ));
+}
+
+export function IconForest({ size = 16, className, style }: IconProps) {
+    return svg(size, className, style, (
+        <>
+            <path d="M8 3.5L4.3 9h2L3 14h10L9.7 9h2zM8 14v6.5" />
+            <path d="M16.5 8.5l-2 3.2M16.5 8.5l3 4.5h-1.6l3.1 4.5h-8M17 17.5v3M3 20.5h18" />
+        </>
+    ));
+}
+
+export function IconMountain({ size = 16, className, style }: IconProps) {
+    return svg(size, className, style, (
+        <>
+            <path d="M2.5 19.5L9.5 6l4.5 8.5M11.5 19.5l5-9.5 5 9.5z" />
+            <path d="M2.5 19.5h9M7.3 10.2l2.2 1.6 1.9-2" />
+        </>
+    ));
+}
+
+export function IconWaves({ size = 16, className, style }: IconProps) {
+    return svg(size, className, style, (
+        <>
+            <path d="M3 8c1.5-1.7 3-1.7 4.5 0s3 1.7 4.5 0 3-1.7 4.5 0 3 1.7 4.5 0M3 13c1.5-1.7 3-1.7 4.5 0s3 1.7 4.5 0 3-1.7 4.5 0 3 1.7 4.5 0M3 18c1.5-1.7 3-1.7 4.5 0s3 1.7 4.5 0 3-1.7 4.5 0 3 1.7 4.5 0" />
+        </>
+    ));
+}
+
+export function IconIsland({ size = 16, className, style }: IconProps) {
+    return svg(size, className, style, (
+        <>
+            <path d="M5 16.5c1.5-2.7 4-4 7-4s5.5 1.3 7 4M12.5 12.5c.3-2.8 0-5-1.5-7" />
+            <path d="M11 5.5C9 4 6.8 4.3 5.5 6.3M11 5.5c2.2-1.9 5-1.5 6.5.7M11 5.5c1.8.6 2.8 2 2.9 4M2.5 20c1.6-1.5 3.2-1.5 4.8 0s3.1 1.5 4.7 0 3.2-1.5 4.8 0 3.1 1.5 4.7 0" />
+        </>
+    ));
+}
+
+export function IconCave({ size = 16, className, style }: IconProps) {
+    return svg(size, className, style, (
+        <>
+            <path d="M2.5 20c.5-8 3.5-14.5 8.5-15.5 6-1 9.5 6 10.5 15.5z" />
+            <path d="M8 20c0-4.5 1.5-7.5 4-7.5s4 3 4 7.5" />
+        </>
+    ));
+}
+
+export function IconRuins({ size = 16, className, style }: IconProps) {
+    return svg(size, className, style, (
+        <>
+            <path d="M3 20.5h18M4.5 6.5h5M5.5 6.5v14M8.5 6.5v14M4 4.5h6" />
+            <path d="M14.5 20.5V12l1.5-1.2 1.5 1.7v8M19.5 20.5v-2.5h2" />
+        </>
+    ));
+}
+
+export function IconTemple({ size = 16, className, style }: IconProps) {
+    return svg(size, className, style, (
+        <>
+            <path d="M3 9.5L12 4l9 5.5zM3.5 20h17M5 17h14M6.5 9.5V17M10.2 9.5V17M13.8 9.5V17M17.5 9.5V17" />
+        </>
+    ));
+}
+
+export function IconPlanet({ size = 16, className, style }: IconProps) {
+    return svg(size, className, style, (
+        <>
+            <circle cx="12" cy="12" r="5.5" />
+            <path d="M7.3 14.8c-3 2-5 3.5-4.5 4.4.8 1.3 5.6-.7 10.7-4s8.7-6.8 7.9-8.1c-.6-.9-3.1-.2-6.4 1.3" />
         </>
     ));
 }

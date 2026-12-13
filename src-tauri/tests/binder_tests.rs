@@ -584,26 +584,20 @@ fn rich_formatting_persists_through_save_and_reopen() {
                     indent_first: Some(10.0),
                 },
                 spans: vec![
-                    Span {
-                        text: "colored ".to_string(),
-                        marks: vec![
+                    Span::new(
+                        "colored ",
+                        vec![
                             Mark::Bold,
                             Mark::Color { hex: "#c00000".to_string() },
                             Mark::FontSize { pt: 14.0 },
                             Mark::FontFamily { family: "Georgia".to_string() },
                         ],
-                    },
-                    Span {
-                        text: "highlighted".to_string(),
-                        marks: vec![
-                            Mark::Highlight { hex: "#ffff00".to_string() },
-                            Mark::CodeSpan,
-                        ],
-                    },
-                    Span {
-                        text: " plain".to_string(),
-                        marks: vec![],
-                    },
+                    ),
+                    Span::new(
+                        "highlighted",
+                        vec![Mark::Highlight { hex: "#ffff00".to_string() }, Mark::CodeSpan],
+                    ),
+                    Span::new(" plain", vec![]),
                 ],
             },
         ],

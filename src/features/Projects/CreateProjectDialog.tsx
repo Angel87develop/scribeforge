@@ -20,7 +20,7 @@ interface Props {
 const ILLEGAL = /[\\/:*?"<>|]/;
 
 export function CreateProjectDialog({ template, defaultDir, onCreated, onCancel }: Props) {
-    const [name, setName] = useState("Untitled Project");
+    const [name, setName] = useState(() => t("Untitled Project"));
     const [directory, setDirectory] = useState(defaultDir);
     const [author, setAuthor] = useState("");
     const [includeAuthor, setIncludeAuthor] = useState(false);
@@ -46,18 +46,18 @@ export function CreateProjectDialog({ template, defaultDir, onCreated, onCancel 
 
     const nameError = (() => {
         const trimmed = name.trim();
-        if (trimmed.length === 0) return "Name cannot be empty.";
-        if (trimmed.length > 120) return "Name is too long (max 120 characters).";
-        if (ILLEGAL.test(trimmed)) return "Name contains illegal characters (\\ / : * ? \" < > |).";
+        if (trimmed.length === 0) return t("Name cannot be empty.");
+        if (trimmed.length > 120) return t("Name is too long (max 120 characters).");
+        if (ILLEGAL.test(trimmed)) return t("Name contains illegal characters (\\ / : * ? \" < > |).");
         return null;
     })();
 
-    const dirError = directory.trim().length === 0 ? "Please choose a directory." : null;
+    const dirError = directory.trim().length === 0 ? t("Please choose a directory.") : null;
 
     const canSubmit = !nameError && !dirError && !busy && !targetExists;
 
     const pickDir = async () => {
-        const selected = await api.pickDirectory("Choose Project Location");
+        const selected = await api.pickDirectory(t("Choose Project Location"));
         if (typeof selected === "string") {
             setDirectory(selected);
         }

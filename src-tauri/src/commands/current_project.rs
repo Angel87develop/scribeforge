@@ -25,6 +25,8 @@ pub struct CurrentProjectDto {
     pub binder: Vec<DocumentMetaDto>,
     pub word_count: u32,
     pub dirty: bool,
+    /// Design of new scene breaks; empty for the basic line.
+    pub scene_break: String,
 }
 
 #[tauri::command]
@@ -34,6 +36,7 @@ pub fn get_current_project(state: State<'_, AppState>) -> AppResult<CurrentProje
     let name;
     let author;
     let dirty;
+    let scene_break;
     {
         let open = state.open_project.read();
         let project = open.project.as_ref().ok_or(AppError::NoProjectOpen)?;
@@ -43,6 +46,7 @@ pub fn get_current_project(state: State<'_, AppState>) -> AppResult<CurrentProje
         name = project.manifest.name.clone();
         author = project.manifest.author.clone();
         dirty = open.dirty;
+        scene_break = crate::scene_breaks::normalize(&project.manifest.config.scene_break);
     }
     let binder = state.with_project(|p| Ok(p.binder_listing()))?;
     let word_count = state.with_project(|p| Ok(p.manuscript_word_count()))?;
@@ -54,6 +58,7 @@ pub fn get_current_project(state: State<'_, AppState>) -> AppResult<CurrentProje
         binder,
         word_count,
         dirty,
+        scene_break,
     })
 }
 

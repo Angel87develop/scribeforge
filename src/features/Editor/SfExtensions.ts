@@ -235,7 +235,7 @@ export interface TypographyOptions {
 }
 
 /// Shared by every editor; the preferences update it when they change.
-const typography: TypographyOptions = { quotes: "angular", ellipsis: true, dialogueDash: true };
+const typography: TypographyOptions = { quotes: "curly", ellipsis: true, dialogueDash: true };
 
 export function setTypographyOptions(opts: TypographyOptions) {
     Object.assign(typography, opts);

@@ -182,6 +182,7 @@ export function Scrivenings({
                             publishActive();
                             onPaneFocused?.(paneKey);
                         }}
+                        onError={onError}
                     />
                 ) : (
                     <div className="scriv-loading">{t("Loading…")}</div>

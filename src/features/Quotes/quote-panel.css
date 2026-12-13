@@ -1,0 +1,79 @@
+/* The list of quote styles in the Insert menu. `quotes.css` draws the
+ * quotes themselves. */
+
+.quote-panel {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+}
+.quote-panel h3 {
+    margin: 0;
+    padding: 12px 16px 8px;
+    font-family: var(--font-display-small);
+    font-size: var(--font-size-md);
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.quote-panel-list {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 2px 14px 14px;
+}
+.quote-panel-list button {
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    padding: 8px 10px 10px;
+    background: transparent;
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-lg);
+    color: var(--text-primary);
+    text-align: left;
+}
+.quote-panel-list button:hover:not(:disabled) {
+    background: var(--bg-row-hover);
+    border-color: var(--border);
+}
+.quote-panel-list button:active:not(:disabled) {
+    transform: none;
+}
+.quote-panel-list button[aria-pressed="true"] {
+    background: var(--mark-wash);
+    border-color: var(--mark);
+}
+.quote-panel-name {
+    font-size: var(--font-size-sm);
+    color: var(--text-secondary);
+}
+.quote-panel-list .quote {
+    margin: 0;
+    font-family: var(--font-editor);
+    font-size: 13px;
+    line-height: 1.5;
+}
+.quote-panel-list .quote-pull {
+    font-size: 15px;
+}
+.quote-panel-list .quote-modern {
+    font-family: "Segoe UI", Helvetica, Arial, sans-serif;
+}
+
+.quote-panel-footer {
+    padding: 8px 14px;
+    border-top: 1px solid var(--separator);
+}
+.quote-panel-footer button {
+    width: 100%;
+    min-height: 28px;
+    font-size: var(--font-size-sm);
+}

@@ -3,6 +3,8 @@
 
 use super::{is_centered_style, span_link, span_style, CompileSettings, Compiled, Flow};
 use crate::project::document::{Block, ParaAttrs, Span};
+use crate::artwork::svg;
+use crate::quotes::{self, paragraphs, Style};
 
 pub fn to_html(c: &Compiled) -> String {
     let s = c.settings;
@@ -67,11 +69,12 @@ pub fn flow_html(f: &Flow, s: &CompileSettings, out: &mut String) {
             };
             out.push_str(&format!("<p class=\"separator\">{text}</p>\n"));
         }
-        Flow::Block(b) => block_html(b, s.keep_formatting, out),
+        Flow::Block(b) => block_html(b, s, out),
     }
 }
 
-pub fn block_html(b: &Block, keep: bool, out: &mut String) {
+pub fn block_html(b: &Block, s: &CompileSettings, out: &mut String) {
+    let keep = s.keep_formatting;
     match b {
         Block::Paragraph { attrs, spans } => {
             out.push_str(&format!("<p{}>{}</p>\n", para_attrs(attrs), inline_html(spans, keep)));
@@ -80,13 +83,16 @@ pub fn block_html(b: &Block, keep: bool, out: &mut String) {
             let l = (*level).clamp(1, 6);
             out.push_str(&format!("<h{l}{}>{}</h{l}>\n", para_attrs(attrs), inline_html(spans, keep)));
         }
-        Block::BlockQuote { attrs, spans } => {
-            out.push_str(&format!(
-                "<blockquote><p{}>{}</p></blockquote>\n",
-                para_attrs(attrs),
-                inline_html(spans, keep)
-            ));
-        }
+        Block::BlockQuote { design, attrs, spans } => match s.quote(design) {
+            Some(style) => quote_html(style, attrs, spans, keep, out),
+            None => {
+                out.push_str("<blockquote>");
+                for p in paragraphs(spans) {
+                    out.push_str(&format!("<p{}>{}</p>", para_attrs(attrs), inline_html(&p, keep)));
+                }
+                out.push_str("</blockquote>\n");
+            }
+        },
         Block::ListUnordered { items } | Block::ListOrdered { items } => {
             let tag = if matches!(b, Block::ListOrdered { .. }) { "ol" } else { "ul" };
             out.push_str(&format!("<{tag}>\n"));
@@ -98,8 +104,31 @@ pub fn block_html(b: &Block, keep: bool, out: &mut String) {
         Block::CodeBlock { text } => {
             out.push_str(&format!("<pre><code>{}</code></pre>\n", escape(text)));
         }
-        Block::Divider => out.push_str("<hr />\n"),
+        // Pictures are only shown in the editor.
+        Block::Image(_) => {}
+        Block::Divider { design } => out.push_str(&match s.scene_break(design) {
+            Some(d) => format!("<div class=\"scene-break\" role=\"separator\">{}</div>\n", svg(d)),
+            None => format!("<p class=\"separator\">{}</p>\n", escape(s.scene_break_text())),
+        }),
     }
+}
+
+/// The markup that `quotes::stylesheet` draws.
+fn quote_html(style: &Style, attrs: &ParaAttrs, spans: &[Span], keep: bool, out: &mut String) {
+    let align = match attrs.align.as_deref() {
+        Some(a @ ("left" | "right" | "justify")) => format!(" style=\"text-align: {a}\""),
+        _ => String::new(),
+    };
+    out.push_str(&format!(
+        "<blockquote class=\"quote quote-{}\"{align}>\n<span class=\"quote-mark\">{}</span>\n",
+        style.id,
+        svg(style.mark.drawing()),
+    ));
+    for p in paragraphs(spans) {
+        let text = inline_html(&p, keep);
+        out.push_str(&format!("<p>{}</p>\n", if text.is_empty() { "<br />" } else { &text }));
+    }
+    out.push_str("</blockquote>\n");
 }
 
 fn para_attrs(a: &ParaAttrs) -> String {
@@ -204,8 +233,10 @@ pub fn css(s: &CompileSettings, ebook: bool) -> String {
          h1, h2, h3, h4, h5, h6 {{ line-height: 1.3; font-weight: bold; }}\n\
          .chapter-title {{ text-align: center; margin: 2em 0 1.5em;{chapter_size} }}\n\
          .section-title {{ margin: 1.5em 0 0.8em; }}\n\
-         h1 + p, h2 + p, h3 + p, h4 + p, h5 + p, h6 + p, .separator + p, blockquote + p {{ text-indent: 0; }}\n\
+         h1 + p, h2 + p, h3 + p, h4 + p, h5 + p, h6 + p, .separator + p, .scene-break + p, blockquote + p {{ text-indent: 0; }}\n\
          .separator {{ text-align: center; text-indent: 0; margin: 1em 0; }}\n\
+         .scene-break {{ text-align: center; text-indent: 0; line-height: 1; margin: 1.2em 0; page-break-after: avoid; break-after: avoid; }}\n\
+         .scene-break svg {{ max-width: 100%; vertical-align: middle; }}\n\
          .page-break {{ page-break-before: always; break-before: page; }}\n\
          .title-page {{ text-align: center; margin: 30vh 0 4em; page-break-after: always; break-after: page; }}\n\
          .book-title {{ font-size: 2em; margin-bottom: 0.5em; }}\n\
@@ -213,13 +244,15 @@ pub fn css(s: &CompileSettings, ebook: bool) -> String {
          blockquote {{ margin: 1em 2em; font-style: italic; }}\n\
          blockquote p {{ text-indent: 0; }}\n\
          pre {{ white-space: pre-wrap; font-family: \"Courier New\", monospace; font-size: 0.9em; }}\n\
-         hr {{ border: none; border-top: 1px solid #999; margin: 2em 20%; }}\n\
          .sf-title, .sf-subtitle {{ text-align: center; text-indent: 0; }}\n\
          .sf-verse {{ text-indent: 0; margin-left: 2em; }}\n\
          .sf-caption, .sf-attribution {{ text-align: right; text-indent: 0; font-style: italic; }}\n",
         ps = s.paragraph_spacing,
         pb = s.paragraph_spacing_before,
     ));
+    if s.quote_designs {
+        css.push_str(quotes::stylesheet());
+    }
     css
 }
 

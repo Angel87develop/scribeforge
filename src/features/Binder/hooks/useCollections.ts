@@ -1,11 +1,13 @@
-/// Collections: the tabs above the binder. A manual collection lists the
-/// documents added to it; a saved search lists whatever matches it now. The
-/// last tab used is remembered.
+/// The tabs above the binder: the tree, the characters, and the collections.
+/// A manual collection lists the documents added to it; a saved search lists
+/// whatever matches it now. The last tab used is remembered.
 
 import { useCallback, useEffect, useState } from "react";
 import { api, type Collection, type DocumentMetaDto } from "../../../shared/ipc";
 
 const TAB_KEY = "sf.binder.collection";
+/** The Characters tab; collections use their id and the tree uses null. */
+export const CHARACTERS_TAB = "characters";
 
 export function useCollections(binder: DocumentMetaDto[], onError: (msg: string) => void) {
     const [collections, setCollections] = useState<Collection[]>([]);

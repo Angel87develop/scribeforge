@@ -4,14 +4,19 @@
 //! Helvetica) in WinAnsi encoding, so no font files are embedded and no
 //! external crate is needed. Text is laid out with the fonts' published
 //! glyph widths: greedy line breaking, left/center/right alignment, first-line
-//! indents, page breaks, keep-with-next for headings, and page numbers.
+//! indents, page breaks, keep-with-next for headings, and page numbers. Scene
+//! breaks and quotes (`quote`) are drawn as vector paths.
 //!
 //! Characters outside Windows-1252 (which covers Western European languages,
 //! curly quotes and dashes) are written as "?".
 
+mod quote;
+
 use super::docx::round_words;
 use super::{is_centered_style, span_style, CompileSettings, Compiled, Flow};
 use crate::project::document::{Block, Span};
+use crate::artwork::{self, Drawing};
+use crate::quotes::Style;
 
 // ---------------------------------------------------------------------------
 // Fonts and metrics
@@ -165,13 +170,19 @@ struct Sty {
     underline: bool,
     strike: bool,
     mono: bool,
+    /// Bold sans serif, whatever the body family.
+    sans: bool,
 }
 
 impl Sty {
-    /// Font resource name: /F1../F4 body family, /F5 Courier for code.
+    /// Font resource name: /F1../F4 body family, /F5 Courier for code, /F6 and
+    /// /F7 Helvetica in bold and bold italic.
     fn font_index(self) -> usize {
         if self.mono {
             return 5;
+        }
+        if self.sans {
+            return 6 + self.italic as usize;
         }
         1 + (self.bold as usize) + 2 * (self.italic as usize)
     }
@@ -183,11 +194,11 @@ struct Metrics {
 
 impl Metrics {
     fn byte_width(&self, b: u8, sty: Sty) -> f32 {
-        if sty.mono || self.family == Family::Courier {
+        if sty.mono || (self.family == Family::Courier && !sty.sans) {
             return 600.0;
         }
         let (table, bold_factor) = match self.family {
-            Family::Times => (&TIMES, 1.06),
+            Family::Times if !sty.sans => (&TIMES, 1.06),
             _ => (&HELVETICA, 1.07),
         };
         let w = proportional_width(table, b);
@@ -224,6 +235,10 @@ enum Tok {
 
 struct PPara {
     toks: Vec<Tok>,
+    /// Draw this scene break instead of the text.
+    ornament: Option<&'static Drawing>,
+    /// Set the text in the box of this quote style.
+    quote: Option<&'static Style>,
     size: f32,
     leading: f32,
     align: Align,
@@ -283,6 +298,7 @@ fn span_pieces<'s>(spans: &'s [Span], keep: bool, base: Sty) -> Vec<(&'s str, St
                     underline: st.underline,
                     strike: st.strike,
                     mono: base.mono || st.code,
+                    sans: base.sans,
                 },
             )
         })
@@ -509,6 +525,26 @@ impl<'m> Pager<'m> {
         }
         self.y -= p.space_after;
     }
+
+    /// Draw a scene break, with at least `next_height` left below it so that
+    /// it stays with the scene it opens.
+    fn ornament(&mut self, p: &PPara, design: &Drawing, next_height: f32) {
+        let page_has_content = self.pages.last().is_some_and(|pg| !pg.is_empty());
+        if self.pages.is_empty() || (p.page_break && page_has_content) {
+            self.new_page();
+        }
+        let (w, h) = design.size(p.size, self.avail());
+        let below = h + p.space_after + next_height;
+        if self.y - p.space_before - below < self.bottom && !self.at_page_top() {
+            self.new_page();
+        } else if !self.at_page_top() {
+            self.y -= p.space_before;
+        }
+        let x = self.left + (self.avail() - w) / 2.0;
+        let ops = artwork::pdf(design, x, self.y, w);
+        self.cur().extend_from_slice(ops.as_bytes());
+        self.y -= h + p.space_after;
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -539,6 +575,8 @@ impl<'a> Builder<'a> {
     fn para(&self, pieces: &[(&str, Sty)], size: f32, align: Align) -> PPara {
         PPara {
             toks: tokenize(pieces),
+            ornament: None,
+            quote: None,
             size,
             leading: self.leading(size),
             align,
@@ -627,10 +665,16 @@ impl<'a> Builder<'a> {
                     self.push(p);
                     self.after_break = true;
                 }
-                Block::BlockQuote { spans, .. } => {
-                    let base = Sty { italic: true, ..Sty::default() };
-                    let mut p = self.para(&span_pieces(spans, keep, base), size, Align::Left);
-                    p.left = 36.0;
+                Block::BlockQuote { design, attrs, spans } => {
+                    let p = match self.s.quote(design) {
+                        Some(style) => self.quote(style, attrs, spans),
+                        None => {
+                            let base = Sty { italic: true, ..Sty::default() };
+                            let mut p = self.para(&span_pieces(spans, keep, base), size, Align::Left);
+                            p.left = 36.0;
+                            p
+                        }
+                    };
                     self.push(p);
                     self.after_break = true;
                 }
@@ -655,8 +699,19 @@ impl<'a> Builder<'a> {
                     self.push(p);
                     self.after_break = true;
                 }
-                Block::Divider => {
-                    let p = self.para(&[("* * *", Sty::default())], size, Align::Center);
+                // Pictures are only shown in the editor.
+                Block::Image(_) => {}
+                Block::Divider { design } => {
+                    let p = match self.s.scene_break(design) {
+                        Some(design) => {
+                            let mut p = self.para(&[], size, Align::Center);
+                            p.ornament = Some(design);
+                            p.space_before = self.leading(size) * 0.5;
+                            p.space_after = p.space_before + self.s.paragraph_spacing;
+                            p
+                        }
+                        None => self.para(&[(self.s.scene_break_text(), Sty::default())], size, Align::Center),
+                    };
                     self.push(p);
                     self.after_break = true;
                 }
@@ -728,7 +783,11 @@ pub fn to_pdf(c: &Compiled) -> Vec<u8> {
     for (i, p) in paras.iter().enumerate() {
         // Keep a heading with the first two lines of what follows.
         let next_h = paras.get(i + 1).map_or(0.0, |n| n.space_before + n.leading * 2.0);
-        pager.paragraph(p, next_h);
+        match (p.ornament, p.quote) {
+            (Some(design), _) => pager.ornament(p, design, next_h),
+            (_, Some(style)) => pager.quote(p, style),
+            _ => pager.paragraph(p, next_h),
+        }
     }
     if pager.pages.is_empty() {
         pager.new_page();
@@ -787,9 +846,9 @@ fn assemble(c: &Compiled, family: Family, page_w: f32, page_h: f32, pages: &[Vec
     let mut offsets: Vec<usize> = Vec::new();
     out.extend_from_slice(b"%PDF-1.4\n%\xE2\xE3\xCF\xD3\n");
 
-    // Object numbering: 1 catalog, 2 pages, 3-7 fonts, 8 info, then
+    // Object numbering: 1 catalog, 2 pages, 3-9 fonts, 10 info, then
     // (page, content) pairs.
-    let first_page_obj = 9;
+    let first_page_obj = 11;
     let kids: Vec<String> = (0..pages.len())
         .map(|i| format!("{} 0 R", first_page_obj + i * 2))
         .collect();
@@ -809,7 +868,7 @@ fn assemble(c: &Compiled, family: Family, page_w: f32, page_h: f32, pages: &[Vec
         format!("<< /Type /Pages /Kids [{}] /Count {} >>", kids.join(" "), pages.len()).as_bytes(),
     );
     let mut fonts: Vec<&str> = family.base_fonts().to_vec();
-    fonts.push("Courier");
+    fonts.extend(["Courier", "Helvetica-Bold", "Helvetica-BoldOblique"]);
     for f in fonts {
         obj(
             &mut out,
@@ -835,7 +894,7 @@ fn assemble(c: &Compiled, family: Family, page_w: f32, page_h: f32, pages: &[Vec
             &mut offsets,
             format!(
                 "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 {page_w:.2} {page_h:.2}] \
-                 /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R /F4 6 0 R /F5 7 0 R >> >> \
+                 /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R /F4 6 0 R /F5 7 0 R /F6 8 0 R /F7 9 0 R >> >> \
                  /Contents {content_obj} 0 R >>"
             )
             .as_bytes(),
@@ -853,7 +912,7 @@ fn assemble(c: &Compiled, family: Family, page_w: f32, page_h: f32, pages: &[Vec
     }
     out.extend_from_slice(
         format!(
-            "trailer\n<< /Size {} /Root 1 0 R /Info 8 0 R >>\nstartxref\n{xref_at}\n%%EOF\n",
+            "trailer\n<< /Size {} /Root 1 0 R /Info 10 0 R >>\nstartxref\n{xref_at}\n%%EOF\n",
             offsets.len() + 1
         )
         .as_bytes(),

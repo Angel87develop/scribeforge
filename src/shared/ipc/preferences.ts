@@ -21,7 +21,8 @@ export interface Preferences {
         text_width_px: number;
         show_ruler: boolean;
         typewriter_mode: boolean;
-        smart_quotes: "angular" | "curly" | "off";
+        /** "auto": « » with the interface in Spanish, “ ” in English. */
+        smart_quotes: "auto" | "angular" | "curly" | "off";
         smart_ellipsis: boolean;
         dialogue_dash: boolean;
     };

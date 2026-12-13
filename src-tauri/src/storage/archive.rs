@@ -27,6 +27,8 @@ const DICTIONARY_PATH: &str = "metadata/dictionary.json";
 const SNAPSHOTS_DIR: &str = "snapshots";
 const COLLECTIONS_PATH: &str = "metadata/collections.json";
 const TIMELINE_PATH: &str = "metadata/timeline.json";
+const RELATIONSHIP_MAP_PATH: &str = "metadata/relationship-map.json";
+const PLACE_MAP_PATH: &str = "metadata/place-map.json";
 
 #[derive(serde::Serialize, serde::Deserialize, Default)]
 struct CollectionsFile {
@@ -193,26 +195,22 @@ fn write_archive(project: &Project, path: &Path) -> AppResult<()> {
     zip.start_file(METADATA_PROJECT_PATH, opts)?;
     zip.write_all(&meta_json)?;
 
-    // assets/<uuid>.<ext> — one binary file per image attachment.
-    // Iterate all documents' attachments and write the bytes from project.assets.
-    let mut written_assets = std::collections::HashSet::new();
-    for doc in project.documents.values() {
-        for att in &doc.attachments {
-            if written_assets.contains(&att.id) {
-                continue;
-            }
-            if let Some(asset) = project.assets.get(&att.id) {
-                let ext = extension_for_mime(&asset.mime_type);
-                let entry = format!("{ASSETS_DIR}/{}.{ext}", att.id);
-                // Use stored (no-compression) for already-compressed image formats
-                // (PNG, JPEG, WebP) to avoid wasting CPU on incompressible data.
-                let asset_opts = SimpleFileOptions::default()
-                    .compression_method(zip::CompressionMethod::Stored)
-                    .unix_permissions(0o644);
-                zip.start_file(&entry, asset_opts)?;
-                zip.write_all(&asset.bytes)?;
-                written_assets.insert(att.id);
-            }
+    // assets/<uuid>.<ext> — one binary file per image in use (pictures of the
+    // text and of the maps, attachments, and those of characters and places),
+    // from project.assets.
+    let mut images: Vec<Uuid> = project.used_assets().into_iter().collect();
+    images.sort();
+    for id in images {
+        if let Some(asset) = project.assets.get(&id) {
+            let ext = extension_for_mime(&asset.mime_type);
+            let entry = format!("{ASSETS_DIR}/{id}.{ext}");
+            // Use stored (no-compression) for already-compressed image formats
+            // (PNG, JPEG, WebP) to avoid wasting CPU on incompressible data.
+            let asset_opts = SimpleFileOptions::default()
+                .compression_method(zip::CompressionMethod::Stored)
+                .unix_permissions(0o644);
+            zip.start_file(&entry, asset_opts)?;
+            zip.write_all(&asset.bytes)?;
         }
     }
 
@@ -229,7 +227,8 @@ fn write_archive(project: &Project, path: &Path) -> AppResult<()> {
         zip.write_all(&serde_json::to_vec_pretty(&dict)?)?;
     }
 
-    // metadata/collections.json and metadata/timeline.json.
+    // metadata/collections.json, metadata/timeline.json,
+    // metadata/relationship-map.json and metadata/place-map.json.
     if !project.collections.is_empty() {
         let file = CollectionsFile { collections: project.collections.clone() };
         zip.start_file(COLLECTIONS_PATH, opts)?;
@@ -239,6 +238,12 @@ fn write_archive(project: &Project, path: &Path) -> AppResult<()> {
         let file = TimelineFile { events: project.timeline.clone() };
         zip.start_file(TIMELINE_PATH, opts)?;
         zip.write_all(&serde_json::to_vec_pretty(&file)?)?;
+    }
+    for (path, map) in [(RELATIONSHIP_MAP_PATH, &project.map), (PLACE_MAP_PATH, &project.place_map)] {
+        if !map.is_empty() {
+            zip.start_file(path, opts)?;
+            zip.write_all(&serde_json::to_vec(map)?)?;
+        }
     }
 
     // snapshots/<document>/<snapshot>.json — only for documents that exist.
@@ -370,6 +375,12 @@ pub fn read_project_from_path(path: &Path) -> AppResult<Project> {
     }
     if let Ok(value) = read_json_entry(&mut zip, TIMELINE_PATH) {
         project.timeline = serde_json::from_value::<TimelineFile>(value)?.events;
+    }
+    if let Ok(value) = read_json_entry(&mut zip, RELATIONSHIP_MAP_PATH) {
+        project.map = serde_json::from_value(value)?;
+    }
+    if let Ok(value) = read_json_entry(&mut zip, PLACE_MAP_PATH) {
+        project.place_map = serde_json::from_value(value)?;
     }
     let snapshot_entries: Vec<String> = zip
         .file_names()

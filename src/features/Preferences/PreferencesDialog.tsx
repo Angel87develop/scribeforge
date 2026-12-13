@@ -189,6 +189,11 @@ export function PreferencesDialog({ onClose, onError, onSaved }: Props) {
                                                 })
                                             }
                                         >
+                                            <option value="auto">
+                                                {t("As usual in the interface language ({marks})", {
+                                                    marks: draft.general.language === "es" ? "« »" : "“ ”",
+                                                })}
+                                            </option>
                                             <option value="angular">{t("Spanish « » (with “ ” inside)")}</option>
                                             <option value="curly">{t("Curly “ ”")}</option>
                                             <option value="off">{t("Straight \" (no change)")}</option>

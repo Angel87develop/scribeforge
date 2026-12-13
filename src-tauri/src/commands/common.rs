@@ -1,14 +1,17 @@
 //! Helpers shared by the command modules: project opening, id parsing,
-//! localised messages and image decoding.
+//! localised messages, image decoding and the pictures of characters and
+//! places.
 
+use std::collections::HashMap;
 use std::path::Path;
 
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use tauri::State;
 use uuid::Uuid;
 
 use crate::errors::{AppError, AppResult};
-use crate::project::model::TreeError;
+use crate::project::document::{Portrait, PortraitView};
+use crate::project::model::{AssetData, TreeError};
 use crate::state::AppState;
 use crate::storage::read_project_from_path;
 use crate::sync::{self};
@@ -118,6 +121,13 @@ pub(super) fn parse_uuid(id: &str) -> AppResult<Uuid> {
     Uuid::parse_str(id).map_err(|_| AppError::DocumentNotFound(id.to_string()))
 }
 
+/// `data:<mime>;base64,<payload>`, ready for an `<img src>`.
+pub(super) fn image_data_url(mime: &str, bytes: &[u8]) -> String {
+    use base64::Engine;
+    let b64 = base64::engine::general_purpose::STANDARD.encode(bytes);
+    format!("data:{mime};base64,{b64}")
+}
+
 /// Decode "data:<mime>;base64,<payload>" into its type and bytes, checking
 /// the type is an allowed image, the size is within the limit and the bytes
 /// really are that kind of image.
@@ -153,6 +163,63 @@ pub(super) fn decode_image_data_url(data_url: &str) -> AppResult<(String, Vec<u8
     // Defensive: sniff magic bytes to confirm the payload matches the claim.
     verify_image_magic(&bytes, &mime)?;
     Ok((mime, bytes))
+}
+
+/// What to change in the picture of a character or a place; by default it
+/// stays as it is.
+#[derive(Debug, Clone, Deserialize, Default)]
+pub struct PortraitChange {
+    /// A new picture, as a data URL.
+    #[serde(default)]
+    pub portrait: Option<String>,
+    /// The part of the picture shown in the circle.
+    #[serde(default)]
+    pub portrait_view: Option<PortraitView>,
+    #[serde(default)]
+    pub remove_portrait: bool,
+}
+
+impl PortraitChange {
+    /// The new picture. Checked apart, before anything is changed.
+    pub(super) fn image(&self) -> AppResult<Option<(String, Vec<u8>)>> {
+        self.portrait.as_deref().map(decode_image_data_url).transpose()
+    }
+
+    pub(super) fn apply(
+        &self,
+        image: Option<(String, Vec<u8>)>,
+        portrait: &mut Option<Portrait>,
+        assets: &mut HashMap<Uuid, AssetData>,
+    ) {
+        let old = portrait.map(|x| x.id);
+        if let Some((mime_type, bytes)) = image {
+            let id = Uuid::new_v4();
+            assets.insert(id, AssetData { bytes, mime_type, filename: "portrait".into() });
+            *portrait = Some(Portrait { id, view: PortraitView { x: 0.5, y: 0.5, zoom: 1.0 } });
+        } else if self.remove_portrait {
+            *portrait = None;
+        }
+        if let (Some(portrait), Some(view)) = (portrait.as_mut(), self.portrait_view) {
+            portrait.view = view.sanitize();
+        }
+        if let Some(old) = old.filter(|o| Some(*o) != portrait.map(|x| x.id)) {
+            assets.remove(&old);
+        }
+    }
+}
+
+/// The bytes of a PNG drawn by the interface to be saved outside the project.
+/// Unlike a picture that goes into it, it can be of any size.
+pub(super) fn decode_png_data_url(data_url: &str) -> AppResult<Vec<u8>> {
+    use base64::Engine;
+    let payload = data_url
+        .strip_prefix("data:image/png;base64,")
+        .ok_or_else(|| AppError::Other("invalid data URL: expected a PNG".into()))?;
+    let bytes = base64::engine::general_purpose::STANDARD
+        .decode(payload)
+        .map_err(|e| AppError::Other(format!("invalid base64 payload: {e}")))?;
+    verify_image_magic(&bytes, "image/png")?;
+    Ok(bytes)
 }
 
 /// Hard limit for a single imported image (10 MB).

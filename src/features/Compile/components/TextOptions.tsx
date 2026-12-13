@@ -110,6 +110,8 @@ export function TextOptions({ form, settings }: { form: CompileForm; settings: C
                 <CompileCheck label={t("Document titles as headings")} value={settings.document_titles} onChange={(v) => set("document_titles", v)} />
                 <CompileCheck label={t("Titles in capitals")} value={settings.uppercase_titles} onChange={(v) => set("uppercase_titles", v)} />
                 <CompileCheck label={t("Keep bold, italics and underline")} value={settings.keep_formatting} onChange={(v) => set("keep_formatting", v)} />
+                <CompileCheck label={t("Scene breaks with their style")} value={settings.scene_break_designs} onChange={(v) => set("scene_break_designs", v)} />
+                <CompileCheck label={t("Quotes with their style")} value={settings.quote_designs} onChange={(v) => set("quote_designs", v)} />
                 <CompileCheck label={t("Title page")} value={settings.title_page} onChange={(v) => set("title_page", v)} />
             </div>
         </fieldset>
