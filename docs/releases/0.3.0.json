@@ -1,0 +1,16 @@
+{
+    "en": [
+        "Maps of the world keep a scale: say how long a hex or a square is, in miles or kilometres, and the map, the ruler and the journeys count in it.",
+        "Choose between the metric and the imperial system; switching converts the map, the grid and the speeds of travel.",
+        "The panel says how many hexes the map is across and how many a traveller covers in a day.",
+        "The scale bar can show how long a hex or a square is.",
+        "The grid draws only what is on screen, so large maps with small hexes move smoothly."
+    ],
+    "es": [
+        "Los mapas del mundo respetan una escala: di cuánto mide un hexágono o una casilla, en millas o kilómetros, y el mapa, la regla y los viajes cuentan con ella.",
+        "Elige entre el sistema métrico y el imperial; al cambiar se convierten el mapa, la cuadrícula y las velocidades de viaje.",
+        "El panel dice cuántos hexágonos mide el mapa de ancho y cuántos recorre un viajero en un día.",
+        "La barra de escala puede mostrar cuánto mide un hexágono o una casilla.",
+        "La cuadrícula dibuja solo lo que se ve, así que los mapas grandes con hexágonos pequeños se mueven con soltura."
+    ]
+}
