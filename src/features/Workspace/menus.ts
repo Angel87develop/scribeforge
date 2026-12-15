@@ -9,6 +9,8 @@ import { isFolderKind, isRootKind } from "./model";
 export interface MenuState {
     binderOpen: boolean;
     inspectorOpen: boolean;
+    /** The page of the book is beside the text. */
+    bookOpen: boolean;
     hasEditor: boolean;
     typewriterOn: boolean;
     disabledActions: Set<MenuAction>;
@@ -48,6 +50,7 @@ export function computeDisabledActions(
 export function buildMenus({
     binderOpen,
     inspectorOpen,
+    bookOpen,
     hasEditor,
     typewriterOn,
     disabledActions,
@@ -121,9 +124,17 @@ export function buildMenus({
                     action: "toggle-typewriter",
                     shortcut: "Ctrl+Shift+T",
                 },
+                { separator: true, label: "" },
+                { label: "The Book", action: "book-view", shortcut: "F8" },
+                { label: bookOpen ? "✓ Page beside the Text" : "Page beside the Text", action: "book-beside", shortcut: "Shift+F8" },
+                { label: "Cover of the Book", action: "cover", shortcut: "F9" },
+                { separator: true, label: "" },
                 { label: "Timeline", action: "timeline", shortcut: "Ctrl+Shift+L" },
                 { label: "Relationship Map", action: "relationship-map", shortcut: "Ctrl+Shift+G" },
+                { label: "Family Tree", action: "family-tree", shortcut: "Ctrl+Shift+Y" },
+                { label: "Sheets of Everything", action: "sheets", shortcut: "Ctrl+Shift+E" },
                 { label: "Place Map", action: "place-map", shortcut: "Ctrl+Shift+K" },
+                { label: "Maps of the World", action: "world-map", shortcut: "Ctrl+Shift+A" },
                 { separator: true, label: "" },
                 { label: "Zoom In", action: "zoom-in", shortcut: "Ctrl+=" },
                 { label: "Zoom Out", action: "zoom-out", shortcut: "Ctrl+-" },
@@ -176,6 +187,7 @@ export function buildMenus({
             label: "Help",
             items: [
                 { label: "Keyboard Shortcuts", action: "shortcuts" },
+                { label: "Look for New Versions…", action: "updates" },
                 { label: "About ScribeForge", action: "about" },
             ],
         },

@@ -14,15 +14,20 @@ import {
     IconInspector,
     IconMaximize,
     IconOpen,
+    IconCover,
+    IconOpenBook,
     IconPaste,
     IconPlus,
     IconRedo,
     IconPlaceMap,
+    IconFamilyTree,
+    IconWorldMap,
     IconRelations,
     IconSave,
     IconScissors,
     IconSearch,
     IconSettings,
+    IconSheets,
     IconUndo,
 } from "../../shared/ui/Icons";
 import "./menubar.css";
@@ -125,11 +130,26 @@ export function Toolbar({ onAction, disabledActions, inspectorOpen }: Props) {
                 >
                     <IconMaximize size={16} />
                 </Tb>
+                <Tb action="book-view" title={t("The Book, as it will be printed (F8)")} onClick={onAction}>
+                    <IconOpenBook size={16} />
+                </Tb>
+                <Tb action="cover" title={t("Cover of the book (F9)")} onClick={onAction}>
+                    <IconCover size={16} />
+                </Tb>
                 <Tb action="relationship-map" title={t("Relationship Map (Ctrl+Shift+G)")} onClick={onAction}>
                     <IconRelations size={16} />
                 </Tb>
+                <Tb action="family-tree" title={t("Family Tree (Ctrl+Shift+Y)")} onClick={onAction}>
+                    <IconFamilyTree size={16} />
+                </Tb>
                 <Tb action="place-map" title={t("Place Map (Ctrl+Shift+K)")} onClick={onAction}>
                     <IconPlaceMap size={16} />
+                </Tb>
+                <Tb action="world-map" title={t("Maps of the World (Ctrl+Shift+A)")} onClick={onAction}>
+                    <IconWorldMap size={16} />
+                </Tb>
+                <Tb action="sheets" title={t("Sheets of Everything (Ctrl+Shift+E)")} onClick={onAction}>
+                    <IconSheets size={16} />
                 </Tb>
                 <Tb action="compile" title={t("Compile (Ctrl+Shift+P)")} onClick={onAction}>
                     <IconExport size={16} />

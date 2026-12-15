@@ -34,7 +34,7 @@ pub fn is_place(d: &Document) -> bool {
 /// Place sheets outside the Trash, oldest first, so that a new place never
 /// takes the colour of an older one.
 pub fn sheets(project: &Project) -> Vec<&Document> {
-    project.sheets(PLACE_SHEET)
+    project.sheets(Some(PLACE_SHEET))
 }
 
 fn colors_of(sheets: &[&Document]) -> Vec<String> {

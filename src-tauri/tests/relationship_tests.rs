@@ -85,13 +85,13 @@ fn what_the_sheets_say_is_on_the_map() {
     say(&mut p, isolde, jade, "teacher");
     say(&mut p, kaelis, kaelis, "himself");
 
-    let all = relationships::list(&p, About::Characters);
+    let all = relationships::list(&p, &About::Characters);
     let labels: Vec<&str> = all.iter().map(|r| r.label.as_str()).collect();
     assert_eq!(labels, ["mother", "teacher"], "only the ones between two characters");
     assert!(all.iter().all(|r| r.from == isolde && r.to == jade));
     assert_ne!(all[0].id, all[1].id);
-    assert_eq!(all, relationships::list(&p, About::Characters), "the ids are always the same");
-    assert_eq!(all, relationships::list(&save_and_open(&p), About::Characters));
+    assert_eq!(all, relationships::list(&p, &About::Characters), "the ids are always the same");
+    assert_eq!(all, relationships::list(&save_and_open(&p), &About::Characters));
 }
 
 #[test]
@@ -102,7 +102,7 @@ fn changes_on_the_map_go_to_the_sheets() {
     say(&mut p, isolde, kaelis, "rival");
     let quiet = p.get(jade).unwrap().modified_at;
 
-    let mut all = relationships::list(&p, About::Characters);
+    let mut all = relationships::list(&p, &About::Characters);
     all[0].back = " daughter ".into();
     all[0].mutual = true;
     all[0].kind = "family".into();
@@ -110,7 +110,7 @@ fn changes_on_the_map_go_to_the_sheets() {
     all.remove(1);
     all.push(between(isolde, kaelis, "enemy"));
     all.push(between(isolde, castle, "not a character"));
-    relationships::replace(&mut p, About::Characters, &all);
+    relationships::replace(&mut p, &About::Characters, &all);
 
     let now = relations(&p, isolde);
     let labels: Vec<&str> = now.iter().map(|r| r.label.as_str()).collect();
@@ -122,11 +122,11 @@ fn changes_on_the_map_go_to_the_sheets() {
 
     // Saving the same again changes nothing.
     let before = p.get(isolde).unwrap().modified_at;
-    let same = relationships::list(&p, About::Characters);
-    relationships::replace(&mut p, About::Characters, &same);
+    let same = relationships::list(&p, &About::Characters);
+    relationships::replace(&mut p, &About::Characters, &same);
     assert_eq!(p.get(isolde).unwrap().modified_at, before);
 
-    relationships::replace(&mut p, About::Characters, &[]);
+    relationships::replace(&mut p, &About::Characters, &[]);
     assert_eq!(relations(&p, isolde).len(), 1);
 }
 
@@ -137,21 +137,21 @@ fn a_character_in_the_trash_keeps_its_relationships() {
     say(&mut p, isolde, kaelis, "enemy");
     p.move_to_trash(jade).unwrap();
 
-    let all = relationships::list(&p, About::Characters);
+    let all = relationships::list(&p, &About::Characters);
     assert_eq!(all.len(), 1);
-    relationships::replace(&mut p, About::Characters, &[]);
+    relationships::replace(&mut p, &About::Characters, &[]);
     assert_eq!(relations(&p, isolde).len(), 1, "the one with Jade stays");
 
     p.restore_from_trash(jade).unwrap();
-    assert_eq!(relationships::list(&p, About::Characters)[0].label, "mother");
+    assert_eq!(relationships::list(&p, &About::Characters)[0].label, "mother");
 }
 
 #[test]
 fn a_copied_character_has_relationships_of_its_own() {
     let (mut p, [isolde, jade, _], _) = project();
-    relationships::replace(&mut p, About::Characters, &[between(isolde, jade, "mother")]);
+    relationships::replace(&mut p, &About::Characters, &[between(isolde, jade, "mother")]);
     let copy = p.duplicate(isolde).unwrap();
-    let all = relationships::list(&p, About::Characters);
+    let all = relationships::list(&p, &About::Characters);
     assert_eq!(all.len(), 2);
     assert_ne!(all[0].id, all[1].id);
     assert!(all.iter().any(|r| r.from == copy));
@@ -277,18 +277,18 @@ fn places_have_a_map_of_their_own() {
     say(&mut p, castle, isolde, "home of");
     say(&mut p, kingdom, castle, "contains");
 
-    let all = relationships::list(&p, About::Places);
+    let all = relationships::list(&p, &About::Places);
     assert_eq!(all.len(), 1, "only the ones between two places");
     assert_eq!((all[0].from, all[0].to, all[0].label.as_str()), (kingdom, castle, "contains"));
 
     let mut road = between(castle, kingdom, "road");
     road.kind = "route".into();
-    relationships::replace(&mut p, About::Places, &[all[0].clone(), road, between(castle, jade, "not a place")]);
+    relationships::replace(&mut p, &About::Places, &[all[0].clone(), road, between(castle, jade, "not a place")]);
     let labels = |id| relations(&p, id).iter().map(|r| r.label.as_str()).collect::<Vec<_>>();
     assert_eq!(labels(castle), ["home of", "road"]);
     assert_eq!(labels(kingdom), ["contains"]);
     assert_eq!(labels(isolde), ["mother", "lives in"]);
-    assert_eq!(relationships::list(&p, About::Characters).len(), 1, "the other map is as it was");
+    assert_eq!(relationships::list(&p, &About::Characters).len(), 1, "the other map is as it was");
 
     // Each map is saved apart, and both keep their pictures.
     let pictures = [Uuid::new_v4(), Uuid::new_v4()];
@@ -302,11 +302,11 @@ fn places_have_a_map_of_their_own() {
     let mut back = save_and_open(&p);
     assert_eq!((&back.map, &back.place_map), (&p.map, &p.place_map));
     assert!(pictures.iter().all(|id| back.assets.contains_key(id)));
-    assert_eq!(relationships::list(&back, About::Places), relationships::list(&p, About::Places));
+    assert_eq!(relationships::list(&back, &About::Places), relationships::list(&p, &About::Places));
 
     back.purge_subtree(castle).unwrap();
     assert_eq!(back.place_map.characters.keys().collect::<Vec<_>>(), [&kingdom]);
-    assert!(relationships::list(&back, About::Places).is_empty());
+    assert!(relationships::list(&back, &About::Places).is_empty());
 }
 
 #[test]

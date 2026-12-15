@@ -51,7 +51,8 @@ fn fixture() -> Fixture {
 fn request(format: CompileFormat, preset: &str) -> CompileRequest {
     CompileRequest {
         format,
-        settings: preset_settings(preset).unwrap(),
+        // The fonts of each computer are others.
+        settings: CompileSettings { embed_fonts: false, ..preset_settings(preset).unwrap() },
         include: Vec::new(),
         title: None,
         author: None,

@@ -29,6 +29,8 @@ export interface CharacterDto {
     portrait: Portrait | null;
     /** Part in the story: "protagonist", "antagonist"…; empty for none. */
     role: string;
+    /** The number in the "Age" field of the sheet, if there is one. */
+    age: number | null;
     /** Times the character is named in the manuscript. */
     total: number;
     /** The same, by document id. */

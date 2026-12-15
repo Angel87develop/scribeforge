@@ -2,7 +2,7 @@
 /// expanded rows, the status line, and the handlers that change document
 /// content. Also wires the wiki links to the binder.
 
-import { useCallback, useEffect, useState, type MutableRefObject } from "react";
+import { useCallback, useEffect, useRef, useState, type MutableRefObject } from "react";
 import {
     api,
     type CurrentProjectDto,
@@ -53,9 +53,19 @@ export function useProjectState({ pendingSavesRef, scheduleGoals, refreshGoals }
         }
     }, [selectedId]);
 
+    const binderRef = useRef(binder);
+    binderRef.current = binder;
+
+    /** Also opens the folders it is in, so that the binder shows it. */
     const selectDoc = useCallback((id: string, kind: string) => {
         setSelectedId(id);
         setSelectedKind(kind);
+        const parents = new Map(binderRef.current.map((d) => [d.id, d.parent]));
+        setExpanded((prev) => {
+            const closed: string[] = [];
+            for (let up = parents.get(id); up; up = parents.get(up)) if (!prev.has(up)) closed.push(up);
+            return closed.length > 0 ? new Set([...prev, ...closed]) : prev;
+        });
     }, []);
 
     const toggleExpand = useCallback((id: string) => {
@@ -116,10 +126,14 @@ export function useProjectState({ pendingSavesRef, scheduleGoals, refreshGoals }
 
     const handleTitleChanged = useCallback(async (id: string, title: string) => {
         setBinder((prev) => prev.map((m) => (m.id === id ? { ...m, title } : m)));
+        const saving = api.updateDocument({ id, title });
+        pendingSavesRef.current.add(saving);
         try {
-            await api.updateDocument({ id, title });
+            await saving;
         } catch (e) {
             setError(String(e));
+        } finally {
+            pendingSavesRef.current.delete(saving);
         }
     }, []);
 

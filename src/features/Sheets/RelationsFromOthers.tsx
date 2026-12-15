@@ -1,15 +1,13 @@
-/// The relationships of a character, or of a place, that are kept in the sheets
-/// of others: the ones that start from them. They are changed there or on the
-/// map.
+/// The relationships of a sheet that are kept in others: the ones that start
+/// from them. They are changed there or on the map.
 
 import { useEffect, useState } from "react";
-import { api, type DocumentMetaDto, type MapAbout, type Relationship, type Sheet } from "../../shared/ipc";
+import { api, type DocumentMetaDto, type Relationship, type Sheet } from "../../shared/ipc";
 import { t } from "../../shared/i18n";
 import { IconOpen } from "../../shared/ui/Icons";
 import { colorOf, wordOf } from "../Relationship Map/lib/kinds";
 
 interface Props {
-    about: MapAbout;
     documentId: string;
     /** The ones of this sheet: the others are read again when they change. */
     own: Sheet["relations"];
@@ -17,17 +15,17 @@ interface Props {
     onOpenDocument: (id: string) => void;
 }
 
-export function RelationsFromOthers({ about, documentId, own, binder, onOpenDocument }: Props) {
+export function RelationsFromOthers({ documentId, own, binder, onOpenDocument }: Props) {
     const [all, setAll] = useState<Relationship[]>([]);
     useEffect(() => {
         let cancelled = false;
-        api.listRelationships(about)
+        api.listRelationships("everything")
             .then((list) => !cancelled && setAll(list))
             .catch(() => undefined);
         return () => {
             cancelled = true;
         };
-    }, [about, documentId, own]);
+    }, [documentId, own]);
 
     return (
         <>

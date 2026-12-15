@@ -61,6 +61,8 @@ export interface TimelineEvent {
     color: string;
     document: string | null;
     characters: string[];
+    /** Sheet of the place where it happens. */
+    place?: string | null;
 }
 
 export const organizationApi = {

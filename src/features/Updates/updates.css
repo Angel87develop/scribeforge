@@ -1,0 +1,124 @@
+/* New versions: the word in the title bar and the window that tells them. */
+
+.upd-notice {
+    align-self: center;
+    flex-shrink: 0;
+    height: 22px;
+    min-height: 0;
+    margin-right: 10px;
+    padding: 0 10px;
+    border: 1px solid color-mix(in srgb, var(--mark) 45%, transparent);
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--mark);
+    font-size: var(--font-size-sm);
+    white-space: nowrap;
+}
+.upd-notice:hover:not(:disabled) {
+    background: var(--mark-wash);
+    color: var(--mark);
+}
+.titlebar.inactive .upd-notice {
+    opacity: 0.6;
+}
+
+.dialog.upd-dialog {
+    width: 560px;
+    max-width: 92vw;
+    /* Opened from the title bar, over everything. */
+    cursor: default;
+}
+.upd-dialog .dialog-body > p {
+    margin: 0 0 10px;
+    line-height: 1.5;
+}
+.upd-dialog .dialog-body > .upd-day {
+    margin-bottom: 12px;
+    color: var(--text-muted);
+    font-size: var(--font-size-sm);
+}
+.upd-notes {
+    margin: 0 0 14px;
+    padding: 0;
+    list-style: none;
+    font-family: var(--font-display-small);
+    font-size: 14px;
+    line-height: 1.5;
+}
+.upd-notes li {
+    padding: 7px 0 7px 18px;
+    border-top: 1px solid var(--border-light);
+    position: relative;
+}
+.upd-notes li:last-child {
+    border-bottom: 1px solid var(--border-light);
+}
+.upd-notes li::before {
+    content: "";
+    position: absolute;
+    left: 2px;
+    top: 16px;
+    width: 5px;
+    height: 5px;
+    background: var(--mark);
+    transform: rotate(45deg);
+}
+.upd-dialog .dialog-body > .upd-what {
+    margin-bottom: 0;
+    color: var(--text-secondary);
+}
+.upd-dialog .dialog-body > .upd-error {
+    margin: 12px 0 0;
+    color: var(--danger);
+}
+.upd-link {
+    min-height: 0;
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--mark);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+.upd-link:hover:not(:disabled) {
+    background: none;
+    color: var(--accent-hover);
+}
+
+.upd-progress {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-family: var(--font-figures);
+    font-size: var(--font-size-sm);
+    font-variant-numeric: tabular-nums;
+    color: var(--text-secondary);
+}
+.upd-progress progress {
+    flex: 1 1 auto;
+    height: 4px;
+    appearance: none;
+    border: none;
+    background: var(--border-light);
+}
+.upd-progress progress::-webkit-progress-bar {
+    background: var(--border-light);
+}
+.upd-progress progress::-webkit-progress-value {
+    background: var(--mark);
+    transition: width 0.15s linear;
+}
+
+/* The way out that is seldom taken stands apart from the others. */
+.dialog-footer .upd-skip {
+    margin-right: auto;
+    color: var(--text-secondary);
+}
+.upd-last {
+    margin-top: 10px;
+}
+
+/* The figures of the display letter go below the line: 0.2.0 reads as o.2.o. */
+.upd-dialog .dialog-title {
+    font-variant-numeric: lining-nums;
+}

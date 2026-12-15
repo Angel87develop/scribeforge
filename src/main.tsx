@@ -2,6 +2,7 @@ import { createRoot } from "react-dom/client";
 import App from "./app/App";
 import { TitleBar } from "./app/TitleBar";
 import { PreferencesProvider } from "./features/Preferences/preferences";
+import { UpdatesProvider } from "./features/Updates/updates";
 import "./shared/styles/global.css";
 
 const container = document.getElementById("root");
@@ -10,11 +11,13 @@ if (!container) {
 }
 createRoot(container).render(
     <PreferencesProvider>
-        <div className="app-frame">
-            <TitleBar />
-            <div className="app-content">
-                <App />
+        <UpdatesProvider>
+            <div className="app-frame">
+                <TitleBar />
+                <div className="app-content">
+                    <App />
+                </div>
             </div>
-        </div>
+        </UpdatesProvider>
     </PreferencesProvider>,
 );

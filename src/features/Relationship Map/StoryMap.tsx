@@ -1,8 +1,8 @@
 /// A map of the story: cards on an endless sheet, joined by lines that say what
 /// is between them, with notes, pictures, quotes and drawings around. The cards
-/// are the characters (`RelationshipMap.tsx`) or the places
-/// (`../Places/PlaceMap.tsx`); what is different in each is in
-/// `lib/subjects.ts`.
+/// are the characters (`RelationshipMap.tsx`), the places
+/// (`../Places/PlaceMap.tsx`) or other sheets (`../Sheets/SheetMap.tsx`); what
+/// is different in each is in `lib/subjects.ts`.
 ///
 /// It covers the workspace while open. This file holds what is selected and
 /// turns what the user does into changes of the data (`lib/changes.ts`); the
@@ -41,7 +41,7 @@ import { findDetails } from "./lib/selected";
 import { SubjectContext, type Card, type Subject } from "./lib/subjects";
 import "./relationship-map.css";
 
-/** What the workspace gives to either map. */
+/** What the workspace gives to any map. */
 export interface MapProps {
     project: CurrentProjectDto;
     binder: DocumentMetaDto[];
@@ -68,8 +68,10 @@ interface Props extends MapProps {
     subject: Subject;
     /** Null until loaded. */
     cards: Card[] | null;
-    /** True when the card was added. */
-    onAddCard: (name: string) => Promise<boolean>;
+    /** True when the card was added. `kind` is one of `kinds`. */
+    onAddCard: (name: string, kind?: string) => Promise<boolean>;
+    /** To choose from when a card is added, where there are several kinds. */
+    kinds?: { id: string; name: string }[];
     /** The part of a character in the story, or the type of a place. */
     onTag: (id: string, tag: string) => void;
     /** The dialog to change the name, the colour or the picture of a card. */
@@ -498,6 +500,7 @@ export function StoryMap(props: Props) {
                         }}
                         onAddDocument={addDocument}
                         onAddCard={onAddCard}
+                        kinds={props.kinds}
                     />
                 )}
 

@@ -17,7 +17,7 @@ import {
 } from "../../../shared/ui/Icons";
 import { INK_COLORS } from "../lib/items";
 import type { Suggestion } from "../lib/kind";
-import { colorOf, findKind, suggestionText, wordOf } from "../lib/kinds";
+import { colorOf, findKind, suggestionText, withUsed, wordOf } from "../lib/kinds";
 import { useSubject, type Card } from "../lib/subjects";
 import { CardAvatar } from "./CardAvatar";
 import { Swatches } from "./Swatches";
@@ -53,7 +53,8 @@ interface CardProps {
 
 export function CardDetails(p: CardProps) {
     const { card: c, cards, relationships, editable } = p;
-    const { tags, words } = useSubject();
+    const { tags, fixedTags, words } = useSubject();
+    const tag = tags.find((x) => x.id === c.tag);
     const others = cards
         .filter((o) => o.id !== c.id)
         .sort((a, b) => a.name.localeCompare(b.name, getLanguage()));
@@ -63,19 +64,20 @@ export function CardDetails(p: CardProps) {
                 <CardAvatar card={c} size={76} />
                 <h2>{c.name}</h2>
                 {c.aliases.length > 0 && <p>{c.aliases.join(", ")}</p>}
-                <select
-                    aria-label={t(words.tag)}
-                    value={tags.some((x) => x.id === c.tag) ? c.tag : ""}
-                    disabled={!editable}
-                    onChange={(e) => p.onTag(e.target.value)}
-                >
-                    <option value="">{t(words.noTag)}</option>
-                    {tags.map((x) => (
-                        <option key={x.id} value={x.id}>
-                            {t(x.name)}
-                        </option>
-                    ))}
-                </select>
+                {fixedTags ? (
+                    <small>{tag && t(tag.name)}</small>
+                ) : (
+                    tags.length > 0 && (
+                        <select aria-label={t(words.tag)} value={tag ? c.tag : ""} disabled={!editable} onChange={(e) => p.onTag(e.target.value)}>
+                            <option value="">{t(words.noTag)}</option>
+                            {tags.map((x) => (
+                                <option key={x.id} value={x.id}>
+                                    {t(x.name)}
+                                </option>
+                            ))}
+                        </select>
+                    )
+                )}
                 {c.total !== undefined && (
                     <small>{tn(c.total, "Named {n} time in the story", "Named {n} times in the story")}</small>
                 )}
@@ -153,7 +155,8 @@ interface RelationshipProps {
 
 export function RelationshipDetails(p: RelationshipProps) {
     const { relationship: r, from, to, editable, onPatch } = p;
-    const { kinds, words } = useSubject();
+    const { kinds: all, words } = useSubject();
+    const kinds = withUsed(all, r.kind ? [r] : []);
     /** Looked at, not chosen: its suggestions are shown. */
     const [browsing, setBrowsing] = useState<string | null>(null);
     const kind = kinds.find((k) => k.id === (browsing ?? r.kind));
@@ -269,7 +272,7 @@ export function RelationshipDetails(p: RelationshipProps) {
                     <h3>{t("Line")}</h3>
                     <LineStyles value={r.line || "dashed"} onChange={(line) => onPatch({ line: line === "dashed" ? "" : line })} />
                     <Swatches
-                        colors={["", ...kinds.map((k) => k.color).filter((c) => c !== findKind(r.kind).color)]}
+                        colors={["", ...new Set(kinds.map((k) => k.color).filter((c) => c !== findKind(r.kind).color))]}
                         value={r.color}
                         fallback={findKind(r.kind).color}
                         onChange={(color) => onPatch({ color }, "color")}

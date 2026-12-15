@@ -85,11 +85,12 @@ pub struct Comment {
     pub modified_at: DateTime<Utc>,
 }
 
-/// Structured fields of a character or place sheet ("Age: 34",
+/// Structured fields of a sheet: a character, a place, an object… ("Age: 34",
 /// "Atmosphere: damp, quiet"), plus relationships to other documents.
 #[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq)]
 pub struct Sheet {
-    /// "character", "place" or "other".
+    /// "character", "place", the id of a type of the project (see `sheets`) or
+    /// "other".
     #[serde(default)]
     pub kind: String,
     #[serde(default)]
@@ -161,6 +162,16 @@ pub struct PlaceProfile {
     /// "city", "forest", "building"…; empty for none.
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub kind: String,
+}
+
+/// The colour and the picture of a sheet of any other type.
+#[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq)]
+pub struct SheetLook {
+    /// CSS hex colour; empty for the one of its type.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub color: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub picture: Option<Portrait>,
 }
 
 /// The picture of a character or a place and the part of it shown in the
@@ -251,7 +262,7 @@ pub struct Document {
     /// Margin comments; their anchors are `Mark::Comment` marks in `content`.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub comments: Vec<Comment>,
-    /// Character or place sheet, when the document is one.
+    /// The sheet of a character, a place…, when the document is one.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sheet: Option<Sheet>,
     /// Colour, other names and portrait, when the sheet is a character's.
@@ -260,6 +271,9 @@ pub struct Document {
     /// Colour, picture and type, when the sheet is a place's.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub place: Option<PlaceProfile>,
+    /// Colour and picture, when the sheet is of any other type.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub look: Option<SheetLook>,
     /// Position on the parent's freeform corkboard.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub card_pos: Option<CardPos>,
@@ -300,6 +314,7 @@ impl Document {
             sheet: None,
             character: None,
             place: None,
+            look: None,
             card_pos: None,
         }
     }
@@ -318,7 +333,9 @@ impl Document {
     pub fn asset_ids(&self) -> Vec<Uuid> {
         let portrait = self.character.as_ref().and_then(|c| c.portrait);
         let picture = self.place.as_ref().and_then(|p| p.picture);
-        self.attachments.iter().map(|a| a.id).chain(portrait.map(|p| p.id)).chain(picture.map(|p| p.id)).collect()
+        let look = self.look.as_ref().and_then(|l| l.picture);
+        let pictures = [portrait, picture, look].into_iter().flatten().map(|p| p.id);
+        self.attachments.iter().map(|a| a.id).chain(pictures).collect()
     }
 }
 

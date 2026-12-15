@@ -15,15 +15,18 @@ interface Props {
     onZoom: (factor: number) => void;
     onZoomReset: () => void;
     onFit: () => void;
-    locked: boolean;
+    /** What `onFit` does, in the words of what is shown. */
+    fitTitle?: string;
+    locked?: boolean;
     /** False when the project is open only for reading. */
-    canUnlock: boolean;
-    onLock: (locked: boolean) => void;
+    canUnlock?: boolean;
+    /** Absent for what cannot be locked. */
+    onLock?: (locked: boolean) => void;
     minimap: boolean;
     onMinimap: (shown: boolean) => void;
 }
 
-export function ZoomBar({ left, zoom, onZoom, onZoomReset, onFit, locked, canUnlock, onLock, minimap, onMinimap }: Props) {
+export function ZoomBar({ left, zoom, onZoom, onZoomReset, onFit, fitTitle = t("See the whole map"), locked, canUnlock, onLock, minimap, onMinimap }: Props) {
     const lockTitle = !canUnlock ? t("The project is open read-only.") : locked ? t("Unlock the map") : t("Lock the map");
     return (
         <div className="rm-float rm-zoom" style={{ left }}>
@@ -37,20 +40,22 @@ export function ZoomBar({ left, zoom, onZoom, onZoomReset, onFit, locked, canUnl
                 <IconMinus size={15} />
             </button>
             <span className="rm-sep" />
-            <button type="button" className="rm-button" title={t("See the whole map")} aria-label={t("See the whole map")} onClick={onFit}>
+            <button type="button" className="rm-button" title={fitTitle} aria-label={fitTitle} onClick={onFit}>
                 <IconFit size={15} />
             </button>
-            <button
-                type="button"
-                className={`rm-button${locked ? " active" : ""}`}
-                title={lockTitle}
-                aria-label={lockTitle}
-                aria-pressed={locked}
-                disabled={!canUnlock}
-                onClick={() => onLock(!locked)}
-            >
-                {locked ? <IconLock size={15} /> : <IconUnlock size={15} />}
-            </button>
+            {onLock && (
+                <button
+                    type="button"
+                    className={`rm-button${locked ? " active" : ""}`}
+                    title={lockTitle}
+                    aria-label={lockTitle}
+                    aria-pressed={locked}
+                    disabled={!canUnlock}
+                    onClick={() => onLock(!locked)}
+                >
+                    {locked ? <IconLock size={15} /> : <IconUnlock size={15} />}
+                </button>
+            )}
             <button
                 type="button"
                 className={`rm-button${minimap ? " active" : ""}`}
@@ -69,7 +74,11 @@ const WIDTH = 184;
 const HEIGHT = 120;
 
 interface MinimapProps {
-    scene: Scene;
+    scene: {
+        boxes: Scene["boxes"];
+        items: { id: string }[];
+        cast: { id: string; color: string }[];
+    };
     view: View;
     /** Size of the canvas on screen. */
     size: { w: number; h: number };

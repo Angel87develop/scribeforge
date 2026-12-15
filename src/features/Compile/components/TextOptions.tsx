@@ -3,12 +3,13 @@
 
 import type { CompileSettings } from "../../../shared/ipc";
 import { t } from "../../../shared/i18n";
-import { FONTS } from "../lib/compileOptions";
 import type { CompileForm } from "../hooks/useCompileForm";
+import { useFonts } from "../hooks/useFonts";
 import { CompileCheck } from "./CompileCheck";
 
 export function TextOptions({ form, settings }: { form: CompileForm; settings: CompileSettings }) {
     const { set } = form;
+    const fonts = useFonts();
     return (
         <fieldset className="compile-fieldset">
             <legend>{t("Text")}</legend>
@@ -16,7 +17,7 @@ export function TextOptions({ form, settings }: { form: CompileForm; settings: C
                 <label className="form-field">
                     <span className="form-field-label">{t("Font")}</span>
                     <select value={settings.font_family} onChange={(e) => set("font_family", e.target.value)}>
-                        {[...new Set([settings.font_family, ...FONTS])].map((f) => (
+                        {[...new Set([settings.font_family, ...fonts])].map((f) => (
                             <option key={f} value={f}>
                                 {f}
                             </option>
@@ -110,6 +111,9 @@ export function TextOptions({ form, settings }: { form: CompileForm; settings: C
                 <CompileCheck label={t("Document titles as headings")} value={settings.document_titles} onChange={(v) => set("document_titles", v)} />
                 <CompileCheck label={t("Titles in capitals")} value={settings.uppercase_titles} onChange={(v) => set("uppercase_titles", v)} />
                 <CompileCheck label={t("Keep bold, italics and underline")} value={settings.keep_formatting} onChange={(v) => set("keep_formatting", v)} />
+                {settings.alignment === "justify" && (form.format !== "pdf" || settings.language.toLowerCase().startsWith("es")) && (
+                    <CompileCheck label={t("Cut words at the end of the lines")} value={settings.hyphenate} onChange={(v) => set("hyphenate", v)} />
+                )}
                 <CompileCheck label={t("Scene breaks with their style")} value={settings.scene_break_designs} onChange={(v) => set("scene_break_designs", v)} />
                 <CompileCheck label={t("Quotes with their style")} value={settings.quote_designs} onChange={(v) => set("quote_designs", v)} />
                 <CompileCheck label={t("Title page")} value={settings.title_page} onChange={(v) => set("title_page", v)} />

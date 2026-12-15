@@ -21,6 +21,7 @@ thiserror = "2"
 uuid = { version = "1", features = ["v4", "serde"] }
 chrono = { version = "0.4", features = ["serde"] }
 zip = { version = "2", default-features = false, features = ["deflate"] }
+flate2 = "1"
 log = "0.4"
 env_logger = "0.11"
 dirs = "5"
@@ -34,6 +35,10 @@ hex = "0.4"
 trash = "5"
 roxmltree = "0.20"
 tiny-skia = { version = "0.12", default-features = false, features = ["std", "png-format"] }
+ureq = { version = "3.5.2", default-features = false, features = ["rustls"] }
+ring = "0.17"
+semver = "1"
+rustls-native-certs = "0.8"
 
 [features]
 # This feature is used for production builds where `devUrl` is not used.

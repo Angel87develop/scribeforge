@@ -6,7 +6,7 @@ import { memo, type CSSProperties } from "react";
 import { t } from "../../../shared/i18n";
 import { usePortrait } from "../../Characters/hooks/usePortrait";
 import { initialOf, portraitStyle } from "../../Characters/lib/portrait";
-import { useSubject, type Card } from "../lib/subjects";
+import { emblemOf, useSubject, type Card } from "../lib/subjects";
 
 interface Props {
     card: Card;
@@ -18,10 +18,10 @@ interface Props {
 
 export const MapCard = memo(function MapCard({ card, x, y, state }: Props) {
     const { id, name, color, portrait } = card;
-    const { tags, emblem } = useSubject();
+    const subject = useSubject();
     const image = usePortrait(portrait?.id);
-    const tag = tags.find((x) => x.id === card.tag);
-    const Emblem = tag?.icon ?? emblem;
+    const tag = subject.tags.find((x) => x.id === card.tag);
+    const Emblem = emblemOf(subject, card);
     return (
         <div
             className={`rm-card ${state}`}

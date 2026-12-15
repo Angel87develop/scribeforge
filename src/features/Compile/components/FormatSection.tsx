@@ -7,7 +7,7 @@ import { FORMATS } from "../lib/compileOptions";
 import type { CompileForm } from "../hooks/useCompileForm";
 
 export function FormatSection({ form }: { form: CompileForm }) {
-    const { format, changeFormat, presets, presetLabel, settings, applyPreset, title, setTitle, authorName, setAuthorName } = form;
+    const { format, changeFormat, presets, preset, presetLabel, settings, applyPreset, title, setTitle, authorName, setAuthorName } = form;
     if (!settings) return null;
 
     return (
@@ -25,7 +25,7 @@ export function FormatSection({ form }: { form: CompileForm }) {
                 </label>
                 <label className="form-field">
                     <span className="form-field-label">{t("Preset")}</span>
-                    <select value={settings.preset} onChange={(e) => applyPreset(e.target.value)}>
+                    <select value={preset} onChange={(e) => applyPreset(e.target.value)}>
                         {presets.map((p) => (
                             <option key={p.id} value={p.id}>
                                 {presetLabel(p)}
@@ -34,7 +34,7 @@ export function FormatSection({ form }: { form: CompileForm }) {
                     </select>
                 </label>
             </div>
-            <p className="compile-preset-desc">{t(presets.find((p) => p.id === settings.preset)?.description ?? "")}</p>
+            <p className="compile-preset-desc">{t(presets.find((p) => p.id === preset)?.description ?? "")}</p>
 
             <div className="compile-grid">
                 <label className="form-field">

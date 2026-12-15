@@ -2,10 +2,11 @@
 /// of item: documents, folders, the Trash and the roots each get their own
 /// commands. Roots cannot be renamed, deleted or moved.
 
-import type { Collection, DocumentMetaDto, MapAbout } from "../../../shared/ipc";
+import type { AnyMap, Collection, DocumentMetaDto } from "../../../shared/ipc";
 import { t } from "../../../shared/i18n";
-import { IconDocument, IconFolder, IconPlaceMap, IconRelations, IconTrash } from "../../../shared/ui/Icons";
-import type { SheetKind } from "../../Sheets/sheetTemplates";
+import { IconDocument, IconFamilyTree, IconFolder, IconPlaceMap, IconRelations, IconSheets, IconTrash, IconWorldMap } from "../../../shared/ui/Icons";
+import { mapOf, type SheetKindInfo } from "../../Sheets/lib/kinds";
+import { useSheets } from "../../Sheets/sheets";
 import { DocIcon, groupIconId, ICON_GROUPS, ICON_SINGLES } from "../DocIcons";
 import { isFolderKind, isRootKind } from "../binderTree";
 import { Flyout, MenuItem, MenuSep } from "./MenuPrimitives";
@@ -30,12 +31,13 @@ export interface ContextMenuProps {
     onAddToCollection: (collectionId: string) => void;
     onNewCollectionWith: () => void;
     onRemoveFromCollection: (collectionId: string) => void;
-    onNewSheet: (kind: SheetKind) => void;
-    onAddSheet: (kind: SheetKind) => void;
-    onShowOnMap: (about: MapAbout) => void;
+    onNewSheet: (kind: SheetKindInfo) => void;
+    onAddSheet: (kind: SheetKindInfo) => void;
+    onShowOnMap: (about: AnyMap) => void;
 }
 
 export function ContextMenu(props: ContextMenuProps) {
+    const { kinds } = useSheets();
     const { x, y, target, onClose, activeCollection } = props;
     const isRoot = isRootKind(target.kind);
     const isTrashRoot = target.kind === "trash_root";
@@ -60,8 +62,8 @@ export function ContextMenu(props: ContextMenuProps) {
     }
 
     const items: React.ReactNode[] = [];
-    items.push(...newItems(props, isFolder, isTrashRoot, inTrash));
-    items.push(...sheetItems(props, isFolder, inTrash, target));
+    items.push(...newItems(props, kinds, isFolder, isTrashRoot, inTrash));
+    items.push(...sheetItems(props, kinds, isFolder, inTrash, target));
     items.push(...collectionItems(props, isRoot, inTrash, target));
     items.push(...editItems(props, isRoot, inTrash, target));
     items.push(...iconItems(props, inTrash, isTrashRoot, target));
@@ -85,7 +87,7 @@ export function ContextMenu(props: ContextMenuProps) {
     );
 }
 
-function newItems(p: ContextMenuProps, isFolder: boolean, isTrashRoot: boolean, inTrash: boolean): React.ReactNode[] {
+function newItems(p: ContextMenuProps, kinds: SheetKindInfo[], isFolder: boolean, isTrashRoot: boolean, inTrash: boolean): React.ReactNode[] {
     if (!isFolder && !inTrash) {
         return [
             <MenuItem key="new-subdoc" label={t("New Subdocument")} icon={<IconDocument size={14} />} onClick={() => p.onCreate("document")} />,
@@ -96,25 +98,16 @@ function newItems(p: ContextMenuProps, isFolder: boolean, isTrashRoot: boolean, 
         return [
             <MenuItem key="new-doc" label={t("New Document")} icon={<IconDocument size={14} />} onClick={() => p.onCreate("document")} />,
             <MenuItem key="new-folder" label={t("New Folder")} icon={<IconFolder size={14} />} onClick={() => p.onCreate("folder")} />,
-            <MenuItem
-                key="new-character"
-                label={t("New Character Sheet")}
-                icon={<DocIcon id="character:sheet" size={14} />}
-                onClick={() => p.onNewSheet("character")}
-            />,
-            <MenuItem
-                key="new-place"
-                label={t("New Place Sheet")}
-                icon={<DocIcon id="location:sheet" size={14} />}
-                onClick={() => p.onNewSheet("place")}
-            />,
+            <Flyout key="new-sheet" label={t("New Sheet")}>
+                {sheetKinds(p, kinds, p.onNewSheet)}
+            </Flyout>,
             <MenuSep key="sep1" />,
         ];
     }
     return [];
 }
 
-function sheetItems(p: ContextMenuProps, isFolder: boolean, inTrash: boolean, target: DocumentMetaDto): React.ReactNode[] {
+function sheetItems(p: ContextMenuProps, kinds: SheetKindInfo[], isFolder: boolean, inTrash: boolean, target: DocumentMetaDto): React.ReactNode[] {
     if (inTrash) return [];
     if (target.sheet_kind === "character") {
         return [
@@ -123,6 +116,12 @@ function sheetItems(p: ContextMenuProps, isFolder: boolean, inTrash: boolean, ta
                 label={t("See on the relationship map")}
                 icon={<IconRelations size={14} />}
                 onClick={() => p.onShowOnMap("characters")}
+            />,
+            <MenuItem
+                key="see-in-tree"
+                label={t("See in the family tree")}
+                icon={<IconFamilyTree size={14} />}
+                onClick={() => p.onShowOnMap("family")}
             />,
         ];
     }
@@ -134,15 +133,40 @@ function sheetItems(p: ContextMenuProps, isFolder: boolean, inTrash: boolean, ta
                 icon={<IconPlaceMap size={14} />}
                 onClick={() => p.onShowOnMap("places")}
             />,
+            <MenuItem
+                key="see-in-world"
+                label={t("See on the maps of the world")}
+                icon={<IconWorldMap size={14} />}
+                onClick={() => p.onShowOnMap("world")}
+            />,
         ];
     }
-    if (isFolder || target.sheet_kind) return [];
+    if (target.sheet_kind) {
+        const kind = target.sheet_kind;
+        return [
+            <MenuItem key="see-on-map" label={t("See on its map")} icon={<IconRelations size={14} />} onClick={() => p.onShowOnMap(mapOf(kind))} />,
+            <MenuItem key="see-in-sheets" label={t("See among the sheets")} icon={<IconSheets size={14} />} onClick={() => p.onShowOnMap("library")} />,
+        ];
+    }
+    if (isFolder) return [];
     return [
         <Flyout key="add-sheet" label={t("Add Sheet")}>
-            <MenuItem label={t("Character Sheet")} icon={<DocIcon id="character:sheet" size={14} />} onClick={() => p.onAddSheet("character")} />
-            <MenuItem label={t("Place Sheet")} icon={<DocIcon id="location:sheet" size={14} />} onClick={() => p.onAddSheet("place")} />
+            {sheetKinds(p, kinds, p.onAddSheet)}
         </Flyout>,
     ];
+}
+
+/** One item for each kind of sheet, and the way to make more. */
+function sheetKinds(p: ContextMenuProps, kinds: SheetKindInfo[], onPick: (kind: SheetKindInfo) => void): React.ReactNode {
+    return (
+        <>
+            {kinds.map((k) => (
+                <MenuItem key={k.id} label={k.name} icon={<DocIcon id={k.docIcon} size={14} />} onClick={() => onPick(k)} />
+            ))}
+            <MenuSep />
+            <MenuItem label={t("Other types…")} icon={<IconSheets size={14} />} onClick={() => p.onShowOnMap("library")} />
+        </>
+    );
 }
 
 function collectionItems(p: ContextMenuProps, isRoot: boolean, inTrash: boolean, target: DocumentMetaDto): React.ReactNode[] {

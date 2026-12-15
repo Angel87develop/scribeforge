@@ -1,14 +1,14 @@
 /// The state of the compile dialog: the chosen documents, format, preset and
 /// settings, the title and author, the preview, and the compile itself.
-/// Settings are remembered, except that the writing format preset always
-/// starts from the profile as it is now in the preferences.
+/// Settings are remembered, except that the presets of the writing format and
+/// of the book always start from the preferences and the project as they are.
 
 import { useEffect, useMemo, useState } from "react";
 import { api, type CompileFormat, type CompilePreset, type CompileRequest, type CompileSettings, type DocumentMetaDto } from "../../../shared/ipc";
 import { t } from "../../../shared/i18n";
 import { descendants, isFolderKind } from "../../Binder/binderTree";
 import { usePreferences } from "../../Preferences/preferences";
-import { FORMATS, LAST_KEY, WRITING_FORMAT_PRESET, loadSaved } from "../lib/compileOptions";
+import { BOOK_PRESET, FORMATS, LAST_KEY, WRITING_FORMAT_PRESET, loadSaved } from "../lib/compileOptions";
 
 interface Deps {
     binder: DocumentMetaDto[];
@@ -24,6 +24,7 @@ export function useCompileForm({ binder, projectName, author, onClose, onError, 
     const saved = useMemo(loadSaved, []);
     const [presets, setPresets] = useState<CompilePreset[]>([]);
     const [format, setFormat] = useState<CompileFormat>(saved?.format ?? "pdf");
+    const [preset, setPreset] = useState(saved?.preset ?? saved?.settings.preset ?? "");
     const [settings, setSettings] = useState<CompileSettings | null>(saved?.settings ?? null);
     const [title, setTitle] = useState(projectName);
     const [authorName, setAuthorName] = useState(author ?? "");
@@ -42,13 +43,14 @@ export function useCompileForm({ binder, projectName, author, onClose, onError, 
                 setPresets(list);
                 // Remembered settings are laid over their preset, so fields
                 // added in later versions get their defaults.
-                setSettings((s) => {
-                    const base = list.find((p) => p.id === s?.preset)?.settings ?? list[0]?.settings ?? null;
-                    if (!base) return s;
-                    return s && s.preset !== WRITING_FORMAT_PRESET ? { ...base, ...s } : { ...base };
-                });
+                const chosen = list.find((p) => p.id === preset) ?? list[0];
+                if (!chosen) return;
+                setPreset(chosen.id);
+                const follows = chosen.id === WRITING_FORMAT_PRESET || chosen.id === BOOK_PRESET;
+                setSettings((s) => (s && !follows ? { ...chosen.settings, ...s } : { ...chosen.settings }));
             })
             .catch((e) => onError(String(e)));
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [onError]);
 
     useEffect(() => {
@@ -75,6 +77,7 @@ export function useCompileForm({ binder, projectName, author, onClose, onError, 
     function applyPreset(id: string) {
         const p = presets.find((x) => x.id === id);
         if (p) {
+            setPreset(id);
             setSettings({ ...p.settings });
             setPreview(null);
         }
@@ -138,12 +141,24 @@ export function useCompileForm({ binder, projectName, author, onClose, onError, 
         }
     }
 
+    /** The cover of the e-book is a picture: it is drawn here, with the title
+     *  and the author of the form. */
+    async function drawCover() {
+        try {
+            const { refreshFront } = await import("../../Cover/lib/front");
+            await refreshFront({ title: title.trim() || projectName, author: authorName.trim() });
+        } catch (e) {
+            onError(t("The cover could not be drawn: {error}", { error: String(e) }));
+        }
+    }
+
     async function compile() {
         const req = request();
         if (!req) return;
         setBusy(true);
         try {
-            localStorage.setItem(LAST_KEY, JSON.stringify({ format, settings }));
+            localStorage.setItem(LAST_KEY, JSON.stringify({ format, preset, settings }));
+            if (format === "epub") await drawCover();
             const path = await api.compileProject(req);
             setBusy(false);
             if (path) {
@@ -165,6 +180,7 @@ export function useCompileForm({ binder, projectName, author, onClose, onError, 
         toggle,
         selectRows,
         presets,
+        preset,
         presetLabel,
         format,
         changeFormat,

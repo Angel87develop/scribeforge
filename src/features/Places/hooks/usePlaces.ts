@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { api, type DocumentMetaDto, type PlaceDto, type UpdatePlaceArgs } from "../../../shared/ipc";
 import { t } from "../../../shared/i18n";
 import { sheetFolder } from "../../Sheets/sheetFolder";
+import { currentKind } from "../../Sheets/lib/kinds";
 import { createSheet } from "../../Sheets/sheetTemplates";
 
 interface Options {
@@ -40,7 +41,8 @@ export function usePlaces({ binder, onRefresh, onError }: Options) {
             return false;
         }
         try {
-            await createSheet(binder, await sheetFolder(binder, "place"), "place", clean);
+            const sort = await currentKind("place");
+            await createSheet(binder, await sheetFolder(binder, sort), sort, clean);
             await onRefresh();
             return true;
         } catch (e) {

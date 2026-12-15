@@ -167,6 +167,7 @@ fn organisation_data_survives_save_and_reopen() {
         color: "#3c7cc0".into(),
         document: Some(scene),
         characters: vec![ana],
+        place: Some(scene),
     };
     p.timeline.push(ev.clone());
     p.manifest.config.labels.push(ColorDef { name: "Flashback".into(), color: "#123456".into() });
@@ -191,6 +192,7 @@ fn organisation_data_survives_save_and_reopen() {
     r.purge_subtree(ana).unwrap();
     assert_eq!(r.timeline[0].document, None);
     assert!(r.timeline[0].characters.is_empty());
+    assert_eq!(r.timeline[0].place, None);
 
     std::fs::remove_dir_all(&dir).ok();
 }

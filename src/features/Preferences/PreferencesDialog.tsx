@@ -15,12 +15,13 @@ import { FormatPreferences } from "./FormatPreferences";
 import { PersonalizationPreferences } from "./PersonalizationPreferences";
 import { applyAppearance, applyAppearanceOf, loadWallpaper, type WallpaperLook } from "./wallpaper";
 import { SyncHelpDialog } from "../Sync Dialogs";
+import { UpdatePreferences } from "../Updates/components/UpdatePreferences";
 import { api } from "../../shared/ipc";
 import "../Sync Dialogs/sync.css";
 import "../../shared/styles/dialogs.css";
 import { LANGUAGES, t } from "../../shared/i18n";
 
-type Tab = "general" | "personalization" | "editor" | "format" | "saving" | "sync" | "composition" | "languages";
+type Tab = "general" | "personalization" | "editor" | "format" | "saving" | "sync" | "composition" | "languages" | "updates";
 
 /** Labels are English; translated when drawn. */
 const TABS: { id: Tab; label: string }[] = [
@@ -32,6 +33,7 @@ const TABS: { id: Tab; label: string }[] = [
     { id: "sync", label: "Sync" },
     { id: "composition", label: "Composition" },
     { id: "languages", label: "Languages" },
+    { id: "updates", label: "Updates" },
 ];
 
 interface Props {
@@ -392,6 +394,10 @@ export function PreferencesDialog({ onClose, onError, onSaved }: Props) {
                                     </Field>
                                     <p className="prefs-note">{t("The new language is used as soon as you press Save.")}</p>
                                 </>
+                            )}
+
+                            {tab === "updates" && (
+                                <UpdatePreferences updates={draft.updates} onChange={(updates) => patch("updates", updates)} />
                             )}
                         </div>
                     </div>

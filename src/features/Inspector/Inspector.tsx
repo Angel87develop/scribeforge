@@ -4,7 +4,7 @@
 /// word target, dates, ids). All fields are editable and persisted via
 /// `update_document`.
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { api, type DocumentDto, type DocumentMetaDto } from "../../shared/ipc";
 import { IconChevronDown } from "../../shared/ui/Icons";
 import { ImageAttachments } from "../Image Attachment/ImageAttachments";
@@ -16,6 +16,7 @@ import "./inspector.css";
 import "../Writing/writing.css";
 import { displayTitle } from "../Binder/binderTree";
 import { getLanguage, t } from "../../shared/i18n";
+import { beforeLeaving } from "../../shared/leaving";
 
 interface Props {
     documentId: string | null;
@@ -37,6 +38,8 @@ interface Props {
 type Tab = "synopsis" | "notes" | "snapshots" | "links" | "metadata";
 
 /** Whether the notes text is folded away in the Notes tab (images get the room). */
+type Patch = Partial<{ synopsis: string; notes: string; status: string; labels: string[]; word_goal: number }>;
+
 const NOTES_COLLAPSED_KEY = "sf.inspector.notesCollapsed";
 
 export function Inspector({
@@ -58,7 +61,6 @@ export function Inspector({
     const [label, setLabel] = useState("");
     const [keywords, setKeywords] = useState("");
     const [goal, setGoal] = useState("");
-    const [saveTimer, setSaveTimer] = useState<number | null>(null);
     const [notesCollapsed, setNotesCollapsed] = useState(() => localStorage.getItem(NOTES_COLLAPSED_KEY) === "1");
 
     // Load the document when the selection changes.
@@ -80,18 +82,36 @@ export function Inspector({
             .catch((e) => onError(String(e)));
     }, [documentId, reloadToken]);
 
-    // Debounced persist for the active field set.
-    function persist(
-        patch: Partial<{ synopsis: string; notes: string; status: string; labels: string[]; word_goal: number }>,
-    ) {
+    // What was changed a moment ago and is not stored yet.
+    const pending = useRef<{ id: string; patch: Patch; timer: number } | null>(null);
+    const report = useRef({ onMetaChanged, onError });
+    report.current = { onMetaChanged, onError };
+    const store = useCallback(async () => {
+        const now = pending.current;
+        if (!now) return;
+        pending.current = null;
+        window.clearTimeout(now.timer);
+        try {
+            await api.updateDocument({ id: now.id, ...now.patch });
+            report.current.onMetaChanged();
+        } catch (e) {
+            report.current.onError(String(e));
+        }
+    }, []);
+    useEffect(() => {
+        const forget = beforeLeaving(store);
+        return () => {
+            forget();
+            void store();
+        };
+    }, [store]);
+
+    /** Store a change when the typing stops, with the others of the same document. */
+    function persist(patch: Patch) {
         if (!doc) return;
-        if (saveTimer !== null) window.clearTimeout(saveTimer);
-        const t = window.setTimeout(() => {
-            api.updateDocument({ id: doc.id, ...patch })
-                .then(() => onMetaChanged())
-                .catch((e) => onError(String(e)));
-        }, 600);
-        setSaveTimer(t);
+        if (pending.current && pending.current.id !== doc.id) void store();
+        if (pending.current) window.clearTimeout(pending.current.timer);
+        pending.current = { id: doc.id, patch: { ...pending.current?.patch, ...patch }, timer: window.setTimeout(() => void store(), 600) };
     }
 
     if (!doc || !meta) {

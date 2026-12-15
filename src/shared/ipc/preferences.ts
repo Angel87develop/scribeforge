@@ -3,6 +3,7 @@
 /// Mirrors `src-tauri/src/commands/preferences.rs`.
 
 import { invoke } from "@tauri-apps/api/core";
+import type { PageSize } from "./compile";
 
 /** Mirrors `commands::PreferencesDto` / `settings.rs` in Rust. */
 export interface Preferences {
@@ -65,6 +66,13 @@ export interface Preferences {
         warn_open_elsewhere: boolean;
         auto_reload: boolean;
     };
+    updates: {
+        /** Look for a new version once a day and download it. */
+        automatic: boolean;
+        /** These two are kept by the program; changes to them are ignored. */
+        last_check: string | null;
+        skipped: string;
+    };
     /** Where new projects go; empty means Documents/ScribeForge. */
     default_project_dir: string;
 }
@@ -82,7 +90,7 @@ export interface FormatProfile {
     no_indent_after_heading: boolean;
     /** Only used when compiling. */
     export: {
-        page_size: "a4" | "a5" | "letter";
+        page_size: PageSize;
         margin_cm: number;
         inner_margin_cm: number;
         chapter_start: "new_page" | "continuous";

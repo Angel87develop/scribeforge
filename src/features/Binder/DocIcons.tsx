@@ -10,6 +10,7 @@
 /// Unknown ids render nothing, so the caller can fall back to the default.
 
 import type { CSSProperties, ReactNode } from "react";
+import { sheetDrawing } from "../Sheets/components/Emblem";
 
 // ---------------------------------------------------------------------------
 // Palette
@@ -467,6 +468,7 @@ export const groupIconId = (g: IconGroup): string => g.items[0].id;
 // ---------------------------------------------------------------------------
 
 function drawing(id: string): ReactNode | null {
+    if (id.startsWith("sheet:")) return sheetDrawing(id);
     if (SINGLES[id]) return SINGLES[id];
     const [family, variant] = id.split(":");
     const c = variant ? color(variant) : undefined;

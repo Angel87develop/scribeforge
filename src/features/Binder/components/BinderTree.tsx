@@ -2,6 +2,7 @@
 /// Click selects, the chevron expands, double-click renames, right-click opens
 /// the item menu, and rows can be dragged to reorder or nest.
 
+import { useEffect, useRef } from "react";
 import type { DocumentMetaDto } from "../../../shared/ipc";
 import { t } from "../../../shared/i18n";
 import { IconChevronDown, IconChevronRight, IconDocument, IconFolder, IconFolderOpen, IconTrash } from "../../../shared/ui/Icons";
@@ -26,7 +27,12 @@ interface Props {
 }
 
 export function BinderTree(props: Props) {
-    return <div className="binder-tree">{props.tree.map((n) => renderNode(props, n, 0))}</div>;
+    const root = useRef<HTMLDivElement>(null);
+    // A document can also be opened from elsewhere: a map, a link, the book.
+    useEffect(() => {
+        root.current?.querySelector(".binder-row.selected")?.scrollIntoView({ block: "nearest" });
+    }, [props.selectedId]);
+    return <div ref={root} className="binder-tree">{props.tree.map((n) => renderNode(props, n, 0))}</div>;
 }
 
 function renderNode(p: Props, node: TreeNode, depth: number): React.ReactNode {

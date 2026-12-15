@@ -17,11 +17,17 @@ The top-level folders are use cases:
 | `characters/` | The characters of the story: names, colors and how often the text names them |
 | `places/` | The places of the story: names, colors, pictures and types |
 | `relationships/` | What is between the characters, or between the places, kept in their sheets, and the map that shows each of them |
+| `sheets/` | Sheets of anything, with the types that the user makes |
+| `atlas/` | The maps of the world: what is drawn on them, the places and the journeys |
+| `book/` | The design of the book and the title it goes out with |
+| `cover/` | The cover of the book, and its file for the printer |
+| `fonts/` | The installed fonts, and the part of them that a PDF carries |
 | `scene_breaks/` | The designs of scene breaks |
 | `quotes/` | The styles of quotes |
 | `artwork/` | The drawings of scene breaks and quotes, as SVG, PDF and PNG |
 | `sync/` | Working from several computers: conflicts and merging |
 | `import/` | Importing Scrivener projects |
+| `updates/` | New versions of the program: looking for them, checking who signs them and installing them |
 | `commands/` | The surface the interface can call, grouped by the same use cases |
 
 `commands/` has one module per area (`projects`, `documents`, `search`, `images`, `sync`...). Each module only translates: it reads the state, calls the domain module and maps the result. Helpers shared by the command modules live in `commands/common.rs`. `lib.rs` registers every command by its full path, for example `commands::projects::list_templates`.
@@ -34,7 +40,7 @@ Rules:
 ## Interface (`src/`)
 
 - `app/`: the application shell (the switch between templates, workspace and welcome screen; the title bar).
-- `features/<use case>/`: one folder per user-facing capability. Each holds its components, hooks, pure helpers and stylesheets: `binder`, `editor`, `workspace`, `projects`, `compile`, `sync`, `writing`, `preferences`, `organization`, `snapshots`, `images`, `corkboard`, `outliner`, `composition`, `inspector`, `timeline`, `sheets`, `characters`, `places`, `relationship map`, `pomodoro`.
+- `features/<use case>/`: one folder per user-facing capability. Each holds its components, hooks, pure helpers and stylesheets: `binder`, `editor`, `workspace`, `projects`, `compile`, `sync`, `writing`, `preferences`, `organization`, `snapshots`, `images`, `corkboard`, `outliner`, `composition`, `inspector`, `timeline`, `sheets`, `characters`, `places`, `relationship map`, `family tree`, `world map`, `book view`, `cover`, `updates`, `pomodoro`.
 - `shared/`: code used by several features.
   - `shared/ipc/`: the calls to Rust. One module per backend domain, mirroring `src-tauri/src/commands/`. Each module holds its DTO types and its command wrappers. `index.ts` re-exports the types and builds the `api` object.
   - `shared/i18n/`: `t()` and the Spanish translation table.
@@ -78,6 +84,18 @@ Pictures of the text are in two places. `src/features/Text Images/` has the pane
 The relationship map and the map of places are the same one, `src/features/Relationship Map/StoryMap.tsx`, with other cards. `RelationshipMap.tsx` gives it the characters and `src/features/Places/PlaceMap.tsx` the places. What is different between them (the kinds of line, the types of card, the words of the interface, the shortcut) is in `lib/subjects.ts`, which the components read with `useSubject()`: they never ask which map they are in. In Rust it is the `About` that the functions of `src-tauri/src/relationships/mod.rs` take.
 
 `StoryMap.tsx` holds what is selected and joins the pieces: `hooks/useMapData.ts` loads, saves and undoes; `hooks/useScene.ts` works out what is drawn and where; `hooks/useGestures.ts` follows the pointer; `hooks/useView.ts` moves and zooms; `hooks/useArranging.ts` gives the cards their position. Every change the user can make is a function in `lib/changes.ts` from the old data to the new one, so undo only has to keep the old one. What is being dragged is not data until it is released: it goes in `Live`. Relationships are stored in the sheets of the characters and the places (`src-tauri/src/relationships/mod.rs`) and everything else in the map itself (`map.rs`). The background, the panels and the position of the view are in `relationship-map.css` and `localStorage`.
+
+The sheets of everything use the same map: `About` is then the type of the sheets. `src/features/Sheets/Library.tsx` is the place where the types are made and the sheets are filled in.
+
+The family tree (`src/features/Family Tree/`) stores nothing of its own. `lib/family.ts` reads the family behind the relationships, `lib/generations.ts` and `lib/order.ts` decide who goes where, `lib/drawing.ts` gives the lines, and `lib/changes.ts` turns each change into relationships.
+
+The maps of the world (`src/features/World Map/`) have an engine without React. `editor/MapEditor.ts` holds the open map, its tools and what was done and undone; the components subscribe to it with `useEditor()`. `engine/ground/` keeps the land as a grid of cells and draws it with WebGL; `engine/scene/` draws the rest; `engine/stamps/` has the drawings, as paths; `engine/route.ts` finds the roads. Distances, journeys and dates are plain functions in `lib/`.
+
+The book view (`src/features/Book View/`) does not lay out anything: `src-tauri/src/compile/pdf` makes the pages and the view shows them, so the screen and the PDF cannot differ. `compile/pdf/objects.rs` writes the objects of a PDF, for the book and for the cover.
+
+The cover (`src/features/Cover/`) is the other way round: `engine/paint.ts` draws it, on the screen and for the printer. `lib/print.ts` sends Rust the picture of what is drawn and the letters apart, so that they go into the PDF as letters. `lib/sheet.ts` has the measures of the sheet and `lib/troubles.ts` what a printer would complain about.
+
+New versions are in `src-tauri/src/updates/` and `src/features/Updates/`. How they are published, and why a copy trusts them, is in [releases.md](releases.md). A copy installed from the Microsoft Store runs inside a package (`updates/store.rs`) and leaves its updates to the Store; the package is made by `tools/release/store.mjs` and sent as [store.md](store.md) says. What has to be stored before the program closes registers with `beforeLeaving` (`src/shared/leaving.ts`).
 
 ## Checks
 

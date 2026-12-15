@@ -19,7 +19,7 @@ import "./characters.css";
 interface Props {
     binder: DocumentMetaDto[];
     onOpenDocument: (id: string, kind: string) => void;
-    onShowOnMap: (id: string) => void;
+    onShowOnMap: (about: "characters" | "family", id: string) => void;
     onRefresh: () => void;
     onError: (msg: string) => void;
 }
@@ -159,10 +159,19 @@ export function CharactersPanel({ binder, onOpenDocument, onShowOnMap, onRefresh
                             className="ctx-item"
                             onClick={() => {
                                 setMenu(null);
-                                onShowOnMap(menu.id);
+                                onShowOnMap("characters", menu.id);
                             }}
                         >
                             {t("See on the relationship map")}
+                        </button>
+                        <button
+                            className="ctx-item"
+                            onClick={() => {
+                                setMenu(null);
+                                onShowOnMap("family", menu.id);
+                            }}
+                        >
+                            {t("See in the family tree")}
                         </button>
                         <div className="ctx-sep" />
                         <button className="ctx-item" onClick={() => void trash(menu.id)}>

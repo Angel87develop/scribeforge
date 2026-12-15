@@ -1,6 +1,7 @@
-/// What changes between the map of the characters and the map of the places:
+/// What changes between the map of the characters, the map of the places and
+/// the ones of the sheets of any other type (`../../Sheets/lib/subject.ts`):
 /// what its cards are, the kinds of line that join them, and the words of the
-/// interface. All the rest of the map is the same for both.
+/// interface. All the rest of the map is the same for all.
 
 import { createContext, useContext, type ComponentType } from "react";
 import type { MapAbout, Portrait } from "../../../shared/ipc";
@@ -11,7 +12,7 @@ import { CONNECTIONS } from "./connectionKinds";
 import type { Kind } from "./kind";
 import { RELATIONSHIPS } from "./relationshipKinds";
 
-/** A character or a place, as the map shows them. */
+/** A character, a place or another sheet, as the map shows them. */
 export interface Card {
     /** Id of the sheet document. */
     id: string;
@@ -32,6 +33,14 @@ export interface Tag {
     name: string;
     color: string;
     icon?: ComponentType<{ size?: number }>;
+    /** Its cards show the initial of the name, whatever the others do. */
+    initial?: boolean;
+}
+
+/** The drawing on a card without a picture; null for the initial of its name. */
+export function emblemOf({ tags, emblem }: Subject, card: Card) {
+    const tag = tags.find((x) => x.id === card.tag);
+    return tag?.initial ? null : (tag?.icon ?? emblem);
 }
 
 type Plural = [one: string, many: string];
@@ -72,8 +81,8 @@ interface Words {
 
 export interface Subject {
     about: MapAbout;
-    /** Kind of the sheets that are cards. */
-    sheet: string;
+    /** Kind of the sheets that are cards; null for every kind. */
+    sheet: string | null;
     /** Before the project's id, in what this computer remembers of the map. */
     memory: string;
     /** The letter that, with Ctrl and Shift, opens and closes the map. */
@@ -83,6 +92,8 @@ export interface Subject {
     emblem: ComponentType<{ size?: number }> | null;
     kinds: Kind[];
     tags: Tag[];
+    /** The tag of a card is not changed on the map. */
+    fixedTags?: boolean;
     words: Words;
 }
 

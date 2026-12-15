@@ -28,7 +28,13 @@ const SNAPSHOTS_DIR: &str = "snapshots";
 const COLLECTIONS_PATH: &str = "metadata/collections.json";
 const TIMELINE_PATH: &str = "metadata/timeline.json";
 const RELATIONSHIP_MAP_PATH: &str = "metadata/relationship-map.json";
+const ATLAS_PATH: &str = "metadata/atlas.json";
+/// The design of the printed book.
+const BOOK_PATH: &str = "metadata/book.json";
+/// Its cover.
+const COVER_PATH: &str = "metadata/cover.json";
 const PLACE_MAP_PATH: &str = "metadata/place-map.json";
+const SHEET_TYPES_PATH: &str = "metadata/sheets.json";
 
 #[derive(serde::Serialize, serde::Deserialize, Default)]
 struct CollectionsFile {
@@ -228,7 +234,9 @@ fn write_archive(project: &Project, path: &Path) -> AppResult<()> {
     }
 
     // metadata/collections.json, metadata/timeline.json,
-    // metadata/relationship-map.json and metadata/place-map.json.
+    // metadata/relationship-map.json, metadata/place-map.json,
+    // metadata/atlas.json, metadata/sheets.json, metadata/book.json and
+    // metadata/cover.json.
     if !project.collections.is_empty() {
         let file = CollectionsFile { collections: project.collections.clone() };
         zip.start_file(COLLECTIONS_PATH, opts)?;
@@ -244,6 +252,22 @@ fn write_archive(project: &Project, path: &Path) -> AppResult<()> {
             zip.start_file(path, opts)?;
             zip.write_all(&serde_json::to_vec(map)?)?;
         }
+    }
+    if !project.atlas.is_empty() {
+        zip.start_file(ATLAS_PATH, opts)?;
+        zip.write_all(&serde_json::to_vec(&project.atlas)?)?;
+    }
+    if !project.sheet_types.is_empty() {
+        zip.start_file(SHEET_TYPES_PATH, opts)?;
+        zip.write_all(&serde_json::to_vec(&project.sheet_types)?)?;
+    }
+    if !project.book.is_empty() {
+        zip.start_file(BOOK_PATH, opts)?;
+        zip.write_all(&serde_json::to_vec_pretty(&project.book)?)?;
+    }
+    if let Some(cover) = &project.cover {
+        zip.start_file(COVER_PATH, opts)?;
+        zip.write_all(&serde_json::to_vec_pretty(cover)?)?;
     }
 
     // snapshots/<document>/<snapshot>.json — only for documents that exist.
@@ -381,6 +405,18 @@ pub fn read_project_from_path(path: &Path) -> AppResult<Project> {
     }
     if let Ok(value) = read_json_entry(&mut zip, PLACE_MAP_PATH) {
         project.place_map = serde_json::from_value(value)?;
+    }
+    if let Ok(value) = read_json_entry(&mut zip, ATLAS_PATH) {
+        project.atlas = serde_json::from_value(value)?;
+    }
+    if let Ok(value) = read_json_entry(&mut zip, SHEET_TYPES_PATH) {
+        project.sheet_types = serde_json::from_value(value)?;
+    }
+    if let Ok(value) = read_json_entry(&mut zip, BOOK_PATH) {
+        project.book = serde_json::from_value(value)?;
+    }
+    if let Ok(value) = read_json_entry(&mut zip, COVER_PATH) {
+        project.cover = serde_json::from_value(value)?;
     }
     let snapshot_entries: Vec<String> = zip
         .file_names()

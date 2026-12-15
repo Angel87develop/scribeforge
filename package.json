@@ -8,6 +8,7 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "i18n:check": "node tools/check-i18n.cjs",
+    "release": "node tools/release.mjs",
     "preview": "vite preview",
     "tauri": "tauri",
     "icon": "node tools/gen-icon.cjs && tauri icon icon-source.png"

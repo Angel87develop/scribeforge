@@ -18,6 +18,7 @@ import { CreateProjectDialog } from "./CreateProjectDialog";
 import { ImportScrivenerDialog } from "./ImportScrivenerDialog";
 import { RecentProjectsDialog } from "./RecentProjectsDialog";
 import { SyncTip, useGuardedOpen } from "../Sync Dialogs";
+import { useUpdates } from "../Updates/updates";
 import "./templates.css";
 import { t, tn } from "../../shared/i18n";
 
@@ -39,6 +40,7 @@ export function ProjectTemplates({ onProjectOpened, onCancel, startImport = fals
     const [overlay, setOverlay] = useState<null | "recent" | "create" | "import">(startImport ? "import" : null);
     const [defaultDir, setDefaultDir] = useState("");
     const { prefs, save: savePrefs } = usePreferences();
+    const updates = useUpdates();
 
     const opened = useCallback(
         (result: OpenProjectResult) => {
@@ -274,7 +276,7 @@ export function ProjectTemplates({ onProjectOpened, onCancel, startImport = fals
                         {tn(templates.length, "{n} template available", "{n} templates available")}
                     </span>
                 )}
-                <span>ScribeForge 0.1.0</span>
+                <span>ScribeForge {updates.status?.version}</span>
             </div>
 
             {/* Overlays */}

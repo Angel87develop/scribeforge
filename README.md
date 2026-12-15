@@ -4,7 +4,7 @@ ScribeForge is a desktop writing app for long projects: novels, scripts, researc
 
 It is built with Rust (Tauri 2) and React with TypeScript. It runs on Windows today, and the code is written so it can be adapted to macOS and Linux.
 
-Everything stays on your computer. There are no accounts and no cloud services.
+Everything stays on your computer. There are no accounts and no cloud services. The only thing it asks the internet is whether there is a new version, and that can be turned off (see [New versions](#new-versions)).
 
 ## Getting started
 
@@ -32,11 +32,13 @@ Start the app in development mode:
 npm run tauri dev
 ```
 
-To build an installer, run the command below. The result goes to `src-tauri/target/release/bundle/`.
+To build an installer for yourself, run the command below. The result goes to `src-tauri/target/release/bundle/`.
 
 ```bash
 npm run tauri build
 ```
+
+To publish a version for everybody, see [docs/releases.md](docs/releases.md). To send it to the Microsoft Store, see [docs/store.md](docs/store.md).
 
 ## Running the tests
 
@@ -100,6 +102,39 @@ The Places button next to Relations opens the same kind of map for the places of
 - Drag one of the dots of a card to another place to join them. The ready-made words are about places: ways (road, river, sea route, secret passage...), what is inside what, nearness, trade, alliance, conflict, power and the past.
 - Connections are kept in the place sheets, which also list the ones that start from other places. Right-click a place in the binder to find it on the map.
 - Notes, drawings, backgrounds, shortcuts and saving as a picture work as in the relationship map. Each map has its own.
+
+### Sheets of everything
+
+Anything in the world of the story can have its sheet: objects, factions, languages, creatures, religions, clues. The library shows them all, by type. It opens from View, from the toolbar and with Ctrl+Shift+E.
+
+- Characters and Places are always there. "New type" adds others: twelve are ready to use (Object, Faction, Magic, Language, Creature, Religion, People and culture, Event of the past, Invention, Plant or substance, Ship or vehicle, Clue), or start one from nothing.
+- Each type has its name, color, emblem and fields. A field can be text, a list to choose from, a yes or no, or a level. When a field changes its name, the sheets follow and keep what was written.
+- Click a sheet to fill it in, give it a color or a picture, and join it to any other. Sheets are documents of the binder, so they can also be opened and written there.
+- Each type has its own map, like the one of the characters, and there is another with the sheets of every type.
+
+### Family tree
+
+View > Family Tree (Ctrl+Shift+Y) draws the characters who are family, by generations. There is nothing to place: it arranges itself from the relationships.
+
+- Use the buttons around a card to add a parent, a sibling, a partner or a child, or drag a character over another and say what they are.
+- What is changed here is changed in the relationships of the characters, so the sheets and the relationship map always say the same.
+- The tree warns about what cannot be: a child older than a parent (by the age in their sheets), somebody with three parents by blood, or an ancestor of oneself.
+- It can show the whole family, the ancestors, the descendants or the close family of somebody, tell what each one is to the person selected, and be saved as a PNG picture.
+
+### Maps of the world
+
+View > Maps of the World (Ctrl+Shift+A) is for drawing the geography of the story. Start from an empty sea, a plain, a whole world made by chance, or a map you already have, to use as it is or to trace over.
+
+- Raise land and sink it with a brush, and paint the terrains on it: grass, woods, sand, snow, swamp. Coasts take their detail by themselves.
+- Put stamps: mountains, trees, towns, buildings, ships, sea serpents, and also modern and science-fiction ones. They can be put one by one or with a brush that spreads a mix of them. You can add your own pictures.
+- Draw rivers, roads, borders and realms, and write names that follow a curve.
+- Six styles change the look of the whole map: Painted, Parchment, Engraving, Atlas, Night chart and Star chart. There are also frames, grids, a compass, a scale bar and torn edges.
+- Put on the map the places of the book. Double-click one to open the map of its inside, or its sheet.
+- **Journeys.** Choose who travels and click each stop. The road can be found for you, following roads and going around obstacles. Each stretch has a way of travelling, and the journey says how many days it takes. Stops can be joined to the events of the timeline.
+- **Does it fit?** With the distances, the ways of travelling and the dates of the timeline, the map warns when a character is in two far places with too little time in between.
+- The bar of time moves the characters over the map as the story goes. The calendar can be your own, with its months.
+- "Distances" measures a way and says how long it takes by each means.
+- A map can be saved as a PNG picture.
 
 ### Write
 
@@ -225,6 +260,25 @@ File > Compile (Ctrl+Shift+P) turns the manuscript into a single file: PDF, Word
 
 The PDF writer uses the built-in PDF fonts (Courier, Times and Helvetica), choosing whichever is closest to the font you picked, so no font files are embedded. Text in Western European languages (including accents, ñ, ¿ and ¡, curly quotes and dashes) comes out correctly; characters outside that set appear as "?". Use DOCX if you need other scripts.
 
+### The book
+
+View > The Book (F8) shows the manuscript as the book it will be, two pages at a time, with its numbers, headers and blank pages.
+
+- "Design" sets the size of the page (from a pocket book to A4), the margins, the letter, the lines, how chapters begin and what the headers say. Until you change something, it is the writing format of the editor.
+- Click a paragraph to go to it in the text. Shift+F8 keeps the page beside the text while you write, and it follows you.
+- Words are hyphenated in Spanish and English.
+- "Save as PDF" makes the file for the printer, with the fonts inside. Compiling with the preset *Your Book* gives the same pages.
+
+### The cover
+
+View > Cover of the Book (F9) draws the whole cover on one sheet: back, spine and front, and the flaps if it has them.
+
+- The spine is as wide as the pages of the book, for the paper you choose, and it changes when the book grows.
+- Start from one of the designs and change whatever you like: the drawing, the colors, the letters, your own picture or one of your maps. Add text, shapes, ornaments and the ISBN with its bars.
+- It warns about what a printer would send back: text too close to the cut, letters on a spine that is too thin, a picture with too few points, a wrong ISBN.
+- See the finished book and turn it around.
+- Save the PDF for the printer (with bleed and marks), the front for the shops as a JPG, or a picture of the standing book. EPUB files carry the front as their cover.
+
 ### Preferences
 
 Tools > Preferences (Ctrl+,) sets:
@@ -237,7 +291,16 @@ Tools > Preferences (Ctrl+,) sets:
   - The text column width is also set here; it is shared by all profiles.
 - **Saving**: autosave on or off, how often it runs, and how many backups to keep in `<name>.backups/`.
 - **Composition**: the default look of composition mode.
+- **Updates**: whether to look for new versions once a day, and a button to look now.
 - **Languages**: the interface language, English or Español. It changes as soon as you press Save, without closing the project. Menus, dialogs, messages, templates, native file dialogs and dates switch language; your documents, label and status names, and the text of projects created earlier stay as they are. New sheets and new documents get their default names in the chosen language.
+
+### New versions
+
+Once a day ScribeForge asks its site which is the last version. The question carries nothing about you, your computer or your projects. If there is a newer one it is downloaded without interrupting, and the title bar says that it is ready: install it at once, leave it for when you close the program, or skip it. Your project is saved before.
+
+Nothing is installed unless it is signed with the key of ScribeForge. Preferences > Updates turns it off, and Help > Look for New Versions asks at any moment.
+
+The copy from the Microsoft Store never asks: the Store keeps it up to date.
 
 ### Other features
 
@@ -266,6 +329,12 @@ Tools > Preferences (Ctrl+,) sets:
 | Ctrl+Shift+D | Duplicate |
 | Ctrl+Shift+G | Open or close the relationship map |
 | Ctrl+Shift+K | Open or close the place map |
+| Ctrl+Shift+E | Open or close the sheets of everything |
+| Ctrl+Shift+Y | Open or close the family tree |
+| Ctrl+Shift+A | Open or close the maps of the world |
+| F8 | The book, as it will be printed |
+| Shift+F8 | The page of the book beside the text |
+| F9 | The cover of the book |
 | Ctrl+= / Ctrl+- | Zoom in / zoom out |
 | Ctrl+Shift+P | Compile |
 | F11 | Composition mode (Escape also leaves it) |
@@ -288,7 +357,11 @@ MyProject.scri
     ├── stats.json       words written per day
     ├── dictionary.json  personal spelling dictionary
     ├── relationship-map.json  the relationship map
-    └── place-map.json   the place map
+    ├── place-map.json   the place map
+    ├── sheets.json      the types of sheet and their maps
+    ├── atlas.json       the maps of the world
+    ├── book.json        the design of the book
+    └── cover.json       its cover
 ```
 
 A few rules the code enforces, each covered by tests:
@@ -318,6 +391,12 @@ ScribeForge/
 │   ├── characters/          the characters of the story: names, colors, counting
 │   ├── places/              the places of the story: names, colors, pictures, types
 │   ├── relationships/       what is between the characters, or the places, and their maps
+│   ├── sheets/              sheets of anything, with the types the user makes
+│   ├── atlas/               the maps of the world and their journeys
+│   ├── book/                the design of the book
+│   ├── cover/               the cover of the book and its PDF
+│   ├── fonts/               the installed fonts, to put them in a PDF
+│   ├── updates/             new versions: looking, checking and installing
 │   ├── scene_breaks/        the designs of scene breaks
 │   ├── quotes/              the styles of quotes
 │   ├── artwork/             the drawings of both, as SVG, PDF and PNG

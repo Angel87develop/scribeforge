@@ -10,6 +10,7 @@ import { api, type CharacterDto, type DocumentMetaDto, type UpdateCharacterArgs 
 import { t } from "../../shared/i18n";
 import { setNamedCharacters } from "../Editor/CharacterMarks";
 import { sheetFolder } from "../Sheets/sheetFolder";
+import { currentKind } from "../Sheets/lib/kinds";
 import { createSheet } from "../Sheets/sheetTemplates";
 import { chapterOf } from "./lib/chapter";
 
@@ -21,6 +22,8 @@ interface CharactersValue {
     chapter: DocumentMetaDto | null;
     /** True when the character was added. */
     add: (name: string) => Promise<boolean>;
+    /** The same, with the id of its sheet; null when it was not. */
+    create: (name: string) => Promise<string | null>;
     /** True when the change was stored. */
     update: (args: UpdateCharacterArgs) => Promise<boolean>;
 }
@@ -29,6 +32,7 @@ const CharactersContext = createContext<CharactersValue>({
     characters: null,
     chapter: null,
     add: async () => false,
+    create: async () => null,
     update: async () => false,
 });
 
@@ -81,25 +85,27 @@ export function CharactersProvider({ children, binder, selectedId, pendingSavesR
     if (current) lastChapter.current = current.id;
     const chapter = current ?? binder.find((d) => d.id === lastChapter.current && !d.in_trash) ?? null;
 
-    const add = useCallback(
+    const create = useCallback(
         async (name: string) => {
             const clean = name.trim().replace(/\s+/g, " ");
-            if (!clean) return false;
+            if (!clean) return null;
             if (characters?.some((c) => c.name.toLowerCase() === clean.toLowerCase())) {
                 onError(t("There is already a character called “{name}”.", { name: clean }));
-                return false;
+                return null;
             }
             try {
-                await createSheet(binder, await sheetFolder(binder, "character"), "character", clean);
+                const kind = await currentKind("character");
+                const id = await createSheet(binder, await sheetFolder(binder, kind), kind, clean);
                 await onRefresh();
-                return true;
+                return id;
             } catch (e) {
                 onError(String(e));
-                return false;
+                return null;
             }
         },
         [binder, characters, onRefresh, onError],
     );
+    const add = useCallback(async (name: string) => (await create(name)) !== null, [create]);
 
     const update = useCallback(
         async (args: UpdateCharacterArgs) => {
@@ -115,7 +121,7 @@ export function CharactersProvider({ children, binder, selectedId, pendingSavesR
         [take, onRefresh, onError],
     );
 
-    const value = useMemo(() => ({ characters, chapter, add, update }), [characters, chapter, add, update]);
+    const value = useMemo(() => ({ characters, chapter, add, create, update }), [characters, chapter, add, create, update]);
     return <CharactersContext.Provider value={value}>{children}</CharactersContext.Provider>;
 }
 

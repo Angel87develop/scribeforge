@@ -24,7 +24,7 @@
 /// `components/` draw them.
 
 import { useMemo, useState } from "react";
-import { api, type Collection, type DocumentMetaDto, type MapAbout } from "../../shared/ipc";
+import { api, type Collection, type DocumentMetaDto, type AnyMap } from "../../shared/ipc";
 import { t } from "../../shared/i18n";
 import { CharactersPanel } from "../Characters/CharactersPanel";
 import { CollectionDialog } from "../Organization/CollectionDialog";
@@ -50,7 +50,7 @@ interface Props {
     onRefresh: () => void;
     onError: (msg: string) => void;
     /** Opens a map, on one of its cards when there is one. */
-    onOpenMap: (about: MapAbout, focus?: string) => void;
+    onOpenMap: (about: AnyMap, focus?: string) => void;
 }
 
 type ItemMenu = { x: number; y: number; target: DocumentMetaDto } | null;
@@ -113,7 +113,7 @@ export function Binder({
                 <CharactersPanel
                     binder={binder}
                     onOpenDocument={onSelect}
-                    onShowOnMap={(id) => onOpenMap("characters", id)}
+                    onShowOnMap={onOpenMap}
                     onRefresh={onRefresh}
                     onError={onError}
                 />

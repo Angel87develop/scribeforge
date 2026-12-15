@@ -6,7 +6,7 @@ use std::collections::HashSet;
 
 use scribeforge_lib::characters;
 use scribeforge_lib::project::document::{
-    CharacterProfile, DocumentKind, Portrait, PortraitView, RichDoc, Sheet,
+    CharacterProfile, DocumentKind, Portrait, PortraitView, RichDoc, Sheet, SheetField,
 };
 use scribeforge_lib::project::model::{AssetData, Project};
 use scribeforge_lib::storage::{read_project_from_path, write_project_to_path};
@@ -65,6 +65,18 @@ fn counts_only_the_story() {
     assert_eq!(characters::list(&p)[0].total, 3);
     p.move_to_trash(marcos).unwrap();
     assert_eq!(characters::list(&p).len(), 2);
+}
+
+#[test]
+fn the_age_is_the_number_of_its_field() {
+    let mut p = fresh();
+    for (label, value) in [("Edad", "unos 34 años"), ("age", "7"), ("Age", "nobody knows"), ("Full name", "12")] {
+        let id = character(&mut p, value);
+        let field = SheetField { label: label.into(), value: value.into() };
+        p.get_mut(id).unwrap().sheet.as_mut().unwrap().fields.push(field);
+    }
+    let ages: Vec<_> = characters::list(&p).into_iter().map(|c| c.age).collect();
+    assert_eq!(ages, vec![Some(34), Some(7), None, None]);
 }
 
 #[test]

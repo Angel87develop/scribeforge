@@ -4,7 +4,7 @@ import { t } from "../../../shared/i18n";
 import type { Relationship } from "../../../shared/ipc";
 import { IconEye, IconEyeOff } from "../../../shared/ui/Icons";
 import { BACKGROUNDS } from "../lib/backgrounds";
-import { findKind } from "../lib/kinds";
+import { findKind, withUsed } from "../lib/kinds";
 import { useSubject } from "../lib/subjects";
 import type { Filters } from "../hooks/useScene";
 
@@ -18,7 +18,8 @@ interface Props {
 }
 
 export function ViewMenu({ relationships, filters, onFilters, background, onBackground }: Props) {
-    const { kinds, words } = useSubject();
+    const { kinds: all, words } = useSubject();
+    const kinds = withUsed(all, relationships);
     const { hiddenKinds } = filters;
     const switches = [
         { key: "labels", name: t(words.lineNames) },

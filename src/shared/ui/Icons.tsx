@@ -67,6 +67,35 @@ export function IconBook({ size = 16, className, style }: IconProps) {
     ));
 }
 
+/** The cover of a book: its spine, a drawing and the title. */
+export function IconCover({ size = 16, className, style }: IconProps) {
+    return svg(size, className, style, (
+        <>
+            <path d="M6 3h12.5a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6a1.5 1.5 0 0 1-1.5-1.5v-15A1.5 1.5 0 0 1 6 3zM8 3v18" />
+            <path d="M11 7.5h5.5M10.800 17l2-2.8 1.5 1.7 1.2-1.4 1.7 2.5z" />
+        </>
+    ));
+}
+
+/** The marks where a sheet is cut. */
+export function IconCutMarks({ size = 16, className, style }: IconProps) {
+    return svg(size, className, style, (
+        <>
+            <path d="M7 2v3M2 7h3M17 2v3M22 7h-3M7 22v-3M2 17h3M17 22v-3M22 17h-3" />
+            <path d="M8 8h8v8H8z" />
+        </>
+    ));
+}
+
+export function IconOpenBook({ size = 16, className, style }: IconProps) {
+    return svg(size, className, style, (
+        <>
+            <path d="M12 6.5C10 5 7 4.4 3 4.5v13.8c4-.1 7 .5 9 2 2-1.5 5-2.1 9-2V4.5c-4-.1-7 .5-9 2z" />
+            <path d="M12 6.5v13.8" />
+        </>
+    ));
+}
+
 export function IconPen({ size = 16, className, style }: IconProps) {
     return svg(size, className, style, (
         <>
@@ -550,6 +579,30 @@ export function IconRelations({ size = 16, className, style }: IconProps) {
     ));
 }
 
+/** Index cards, one over another. */
+export function IconSheets({ size = 16, className, style }: IconProps) {
+    return svg(size, className, style, (
+        <>
+            <rect x="3.5" y="9" width="17" height="11.5" rx="1.5" />
+            <path d="M5.5 6.2h13M7.5 3.5h9M7 13h5.5M7 16.5h9" />
+        </>
+    ));
+}
+
+/** A couple over their children. */
+export function IconFamilyTree({ size = 16, className, style }: IconProps) {
+    return svg(size, className, style, (
+        <>
+            <circle cx="7" cy="5.6" r="2.6" />
+            <circle cx="17" cy="5.6" r="2.6" />
+            <path d="M9.6 5.6h4.8M12 5.6v6.2M5 15.4v-1.6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v1.6M12 11.8v3.6" />
+            <circle cx="5" cy="18" r="2.6" />
+            <circle cx="12" cy="18" r="2.6" />
+            <circle cx="19" cy="18" r="2.6" />
+        </>
+    ));
+}
+
 export function IconHand({ size = 16, className, style }: IconProps) {
     return svg(size, className, style, (
         <>
@@ -755,6 +808,15 @@ export function IconPlaceMap({ size = 16, className, style }: IconProps) {
         <>
             <path d="M9 5L3.5 7v13L9 18l6 2 5.5-2v-6M9 5v13M15 14v6" />
             <path d="M16.5 11.5s-3.5-3.2-3.5-5.7a3.5 3.5 0 0 1 7 0c0 2.5-3.5 5.7-3.5 5.7z" />
+        </>
+    ));
+}
+
+export function IconWorldMap({ size = 16, className, style }: IconProps) {
+    return svg(size, className, style, (
+        <>
+            <path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5L15 20l-6-2.5L3 20z" />
+            <path d="M6.2 13.6l1.3-1M10 11l1.6.6M14 12l1.4-1M16.6 7.8l2.4 2.4M19 7.8l-2.4 2.4" />
         </>
     ));
 }

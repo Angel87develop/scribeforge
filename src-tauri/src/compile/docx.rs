@@ -125,7 +125,7 @@ impl<'a> Writer<'a> {
 
     fn flow(&mut self, f: &Flow<'a>) {
         match f {
-            Flow::Section { title, show_title, level, chapter, new_page } => {
+            Flow::Section { title, show_title, level, chapter, new_page, .. } => {
                 if *new_page {
                     self.pending_break = true;
                 }
@@ -155,10 +155,13 @@ impl<'a> Writer<'a> {
                 p.align = Some("center");
                 p.first_line = Some(0);
                 p.runs = text_run(&self.s.separator, "");
+                if !self.s.separator.trim().is_empty() {
+                    p.spacing = self.separator_spacing();
+                }
                 self.push(p);
                 self.after_break = true;
             }
-            Flow::Block(b) => self.block(b),
+            Flow::Block(b, _) => self.block(b),
         }
     }
 
@@ -221,12 +224,21 @@ impl<'a> Writer<'a> {
                         p.spacing = Some((self.s.font_size * self.s.line_spacing * 0.6 * 20.0).round() as i64);
                         p.runs = self.picture(design, picture_size(design, self.s), "Scene break", false);
                     }
-                    None => p.runs = text_run(self.s.scene_break_text(), ""),
+                    None => {
+                        p.spacing = self.separator_spacing();
+                        p.runs = text_run(self.s.scene_break_text(), "");
+                    }
                 }
                 self.push(p);
                 self.after_break = true;
             }
         }
+    }
+
+    /// The air around a break written as text, in twentieths of a point.
+    fn separator_spacing(&self) -> Option<i64> {
+        let space = self.s.separator_space();
+        (space > 0.0).then(|| (space * 20.0).round() as i64)
     }
 
     /// The run that shows a drawing at this size, in points.
@@ -342,7 +354,7 @@ pub fn to_docx(c: &Compiled) -> AppResult<Vec<u8>> {
             let mut p = Para::new("Normal");
             p.align = Some("right");
             p.first_line = Some(0);
-            p.runs = text_run(&format!("About {} words", round_words(c.word_count())), "");
+            p.runs = text_run(&c.about_words(&round_words(c.word_count())), "");
             w.push(p);
         }
         let mut p = Para::new("Title");
@@ -352,7 +364,7 @@ pub fn to_docx(c: &Compiled) -> AppResult<Vec<u8>> {
             let mut p = Para::new("Normal");
             p.align = Some("center");
             p.first_line = Some(0);
-            p.runs = text_run(&format!("by {}", c.author), "");
+            p.runs = text_run(&c.by_line(), "");
             w.push(p);
         }
         w.pending_break = true;
@@ -401,6 +413,12 @@ pub fn to_docx(c: &Compiled) -> AppResult<Vec<u8>> {
     if use_footer {
         rels.push_str("<Relationship Id=\"rId3\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer\" Target=\"footer1.xml\"/>");
         overrides.push_str("<Override PartName=\"/word/footer1.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml\"/>");
+    }
+    let options = [(s.facing_pages, "<w:mirrorMargins/>"), (s.hyphenated(), "<w:autoHyphenation/>")];
+    let options: String = options.iter().filter(|(on, _)| *on).map(|(_, tag)| *tag).collect();
+    if !options.is_empty() {
+        rels.push_str("<Relationship Id=\"rId4\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/settings\" Target=\"settings.xml\"/>");
+        overrides.push_str("<Override PartName=\"/word/settings.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml\"/>");
     }
     for (i, (drawing, _)) in pictures.iter().enumerate() {
         rels.push_str(&format!(
@@ -462,6 +480,12 @@ xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\
         put("word/_rels/document.xml.rels", &document_rels)?;
         put("word/document.xml", &document)?;
         put("word/styles.xml", &styles_xml(s))?;
+        if !options.is_empty() {
+            put(
+                "word/settings.xml",
+                &format!("<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<w:settings xmlns:w=\"{W_NS}\">{options}</w:settings>\n"),
+            )?;
+        }
         if use_header {
             let mut paras = String::new();
             if !s.header_text.is_empty() {

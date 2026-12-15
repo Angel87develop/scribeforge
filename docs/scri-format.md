@@ -33,7 +33,11 @@ MyProject.scri
 │   ├── stats.json           (optional)  Words written per day.
 │   ├── dictionary.json      (optional)  Personal spelling dictionary.
 │   ├── relationship-map.json (optional) The relationship map (section 5b).
-│   └── place-map.json       (optional)  The map of places (section 5b).
+│   ├── place-map.json       (optional)  The map of places (section 5b).
+│   ├── sheets.json          (optional)  Types of sheet and their maps (section 5c).
+│   ├── atlas.json           (optional)  The maps of the world (section 5c).
+│   ├── book.json            (optional)  The design of the book (section 5c).
+│   └── cover.json           (optional)  The cover of the book (section 5c).
 └── [future dirs]            research/, backups/ — reserved.
 ```
 
@@ -143,9 +147,17 @@ One JSON object per document:
     "color": "#3c7cc0",             // absent = chosen automatically
     "kind": "city",                 // optional; type of place
     "picture": { … }                // like the portrait of a character
+  },
+  "look": {                         // optional; only on sheets of other types
+    "color": "#8a6d3b",             // absent = the one of its type
+    "picture": { … }                // like the portrait of a character
   }
 }
 ```
+
+`sheet.kind` is `character`, `place` or the id of one of the types in
+`metadata/sheets.json`. A sheet whose type is not there any more is kept and
+shown without a type.
 
 Structural invariants enforced by the reader:
 
@@ -160,7 +172,8 @@ Binary image data referenced by `documents/<uuid>.json`: attachments,
 character portraits and pictures of places (stored whole, not cropped), and the
 pictures of the text and of both maps.
 The `<uuid>` in the filename is the id of the attachment, portrait or picture
-(distinct from the document id);
+(distinct from the document id). The ground and the pictures of the maps of the
+world and the ones of the cover are here too;
 the extension encodes the format (`png`, `jpg`, `gif`, `webp`, `bmp`, `svg`).
 
 Properties:
@@ -206,6 +219,44 @@ open with empty defaults.
   label, back, mutual, kind, color, line, note }`. Only `target` and `label`
   are always there. `label` says what the owner of the sheet is to the target;
   `back`, what the target is to the owner, when it is another word.
+
+## 5c. The world and the book
+
+Optional and additive too. Numbers that cannot be drawn (not finite, or far
+out of the sheet) are corrected on read.
+
+- `metadata/sheets.json` — `{ types, maps }`. A type is `{ id, name, plural,
+  icon, color, fields }`, and each field `{ label, kind, options }`, where
+  `kind` is `choice`, `check` or `level`, or empty for text: the value in the
+  sheet is always text. `maps` has the map of each type by its id, with the
+  shape of the relationship map, and the one of every sheet under `everything`.
+- `metadata/atlas.json` — `{ maps, modes, usual, calendar }`.
+  - A map is `{ id, name, place, width, height, across, unit, ground, backdrop,
+    look, things, labels, lines, pins, journeys, own, hidden }`. Positions are
+    in units of the map, from its top left corner; `across` says how long its
+    width is in the world of the story, in `unit`. `place` is the document of
+    the place whose inside it shows.
+  - `ground` is the asset with the land: an opaque PNG made of five blocks, one
+    under another, each as wide and as high as the map divided by 4 (one pixel
+    for each cell). The colours of the blocks are, in order: land (128 is the
+    coast), `steppe`, `desert`; `snow`, `rock`, `swamp`; `farm`, `ash`,
+    `woods`; `jungle`, `shallow`, `deep`; `ice` and two empty ones.
+  - `things` are the drawings (`stamp` is an id of the app, or `own:<asset>`),
+    `lines` the rivers, roads, borders and realms (`kind`), and `pins` the
+    places of the book that are on the map (`place` is their document).
+  - A journey is `{ id, name, color, who, stops }`; `who` has the documents of
+    the characters. A stop is `{ id, place, x, y, event, wait, by, way }`: the
+    event of the timeline that happens there, the days spent, how one gets
+    there (`by` is the id of a mode) and the points of the road.
+  - `modes` are the ways of travelling `{ id, name, perDay, unit, medium }`,
+    absent while they are the usual ones. `calendar` is `{ kind, months }`.
+- `metadata/book.json` — `{ settings, title, author }`. `settings` are the ones
+  of compiling, absent while they follow the writing format.
+- `metadata/cover.json` — `{ design, width, height, paper, thickness, pages,
+  bleed, flaps, spineUp, marks, ground, items, front }`, in millimetres. Each
+  item is in a panel (`front`, `spine`, `back`, `flapFront`, `flapBack`) and
+  its position is measured from the middle of it, so nothing moves when the
+  spine grows. `front` is the asset with the picture that the EPUB carries.
 
 ## 6. RichDoc content model
 
@@ -330,3 +381,4 @@ sidecars are ignored.
 | 1       | 0.1.0      | Additive: `image` blocks and spans. |
 | 1       | 0.1.0      | Additive: `metadata/relationship-map.json`, `role` on characters, and `id`, `back`, `mutual`, `kind`, `color`, `line` and `note` on the relations of a sheet. |
 | 1       | 0.1.0      | Additive: `metadata/place-map.json` and `place` on place sheets (color, type, picture). |
+| 1       | 0.1.0      | Additive: `metadata/sheets.json`, `atlas.json`, `book.json` and `cover.json`, and `look` on the sheets of other types. |

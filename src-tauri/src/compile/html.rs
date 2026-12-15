@@ -36,7 +36,7 @@ pub fn title_page_html(c: &Compiled) -> String {
     let mut out = String::from("<section class=\"title-page\">\n");
     out.push_str(&format!("<h1 class=\"book-title\">{}</h1>\n", escape(&c.title)));
     if !c.author.is_empty() {
-        out.push_str(&format!("<p class=\"book-author\">by {}</p>\n", escape(&c.author)));
+        out.push_str(&format!("<p class=\"book-author\">{}</p>\n", escape(&c.by_line())));
     }
     out.push_str("</section>\n");
     out
@@ -45,7 +45,7 @@ pub fn title_page_html(c: &Compiled) -> String {
 /// Render one flow event. `new_page` becomes a CSS page break.
 pub fn flow_html(f: &Flow, s: &CompileSettings, out: &mut String) {
     match f {
-        Flow::Section { title, show_title, level, chapter, new_page } => {
+        Flow::Section { title, show_title, level, chapter, new_page, .. } => {
             if *show_title {
                 let mut classes = vec![if *chapter { "chapter-title" } else { "section-title" }];
                 if *new_page {
@@ -69,7 +69,7 @@ pub fn flow_html(f: &Flow, s: &CompileSettings, out: &mut String) {
             };
             out.push_str(&format!("<p class=\"separator\">{text}</p>\n"));
         }
-        Flow::Block(b) => block_html(b, s, out),
+        Flow::Block(b, _) => block_html(b, s, out),
     }
 }
 
@@ -222,7 +222,11 @@ pub fn css(s: &CompileSettings, ebook: bool) -> String {
             size = s.font_size,
         ));
     }
-    let align = if s.justified() { " text-align: justify; hyphens: auto;" } else { "" };
+    let align = match (s.justified(), s.hyphenate) {
+        (true, true) => " text-align: justify; -webkit-hyphens: auto; hyphens: auto;",
+        (true, false) => " text-align: justify; -webkit-hyphens: manual; hyphens: manual;",
+        _ => "",
+    };
     let chapter_size = if s.chapter_title_size > 0.0 {
         format!(" font-size: {}pt;", s.chapter_title_size)
     } else {

@@ -27,6 +27,9 @@ const DATA_FILES = {
     "src/features/Outliner/lib/outlinerColumns.ts": ["label"],
     "src/features/Outliner/components/ColumnsMenu.tsx": ["label"],
     "src/features/Sheets/sheetTemplates.ts": ["*array"],
+    "src/features/Sheets/components/FieldRows.tsx": ["name"],
+    "src/features/Sheets/lib/presets.ts": ["name", "plural", "about", "label", "*array"],
+    "src/features/Sheets/lib/subject.ts": ["*record", "*array"],
     "src/features/Binder/binderTree.ts": ["*record"],
     "src/features/Editor/EditorPane.tsx": ["*record"],
     "src/features/Preferences/PreferencesDialog.tsx": ["label"],
@@ -42,17 +45,57 @@ const DATA_FILES = {
     "src/features/Relationship Map/lib/kind.ts": ["name"],
     "src/features/Relationship Map/lib/relationshipKinds.ts": ["name", "label", "back"],
     "src/features/Relationship Map/lib/connectionKinds.ts": ["name", "label", "back"],
+    "src/features/Relationship Map/lib/thingKinds.ts": ["name", "label", "back"],
     "src/features/Relationship Map/lib/subjects.ts": ["*record", "*array"],
     "src/features/Relationship Map/lib/items.ts": ["name"],
     "src/features/Relationship Map/lib/backgrounds.ts": ["name"],
     "src/features/Relationship Map/components/Tools.tsx": ["name", "*array"],
     "src/features/Relationship Map/components/Details.tsx": ["name"],
+    "src/features/Family Tree/hooks/useJoining.ts": ["parent", "sibling", "partner", "child"],
+    "src/features/Family Tree/components/names.ts": ["name", "title"],
+    "src/features/Family Tree/components/PersonCard.tsx": ["title"],
+    "src/features/Family Tree/components/PersonPanel.tsx": ["name", "add"],
+    "src/features/Family Tree/components/TreeBars.tsx": ["name"],
+    "src/features/Updates/lib/messages.ts": ["says"],
+    "src/features/World Map/components/NewMap.tsx": ["name", "about"],
+    "src/features/World Map/components/ToolRail.tsx": ["name"],
+    "src/features/World Map/components/TopBar.tsx": ["name"],
+    "src/features/World Map/components/TravelRules.tsx": ["name"],
+    "src/features/World Map/components/options/GroundOptions.tsx": ["*record"],
+    "src/features/World Map/components/options/StampOptions.tsx": ["name"],
+    "src/features/World Map/engine/themes.ts": ["name"],
+    "src/features/World Map/lib/names.ts": ["name", "*record"],
+    "src/features/World Map/lib/open.ts": ["name"],
+    "src/features/World Map/lib/travel.ts": ["name"],
+    "src/features/World Map/engine/stamps/fields.ts": ["name"],
+    "src/features/World Map/engine/stamps/index.ts": ["name"],
+    "src/features/World Map/engine/stamps/landmarks.ts": ["name"],
+    "src/features/World Map/engine/stamps/modern.ts": ["name"],
+    "src/features/World Map/engine/stamps/relief.ts": ["name"],
+    "src/features/World Map/engine/stamps/signs.ts": ["name"],
+    "src/features/World Map/engine/stamps/towns.ts": ["name"],
+    "src/features/World Map/engine/stamps/trees.ts": ["name"],
+    "src/features/Cover/CoverEditor.tsx": ["name"],
+    "src/features/Cover/components/BackgroundPanel.tsx": ["roles[]"],
+    "src/features/Cover/components/ItemPanel.tsx": ["*record"],
+    "src/features/Cover/engine/color.ts": ["name"],
+    "src/features/Cover/engine/art/garden.ts": ["name", "roles[]"],
+    "src/features/Cover/engine/art/land.ts": ["name", "roles[]"],
+    "src/features/Cover/engine/art/lighthouse.ts": ["name", "roles[]"],
+    "src/features/Cover/engine/art/lines.ts": ["name", "roles[]"],
+    "src/features/Cover/engine/art/night.ts": ["name", "roles[]"],
+    "src/features/Cover/engine/art/pattern.ts": ["name", "roles[]"],
+    "src/features/Cover/lib/designs.ts": ["name"],
+    "src/features/Cover/lib/model.ts": ["name", "title", "subtitle", "author", "quote", "blurb", "about", "label"],
+    "src/features/Cover/lib/sheet.ts": ["name"],
+    "src/features/Cover/lib/troubles.ts": ["*record"],
 };
 
 /** Rust sources whose display strings the interface translates. */
 const RUST_FILES = [
     { file: "src-tauri/src/templates/catalog.rs", fields: ["label", "name", "description", "preview"] },
     { file: "src-tauri/src/compile/mod.rs", fields: ["label", "description"] },
+    { file: "src-tauri/src/commands/compile.rs", fields: ["label", "description"] },
     { file: "src-tauri/src/format_profiles.rs", entries: true },
 ];
 
@@ -98,6 +141,8 @@ for (const file of walk(SRC)) {
             if (ts.isConditionalExpression(p) && ts.isPropertyAssignment(p.parent) && data.includes(p.parent.name.getText())) add(node.text, where);
             if (ts.isArrayLiteralExpression(p) && data.includes("*array")) add(node.text, where);
             if (ts.isPropertyAssignment(p) && data.includes("*record")) add(node.text, where);
+            // "roles[]": every text of an array called `roles`.
+            if (ts.isArrayLiteralExpression(p) && ts.isPropertyAssignment(p.parent) && data.includes(`${p.parent.name.getText()}[]`)) add(node.text, where);
             if (ts.isArrayLiteralExpression(p) && data.includes("*tuple") && p.elements[0] === node) add(node.text, where);
         }
         ts.forEachChild(node, visit);

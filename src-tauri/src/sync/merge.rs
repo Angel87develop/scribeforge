@@ -40,12 +40,24 @@ pub struct Fingerprints {
     timeline: Fp,
     map: Fp,
     place_map: Fp,
+    book: Fp,
+    cover: Fp,
+    /// Each map of the world can change on its own.
+    maps: HashMap<Uuid, Fp>,
+    travel: Fp,
+    sheet_types: Fp,
+    /// The same for the map of each type of sheet.
+    sheet_maps: HashMap<String, Fp>,
 }
 
 /// Name, author and settings: the manifest without its timestamps, which
 /// change on every save.
 fn meta_fp(p: &Project) -> Fp {
     fp(&(&p.manifest.name, &p.manifest.author, &p.manifest.config))
+}
+
+fn travel_fp(p: &Project) -> Fp {
+    fp(&(&p.atlas.modes, &p.atlas.usual, &p.atlas.calendar))
 }
 
 pub fn fingerprints(p: &Project) -> Fingerprints {
@@ -56,6 +68,12 @@ pub fn fingerprints(p: &Project) -> Fingerprints {
         timeline: fp(&p.timeline),
         map: fp(&p.map),
         place_map: fp(&p.place_map),
+        book: fp(&p.book),
+        cover: fp(&p.cover),
+        maps: p.atlas.maps.iter().map(|m| (m.id, fp(m))).collect(),
+        travel: travel_fp(p),
+        sheet_types: fp(&p.sheet_types.types),
+        sheet_maps: p.sheet_types.maps.iter().map(|(id, m)| (id.clone(), fp(m))).collect(),
     }
 }
 
@@ -236,10 +254,54 @@ pub fn apply(
         if fp(&remote.place_map) != b.place_map && fp(&local.place_map) == b.place_map {
             out.place_map = remote.place_map.clone();
         }
+        if fp(&remote.book) != b.book && fp(&local.book) == b.book {
+            out.book = remote.book.clone();
+        }
+        if fp(&remote.cover) != b.cover && fp(&local.cover) == b.cover {
+            out.cover = remote.cover.clone();
+        }
+        if travel_fp(remote) != b.travel && travel_fp(local) == b.travel {
+            out.atlas.modes = remote.atlas.modes.clone();
+            out.atlas.usual = remote.atlas.usual.clone();
+            out.atlas.calendar = remote.atlas.calendar.clone();
+        }
+        merge_maps(&mut out, local, remote, &b.maps);
+        if fp(&remote.sheet_types.types) != b.sheet_types && fp(&local.sheet_types.types) == b.sheet_types {
+            out.sheet_types.types = remote.sheet_types.types.clone();
+        }
+        for (id, map) in &remote.sheet_types.maps {
+            let before = b.sheet_maps.get(id).copied();
+            if Some(fp(map)) != before && local.sheet_types.maps.get(id).map(fp) == before {
+                out.sheet_types.maps.insert(id.clone(), map.clone());
+            }
+        }
+    }
+    // A type that only the other computer knows comes with its sheets.
+    for ty in &remote.sheet_types.types {
+        let used = || out.documents.values().any(|d| d.sheet.as_ref().is_some_and(|s| s.kind == ty.id));
+        if out.sheet_types.find(&ty.id).is_none() && used() {
+            out.sheet_types.types.push(ty.clone());
+        }
     }
 
     repair_tree(&mut out);
     out
+}
+
+/// The maps of the world, one by one: the ones that only the other computer
+/// changed, added or deleted become as it has them.
+fn merge_maps(out: &mut Project, local: &Project, remote: &Project, base: &HashMap<Uuid, Fp>) {
+    let untouched = |id: &Uuid| {
+        let mine = local.atlas.maps.iter().find(|m| m.id == *id).map(fp);
+        mine == base.get(id).copied()
+    };
+    for map in &remote.atlas.maps {
+        if base.get(&map.id) != Some(&fp(map)) && untouched(&map.id) {
+            out.atlas.put(map.clone());
+        }
+    }
+    let theirs: std::collections::HashSet<Uuid> = remote.atlas.maps.iter().map(|m| m.id).collect();
+    out.atlas.maps.retain(|m| theirs.contains(&m.id) || !base.contains_key(&m.id) || !untouched(&m.id));
 }
 
 /// Put documents whose parent is gone (or that ended up in a loop because
@@ -346,6 +408,28 @@ mod tests {
         assert_eq!(snaps.len(), 1);
         assert_eq!(snaps[0].name, "From laptop");
         assert_eq!(snaps[0].content.plain_text().trim(), "there");
+    }
+
+    #[test]
+    fn maps_of_the_world_merge_one_by_one() {
+        use crate::atlas::WorldMap;
+        let map = |name: &str| WorldMap { id: Uuid::new_v4(), name: name.into(), width: 4000.0, height: 3000.0, ..Default::default() };
+        let (mut base_p, _) = project();
+        let (north, south, old) = (map("North"), map("South"), map("Old"));
+        base_p.atlas.maps = vec![north.clone(), south.clone(), old.clone()];
+        let base = fingerprints(&base_p);
+        let mut local = base_p.clone();
+        let mut remote = base_p.clone();
+        local.atlas.maps[0].name = "North, mine".into();
+        remote.atlas.maps[0].name = "North, theirs".into();
+        remote.atlas.maps[1].name = "South, theirs".into();
+        // Deleted there, and not touched here.
+        remote.atlas.maps.remove(2);
+        remote.atlas.put(map("New"));
+
+        let merged = apply(&local, &remote, Some(&base), &HashMap::new(), "x");
+        let names: Vec<&str> = merged.atlas.maps.iter().map(|m| m.name.as_str()).collect();
+        assert_eq!(names, ["North, mine", "South, theirs", "New"]);
     }
 
     #[test]

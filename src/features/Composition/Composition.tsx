@@ -202,6 +202,7 @@ export function Composition({ target, binder, onContentChanged, registerEditorAp
                     ) : doc ? (
                         <RichTextEditor
                             key={doc.id}
+                            documentId={doc.id}
                             initialContent={doc.content}
                             paneId="composition"
                             onContentChanged={(rich, n) => onContentChanged(doc.id, rich, n)}

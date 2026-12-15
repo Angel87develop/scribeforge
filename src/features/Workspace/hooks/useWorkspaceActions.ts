@@ -2,12 +2,14 @@
 /// `action(name)` dispatches them, so the surfaces stay thin.
 
 import { useCallback, type Dispatch, type MutableRefObject, type SetStateAction } from "react";
-import { api, type CurrentProjectDto, type DocumentMetaDto, type Preferences } from "../../../shared/ipc";
+import { api, type AnyMap, type CurrentProjectDto, type DocumentMetaDto, type Preferences } from "../../../shared/ipc";
 import { getLanguage, t, tn } from "../../../shared/i18n";
 import type { EditorApi } from "../../Editor/editorApi";
+import { currentKind } from "../../Sheets/lib/kinds";
 import { createSheet } from "../../Sheets/sheetTemplates";
+import { useUpdates } from "../../Updates/updates";
 import type { MenuAction } from "../MenuBar";
-import { BINDER_DEFAULT_WIDTH, INSPECTOR_DEFAULT_WIDTH, BINDER_OPEN_KEY, INSPECTOR_OPEN_KEY, BINDER_KEY, INSPECTOR_KEY, defaultParentId, isFolderKind } from "../model";
+import { BINDER_DEFAULT_WIDTH, BOOK_DEFAULT_WIDTH, INSPECTOR_DEFAULT_WIDTH, BINDER_OPEN_KEY, INSPECTOR_OPEN_KEY, BINDER_KEY, BOOK_KEY, INSPECTOR_KEY, defaultParentId, isFolderKind } from "../model";
 import type { WorkspaceDialogs } from "./useWorkspaceDialogs";
 import type { usePanelLayout } from "./usePanelLayout";
 
@@ -48,6 +50,9 @@ const EDIT_COMMANDS: Partial<Record<MenuAction, string>> = {
     "select-all": "selectAll",
 };
 
+/** The command that opens each map. */
+const MAPS = { "relationship-map": "characters", "family-tree": "family", "place-map": "places", "world-map": "world", "sheets": "library" } satisfies Partial<Record<MenuAction, AnyMap>>;
+
 export function useWorkspaceActions(deps: Deps) {
     const {
         onBackToTemplates,
@@ -75,6 +80,7 @@ export function useWorkspaceActions(deps: Deps) {
         dialogs,
         setSearchOpen,
     } = deps;
+    const updates = useUpdates();
 
     async function createChild(kind: "document" | "folder") {
         const parent = defaultParentId(binder, selectedId);
@@ -233,17 +239,37 @@ export function useWorkspaceActions(deps: Deps) {
                         await flushEditors();
                         dialogs.setTimelineOpen(true);
                         return;
+                    case "book-view":
+                        await flushEditors();
+                        dialogs.setTimelineOpen(false);
+                        dialogs.setCoverOpen(false);
+                        dialogs.setBookOpen(true);
+                        return;
+                    case "cover":
+                        await flushEditors();
+                        dialogs.setTimelineOpen(false);
+                        dialogs.setBookOpen(false);
+                        dialogs.setCoverOpen(true);
+                        return;
+                    case "book-beside":
+                        dialogs.setBookOpen(false);
+                        panels.showBook(dialogs.bookOpen || !panels.bookOpen);
+                        return;
                     case "relationship-map":
+                    case "family-tree":
+                    case "sheets":
                     case "place-map":
+                    case "world-map":
                         await flushEditors();
                         dialogs.setCompositionOpen(false);
-                        dialogs.setMap({ about: a === "place-map" ? "places" : "characters", focus: null });
+                        dialogs.setTimelineOpen(false);
+                        dialogs.setMap({ about: MAPS[a], focus: null });
                         return;
                     case "new-character-sheet":
                     case "new-place-sheet": {
                         const research = binder.find((d) => d.kind === "research_root");
                         if (!research) return;
-                        const id = await createSheet(binder, research.id, a === "new-character-sheet" ? "character" : "place");
+                        const id = await createSheet(binder, research.id, await currentKind(a === "new-character-sheet" ? "character" : "place"));
                         setExpanded((prev) => new Set(prev).add(research.id));
                         await refresh();
                         selectDoc(id, "research");
@@ -311,20 +337,25 @@ export function useWorkspaceActions(deps: Deps) {
                         panels.setZoom(1);
                         return;
                     case "about":
-                        setStatus(t("ScribeForge 0.1.0 — a desktop writing application."));
+                        setStatus(t("ScribeForge {v} — a desktop writing application.", { v: updates.status?.version ?? "" }));
+                        return;
+                    case "updates":
+                        updates.look();
                         return;
                     case "shortcuts":
                         setStatus(
                             t(
-                                "Ctrl+S save · Ctrl+N new doc · Ctrl+F find · Ctrl+B/I/U format · Ctrl+Alt+Enter scene break · Ctrl+Shift+B/I panels · Ctrl+Shift+G relationship map · Ctrl+Shift+K place map · Ctrl+Shift+P compile · F11 composition · Ctrl+, preferences.",
+                                "Ctrl+S save · Ctrl+N new doc · Ctrl+F find · Ctrl+B/I/U format · Ctrl+Alt+Enter scene break · Ctrl+Shift+B/I panels · Ctrl+Shift+G relationship map · Ctrl+Shift+K place map · Ctrl+Shift+A maps of the world · Ctrl+Shift+P compile · F8 the book · F9 cover · F11 composition · Ctrl+, preferences.",
                             ),
                         );
                         return;
                     case "reset-layout":
                         localStorage.removeItem(BINDER_KEY);
                         localStorage.removeItem(INSPECTOR_KEY);
+                        localStorage.removeItem(BOOK_KEY);
                         panels.setBinderWidth(BINDER_DEFAULT_WIDTH);
                         panels.setInspectorWidth(INSPECTOR_DEFAULT_WIDTH);
+                        panels.setBookWidth(BOOK_DEFAULT_WIDTH);
                         return;
                     case "word-count":
                     case "project-stats":
@@ -344,7 +375,7 @@ export function useWorkspaceActions(deps: Deps) {
         },
         // The handlers above read the latest state through the deps below.
         // eslint-disable-next-line react-hooks/exhaustive-deps
-        [selectedId, project, binder, save, compositionOpen, prefs, savePrefs, flushEditors, closeThen, readOnly],
+        [selectedId, project, binder, save, compositionOpen, dialogs.bookOpen, panels.bookOpen, panels.showBook, prefs, savePrefs, flushEditors, closeThen, readOnly, updates],
     );
 
     return action;

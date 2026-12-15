@@ -2,7 +2,7 @@
 /// each map, then one tab per collection, and a "+" button. Double-click or
 /// right-click a collection to edit or move it.
 
-import type { Collection, MapAbout } from "../../../shared/ipc";
+import type { AnyMap, Collection } from "../../../shared/ipc";
 import { t } from "../../../shared/i18n";
 import { IconPlus, IconSearch } from "../../../shared/ui/Icons";
 import { CHARACTERS_TAB } from "../hooks/useCollections";
@@ -12,7 +12,7 @@ interface Props {
     active: Collection | null;
     charactersOpen: boolean;
     onChoose: (id: string | null) => void;
-    onOpenMap: (about: MapAbout) => void;
+    onOpenMap: (about: AnyMap) => void;
     onEdit: (collection: Collection) => void;
     onContextMenu: (collection: Collection, x: number, y: number) => void;
     onAdd: (x: number, y: number) => void;
@@ -65,6 +65,9 @@ export function CollectionTabs({
             </button>
             <button type="button" className="collection-tab" title={t("Place Map (Ctrl+Shift+K)")} onClick={() => onOpenMap("places")}>
                 {t("Places")}
+            </button>
+            <button type="button" className="collection-tab" title={t("Sheets of Everything (Ctrl+Shift+E)")} onClick={() => onOpenMap("library")}>
+                {t("Sheets")}
             </button>
             {collections.map((c) => (
                 <button

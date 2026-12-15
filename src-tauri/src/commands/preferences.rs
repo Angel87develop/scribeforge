@@ -10,7 +10,7 @@ use crate::errors::{AppError, AppResult};
 use crate::format_profiles::FormatSettings;
 use crate::settings::{
     AppearanceSettings, CompositionSettings, EditorSettings, GeneralSettings, SavingSettings,
-    SyncSettings,
+    SyncSettings, UpdateSettings,
 };
 use crate::state::AppState;
 
@@ -33,6 +33,8 @@ pub struct PreferencesDto {
     pub format: FormatSettings,
     #[serde(default)]
     pub sync: SyncSettings,
+    #[serde(default)]
+    pub updates: UpdateSettings,
     /// Where new projects go; empty means Documents/ScribeForge.
     #[serde(default)]
     pub default_project_dir: String,
@@ -41,6 +43,7 @@ pub struct PreferencesDto {
 fn preferences_of(s: &crate::settings::Settings) -> PreferencesDto {
     PreferencesDto {
         sync: s.sync.clone(),
+        updates: s.updates.clone(),
         default_project_dir: s.default_project_dir.clone(),
         general: s.general.clone(),
         editor: s.editor.clone(),
@@ -75,6 +78,8 @@ pub fn update_preferences(
         let device_id = s.sync.device_id;
         s.sync = prefs.sync;
         s.sync.device_id = device_id;
+        // When it looked, and what was skipped, are the program's own notes.
+        s.updates.automatic = prefs.updates.automatic;
         s.default_project_dir = prefs.default_project_dir;
         s.sanitize();
         preferences_of(&s)

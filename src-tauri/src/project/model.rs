@@ -12,8 +12,12 @@ use uuid::Uuid;
 use super::document::{Document, DocumentKind, DocumentMetaDto};
 use super::manifest::Manifest;
 use crate::organization::collections::Collection;
+use crate::atlas::Atlas;
+use crate::book::Book;
+use crate::cover::Cover;
 use crate::organization::timeline::TimelineEvent;
-use crate::relationships::{map::RelationshipMap, About};
+use crate::relationships::{map::RelationshipMap, About, EVERYTHING};
+use crate::sheets::SheetTypes;
 use crate::writing::snapshots::{Snapshot, SnapshotMeta};
 use crate::writing::stats::{self, SessionStats, WritingStats};
 
@@ -57,6 +61,14 @@ pub struct Project {
     pub map: RelationshipMap,
     /// The map of the places and what joins them.
     pub place_map: RelationshipMap,
+    /// The maps of the world.
+    pub atlas: Atlas,
+    /// The design of the printed book.
+    pub book: Book,
+    /// Its cover, once there is one.
+    pub cover: Option<Cover>,
+    /// The types of sheet that the user made, and their maps.
+    pub sheet_types: SheetTypes,
 }
 
 /// Errors specific to tree manipulation. Mapped to `AppError` by the command
@@ -113,6 +125,10 @@ impl Project {
             timeline: Vec::new(),
             map: RelationshipMap::default(),
             place_map: RelationshipMap::default(),
+            atlas: Atlas::default(),
+            book: Book::default(),
+            cover: None,
+            sheet_types: SheetTypes::default(),
         }
     }
 
@@ -191,28 +207,33 @@ impl Project {
         }
     }
 
-    /// Documents with a sheet of this kind outside the Trash, oldest first.
-    pub fn sheets(&self, kind: &str) -> Vec<&Document> {
+    /// Documents with a sheet of this kind, or of any, outside the Trash,
+    /// oldest first.
+    pub fn sheets(&self, kind: Option<&str>) -> Vec<&Document> {
         let mut list: Vec<&Document> = self
             .documents
             .values()
-            .filter(|d| d.sheet.as_ref().is_some_and(|s| s.kind == kind) && !self.in_trash(d.id))
+            .filter(|d| d.sheet.as_ref().is_some_and(|s| kind.is_none_or(|k| s.kind == k)) && !self.in_trash(d.id))
             .collect();
         list.sort_by(|a, b| a.created_at.cmp(&b.created_at).then(a.id.cmp(&b.id)));
         list
     }
 
-    pub fn map_of(&self, about: About) -> &RelationshipMap {
+    pub fn map_of(&self, about: &About) -> &RelationshipMap {
         match about {
             About::Characters => &self.map,
             About::Places => &self.place_map,
+            About::Type(id) => self.sheet_types.map(id),
+            About::Everything => self.sheet_types.map(EVERYTHING),
         }
     }
 
-    pub fn map_of_mut(&mut self, about: About) -> &mut RelationshipMap {
+    pub fn map_of_mut(&mut self, about: &About) -> &mut RelationshipMap {
         match about {
             About::Characters => &mut self.map,
             About::Places => &mut self.place_map,
+            About::Type(id) => self.sheet_types.map_mut(id),
+            About::Everything => self.sheet_types.map_mut(EVERYTHING),
         }
     }
 
@@ -366,8 +387,14 @@ impl Project {
         // A copied character or place gets its own picture and its own colour.
         let character = copy.character.as_mut().map(|c| (&mut c.color, &mut c.portrait));
         let place = copy.place.as_mut().map(|p| (&mut p.color, &mut p.picture));
+        let mut pictures = Vec::new();
         for (color, portrait) in character.into_iter().chain(place) {
             color.clear();
+            pictures.push(portrait);
+        }
+        // The colour of any other sheet is the one of its type, or a choice.
+        pictures.extend(copy.look.as_mut().map(|l| &mut l.picture));
+        for portrait in pictures {
             if let Some(portrait) = portrait {
                 let old = std::mem::replace(&mut portrait.id, Uuid::new_v4());
                 if let Some(asset) = self.assets.get(&old).cloned() {
@@ -549,13 +576,14 @@ impl Project {
     }
 
     /// Ids of every image in use: the ones each document owns, the pictures
-    /// of the texts, snapshots included, and those on the maps.
+    /// of the texts, snapshots included, and those on the maps and the cover.
     pub fn used_assets(&self) -> HashSet<Uuid> {
         let owned = self.documents.values().flat_map(|d| d.asset_ids());
         let texts = self.documents.values().flat_map(|d| d.content.image_ids());
         let snapshots = self.snapshots.values().flatten().flat_map(|s| s.content.image_ids());
-        let maps = self.map.image_ids().chain(self.place_map.image_ids());
-        owned.chain(texts).chain(snapshots).chain(maps).collect()
+        let maps = self.map.image_ids().chain(self.place_map.image_ids()).chain(self.atlas.image_ids()).chain(self.sheet_types.image_ids());
+        let cover = self.cover.iter().flat_map(|c| c.image_ids());
+        owned.chain(texts).chain(snapshots).chain(maps).chain(cover).collect()
     }
 
     /// Permanently remove a document and its entire subtree. Also removes
@@ -591,9 +619,14 @@ impl Project {
                 e.document = None;
             }
             e.characters.retain(|c| !subtree.contains(c));
+            if e.place.is_some_and(|p| subtree.contains(&p)) {
+                e.place = None;
+            }
         }
         self.map.forget(&subtree);
         self.place_map.forget(&subtree);
+        self.atlas.forget(&subtree);
+        self.sheet_types.forget(&subtree);
         self.renumber_siblings(parent);
         self.manifest.touch();
         Ok(())

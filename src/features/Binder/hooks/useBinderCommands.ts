@@ -5,7 +5,8 @@
 import { useCallback, type Dispatch, type SetStateAction } from "react";
 import { api, type DocumentMetaDto } from "../../../shared/ipc";
 import { t } from "../../../shared/i18n";
-import { addSheet, createSheet, type SheetKind } from "../../Sheets/sheetTemplates";
+import type { SheetKindInfo } from "../../Sheets/lib/kinds";
+import { addSheet, createSheet } from "../../Sheets/sheetTemplates";
 import { defaultParentId } from "../binderTree";
 
 interface Deps {
@@ -32,7 +33,7 @@ export function useBinderCommands({
     setRenamingId,
 }: Deps) {
     const handleNewSheet = useCallback(
-        async (parent: string, kind: SheetKind) => {
+        async (parent: string, kind: SheetKindInfo) => {
             closeMenu();
             try {
                 const id = await createSheet(binder, parent, kind);
@@ -47,7 +48,7 @@ export function useBinderCommands({
     );
 
     const handleAddSheet = useCallback(
-        async (target: DocumentMetaDto, kind: SheetKind) => {
+        async (target: DocumentMetaDto, kind: SheetKindInfo) => {
             closeMenu();
             try {
                 await addSheet(target, kind);

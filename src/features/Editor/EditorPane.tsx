@@ -492,6 +492,7 @@ export const EditorPane = memo(function EditorPane({
                 )}
                 <RichTextEditor
                     key={`${doc.id}:${loadSeq}`}
+                    documentId={doc.id}
                     initialContent={doc.content}
                     editable={editable && !locked}
                     paneId={paneKey}

@@ -1,5 +1,5 @@
-//! The relationships between characters, or between places, and the map that
-//! shows each of them.
+//! The relationships between characters, between places or between any other
+//! sheets, and the map that shows each of them.
 
 use serde::Serialize;
 use tauri::State;
@@ -19,14 +19,14 @@ pub struct RelationshipMapDto {
 #[tauri::command]
 pub fn get_relationship_map(state: State<'_, AppState>, about: About) -> AppResult<RelationshipMapDto> {
     state.with_project(|p| {
-        Ok(RelationshipMapDto { map: p.map_of(about).clone(), relationships: relationships::list(p, about) })
+        Ok(RelationshipMapDto { map: p.map_of(&about).clone(), relationships: relationships::list(p, &about) })
     })
 }
 
 /// The relationships alone, for the sheets.
 #[tauri::command]
 pub fn list_relationships(state: State<'_, AppState>, about: About) -> AppResult<Vec<Relationship>> {
-    state.with_project(|p| Ok(relationships::list(p, about)))
+    state.with_project(|p| Ok(relationships::list(p, &about)))
 }
 
 /// Store the whole map. The relationships go to the sheets.
@@ -39,8 +39,8 @@ pub fn save_relationship_map(
 ) -> AppResult<()> {
     map.sanitize();
     state.mutate_project(|p| {
-        relationships::replace(p, about, &relationships);
-        *p.map_of_mut(about) = map;
+        relationships::replace(p, &about, &relationships);
+        *p.map_of_mut(&about) = map;
         p.touch();
         Ok(())
     })

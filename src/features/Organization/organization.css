@@ -387,6 +387,48 @@
     border-color: var(--border-light);
     background: var(--bg-input);
 }
+/* One of a list, yes or no, and levels from 1 to 5. */
+select.sheet-value {
+    min-width: 0;
+    height: 30px;
+}
+.sheet-check {
+    display: flex;
+    align-items: center;
+    min-height: 28px;
+    padding: 0 2px;
+}
+.sheet-check input {
+    width: 15px;
+    height: 15px;
+    accent-color: var(--accent);
+}
+.sheet-level {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 28px;
+    padding: 0 2px;
+}
+.sheet-level button,
+.sheet-level button:hover:not(:disabled) {
+    width: 14px;
+    min-width: 0;
+    height: 14px;
+    min-height: 0;
+    padding: 0;
+    border: 1.5px solid var(--border-strong);
+    border-radius: 50%;
+    background: none;
+}
+.sheet-level button:hover:not(:disabled) {
+    border-color: var(--text-primary);
+}
+.sheet-level button.on,
+.sheet-level button.on:hover:not(:disabled) {
+    border-color: var(--text-primary);
+    background: var(--text-primary);
+}
 /* Values are written on a line, like a filled-in form. */
 .sheet-value {
     font-family: var(--font-display-small);
@@ -672,6 +714,15 @@
     -webkit-line-clamp: 3;
     -webkit-box-orient: vertical;
     overflow: hidden;
+}
+/* The distances of a map say that it cannot be. */
+.timeline-trouble {
+    margin-top: 6px;
+    padding: 4px 7px;
+    border-left: 2px solid var(--danger);
+    background: color-mix(in srgb, var(--danger) 8%, transparent);
+    font-size: 11.5px;
+    line-height: 1.4;
 }
 .timeline-meta {
     display: flex;

@@ -2,7 +2,7 @@
 /// only while open, so these are plain flags.
 
 import { useState } from "react";
-import type { MapAbout } from "../../../shared/ipc";
+import type { AnyMap } from "../../../shared/ipc";
 
 export function useWorkspaceDialogs() {
     const [compileOpen, setCompileOpen] = useState(false);
@@ -15,8 +15,11 @@ export function useWorkspaceDialogs() {
     const [timelineOpen, setTimelineOpen] = useState(false);
     const [labelsOpen, setLabelsOpen] = useState(false);
     const [backupsOpen, setBackupsOpen] = useState(false);
-    /** The map that is open, and the character or the place it opens on. */
-    const [map, setMap] = useState<{ about: MapAbout; focus: string | null } | null>(null);
+    const [bookOpen, setBookOpen] = useState(false);
+    const [coverOpen, setCoverOpen] = useState(false);
+    /** The map that is open, and the card it opens on. `from`: the one it was
+     *  opened from, to go back to it. */
+    const [map, setMap] = useState<{ about: AnyMap; focus: string | null; from?: AnyMap } | null>(null);
 
     return {
         compileOpen,
@@ -39,6 +42,10 @@ export function useWorkspaceDialogs() {
         setLabelsOpen,
         backupsOpen,
         setBackupsOpen,
+        bookOpen,
+        setBookOpen,
+        coverOpen,
+        setCoverOpen,
         map,
         setMap,
     };

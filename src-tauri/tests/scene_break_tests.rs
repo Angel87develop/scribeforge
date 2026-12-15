@@ -3,7 +3,7 @@
 
 use std::io::{Cursor, Read};
 
-use scribeforge_lib::compile::{compile, preset_settings, CompileFormat, CompileRequest};
+use scribeforge_lib::compile::{compile, preset_settings, CompileFormat, CompileRequest, CompileSettings};
 use scribeforge_lib::project::document::{Block, DocumentKind, ParaAttrs, RichDoc, Span};
 use scribeforge_lib::project::manifest::ProjectConfig;
 use scribeforge_lib::project::model::Project;
@@ -36,7 +36,8 @@ fn project(designs: &[&str]) -> Project {
 fn output(p: &Project, format: CompileFormat, preset: &str) -> Vec<u8> {
     let request = CompileRequest {
         format,
-        settings: preset_settings(preset).unwrap(),
+        // The fonts of each computer are others.
+        settings: CompileSettings { embed_fonts: false, ..preset_settings(preset).unwrap() },
         include: Vec::new(),
         title: None,
         author: None,

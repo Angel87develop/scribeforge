@@ -67,7 +67,7 @@ import "../Quotes/quotes.css";
 import "../Text Images/text-images.css";
 
 interface Props {
-    /** Kept for interface stability; the parent remounts per document id. */
+    /** The document that is edited; the parent remounts per document. */
     documentId?: string;
     initialContent: RichDoc;
     editable?: boolean;
@@ -85,6 +85,7 @@ interface Props {
 }
 
 export function RichTextEditor({
+    documentId,
     initialContent,
     editable = true,
     paneId = "primary",
@@ -231,6 +232,7 @@ export function RichTextEditor({
         if (!editor || !registerApi) return;
         registerApi(
             createEditorApi(editor, {
+                documentId,
                 flush: pushNow,
                 commentsOn: () => commentsOnRef.current,
                 comments: () => commentsRef.current,
@@ -239,7 +241,7 @@ export function RichTextEditor({
                 pickImages: () => imagesRef.current.insert(),
             }),
         );
-    }, [editor, registerApi, pushNow]);
+    }, [editor, registerApi, pushNow, documentId]);
 
     // Follow read-only changes (e.g. the same document opened in the other
     // pane) without recreating the editor or emitting a content update.

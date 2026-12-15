@@ -120,6 +120,7 @@ export function Scrivenings({
         if (!active) return;
         registerEditorApi?.(paneKey, {
             ...active,
+            goToPlace: (place) => apisRef.current.get(place.doc)?.goToPlace(place) ?? false,
             flush: () => apisRef.current.forEach((a) => a.flush()),
         });
     }, [paneKey, registerEditorApi]);
@@ -163,6 +164,7 @@ export function Scrivenings({
                 )}
                 {doc ? (
                     <RichTextEditor
+                        documentId={s.meta.id}
                         initialContent={doc.content}
                         editable={!locked}
                         paneId={paneKey}

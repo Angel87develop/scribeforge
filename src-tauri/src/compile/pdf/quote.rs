@@ -1,6 +1,9 @@
 //! Quotes in their styles: a box drawn behind the text, with its mark.
 
-use super::{layout_lines, span_pieces, Align, Builder, PPara, Pager, Sty};
+use super::fonts::Sty;
+use super::lines::{layout_lines, span_pieces, Align, PPara};
+use super::pager::Pager;
+use super::paragraphs::Builder;
 use crate::artwork;
 use crate::project::document::{ParaAttrs, Span};
 use crate::quotes::{Frame, Place, Rule, Style};
@@ -45,13 +48,10 @@ impl Pager<'_> {
     /// Keeps the quote on one page when it fits; otherwise each page gets its
     /// part of the text in a box of its own.
     pub(super) fn quote(&mut self, p: &PPara, style: &Style) {
-        let page_has_content = self.pages.last().is_some_and(|pg| !pg.is_empty());
-        if self.pages.is_empty() || (p.page_break && page_has_content) {
-            self.new_page();
-        }
+        self.open_page(p);
         let [top, right, bottom, left] = style.padding.map(|v| v * p.size);
-        let (margins, width) = ((self.left, self.right), self.avail());
-        let lines = layout_lines(p, self.m, (width - left - right).max(width * 0.4));
+        let width = self.avail();
+        let lines = layout_lines(p, self.fonts, (width - left - right).max(width * 0.4));
 
         let whole = top + lines.len() as f32 * p.leading + bottom;
         let page = self.page_h - self.top - self.bottom;
@@ -75,10 +75,12 @@ impl Pager<'_> {
                 fit -= 1;
             }
             let (now, later) = rest.split_at(fit);
+            // With facing pages each one has its own.
+            let margins = (self.left, self.right);
             let area =
                 Area { x: margins.0, top: self.y, w: width, h: top + now.len() as f32 * p.leading + bottom };
             let ops = draw_box(style, area, p.size, first, later.is_empty());
-            self.cur().extend_from_slice(ops.as_bytes());
+            self.draw(ops.as_bytes());
 
             self.y -= top;
             (self.left, self.right) = (margins.0 + left, margins.1 + right);

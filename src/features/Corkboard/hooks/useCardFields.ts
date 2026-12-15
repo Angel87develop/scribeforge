@@ -4,6 +4,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, type DocumentMetaDto } from "../../../shared/ipc";
+import { beforeLeaving } from "../../../shared/leaving";
 import { SAVE_DELAY_MS } from "../lib/cardLayout";
 
 export function useCardFields(meta: DocumentMetaDto, cardTitle: string, onRefresh: () => void, onError: (msg: string) => void) {
@@ -38,12 +39,13 @@ export function useCardFields(meta: DocumentMetaDto, cardTitle: string, onRefres
     }, [meta.id, onError]);
 
     // Save anything pending if the card goes away (folder switch, etc.).
-    useEffect(
-        () => () => {
+    useEffect(() => {
+        const forget = beforeLeaving(flushBody);
+        return () => {
+            forget();
             void flushBody();
-        },
-        [flushBody],
-    );
+        };
+    }, [flushBody]);
 
     /** Saves the card's own title. Clearing the field goes back to showing the
      *  document title. */

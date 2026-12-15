@@ -1,0 +1,622 @@
+/* The cover of the book. The floating panels and the buttons are the ones of
+ * the maps (`relationship-map.css`), the small controls the ones of the maps
+ * of the world (`world-map.css`), and the frame of the window the one of the
+ * book (`book-view.css`). */
+
+.cv-root {
+    --cv-mark: #1f7ae0;
+}
+.cv-main {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    border-radius: 10px;
+}
+
+/* ---- The sheet ---- */
+
+.cv-stage {
+    position: absolute;
+    inset: 0;
+    outline: none;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+}
+.cv-stage :is(canvas, svg) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+.cv-stage canvas {
+    pointer-events: none;
+}
+.cv-stage[data-over] {
+    cursor: move;
+}
+.cv-stage[data-busy="pan"] {
+    cursor: grabbing;
+}
+.cv-stage[data-busy="turn"] {
+    cursor: grabbing;
+}
+.cv-lines {
+    fill: none;
+    stroke-width: 1;
+    pointer-events: none;
+}
+.cv-lines .cv-bleed {
+    fill: color-mix(in srgb, var(--bg-window) 55%, transparent);
+}
+.cv-lines rect {
+    stroke: rgba(224, 46, 46, 0.85);
+}
+.cv-lines line {
+    stroke: rgba(224, 46, 46, 0.75);
+    stroke-dasharray: 5 4;
+}
+.cv-names span {
+    position: absolute;
+    translate: -50% calc(-100% - 7px);
+    color: var(--text-secondary);
+    font-size: 11.5px;
+    white-space: nowrap;
+    pointer-events: none;
+}
+.cv-hover {
+    fill: none;
+    stroke: var(--cv-mark);
+    stroke-width: 1;
+    stroke-opacity: 0.75;
+    pointer-events: none;
+}
+.cv-snap {
+    stroke: #e0338b;
+    stroke-width: 1;
+    pointer-events: none;
+}
+.cv-frame > rect {
+    fill: none;
+    stroke: var(--cv-mark);
+    stroke-width: 1.5;
+    pointer-events: none;
+}
+.cv-frame > line {
+    stroke: var(--cv-mark);
+    stroke-width: 1.5;
+}
+.cv-frame :is(circle, .cv-side) {
+    fill: #ffffff;
+    stroke: var(--cv-mark);
+    stroke-width: 1.5;
+}
+.cv-frame .cv-turn {
+    cursor: grab;
+}
+.cv-reach {
+    fill: transparent;
+}
+.cv-degrees {
+    fill: #ffffff;
+    stroke: rgba(0, 0, 0, 0.75);
+    stroke-width: 4;
+    paint-order: stroke;
+    font-family: var(--font-figures);
+    font-size: 15px;
+}
+
+.cv-foot {
+    position: absolute;
+    inset: auto 0 12px;
+    display: flex;
+    flex-wrap: wrap-reverse;
+    justify-content: center;
+    gap: 8px;
+    pointer-events: none;
+}
+.cv-foot > * {
+    pointer-events: auto;
+}
+.cv-root .cv-foot .wm-zoom {
+    position: static;
+}
+.cv-root .cv-foot .wm-zoom[hidden] {
+    display: none;
+}
+.cv-sights {
+    padding: 3px;
+}
+.cv-sights .wm-segment {
+    padding: 0;
+    background: none;
+}
+.cv-sights .wm-segment button {
+    padding: 0 10px;
+}
+.cv-sights .wm-segment button[aria-checked="true"] {
+    background: var(--bg-row-selected);
+    box-shadow: none;
+}
+
+/* ---- The finished book ---- */
+
+.cv-solid {
+    position: absolute;
+    inset: 0;
+    outline: none;
+    perspective: 1700px;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+}
+.cv-solid[data-held] {
+    cursor: grabbing;
+}
+.cv-book {
+    position: absolute;
+    top: 47%;
+    left: 50%;
+    transform-style: preserve-3d;
+    will-change: transform;
+}
+.cv-face {
+    position: absolute;
+    top: 0;
+    left: 0;
+    overflow: hidden;
+    backface-visibility: hidden;
+    background: #ffffff;
+}
+.cv-face canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+.cv-face > div {
+    width: 100%;
+    height: 100%;
+}
+/* The side that looks away from the light. */
+.cv-face::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgba(10, 6, 2, var(--dark, 0));
+}
+/* The paper gives way where the front is opened. */
+.cv-face.front::before,
+.cv-face.back::before {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    background: linear-gradient(90deg, rgba(0, 0, 0, 0.16) 0, rgba(255, 255, 255, 0.14) 0.9%, transparent 2.2% 3.6%, rgba(0, 0, 0, 0.17) 4.2%, rgba(255, 255, 255, 0.1) 5%, transparent 7%);
+}
+.cv-face.back::before {
+    transform: scaleX(-1);
+}
+.cv-face.pages {
+    background: repeating-linear-gradient(90deg, #efe6d2 0 1px, #dccfb4 1px 2px);
+}
+.cv-face.pages.flat {
+    background: repeating-linear-gradient(0deg, #efe6d2 0 1px, #dccfb4 1px 2px);
+}
+.cv-solid-shadow {
+    position: absolute;
+    background: rgba(20, 12, 4, 0.55);
+    box-shadow: 0 0 34px 26px rgba(20, 12, 4, 0.34), 0 0 10px 6px rgba(20, 12, 4, 0.4);
+    transform: rotateX(90deg);
+}
+
+/* ---- The panels ---- */
+
+.cv-left {
+    flex-basis: 268px;
+}
+.cv-right {
+    flex-basis: 288px;
+}
+.cv-left > .wm-segment {
+    flex-shrink: 0;
+    margin: 8px 8px 0;
+}
+.cv-root .bk-side-body {
+    padding: 12px 12px 18px;
+}
+.cv-root fieldset:disabled {
+    opacity: 0.62;
+}
+.cv-item-head {
+    margin-bottom: 12px;
+}
+.cv-root .cv-item-head h2 {
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.cv-item-head :is(small, p) {
+    color: var(--text-muted);
+    font-size: 11.5px;
+    line-height: 1.5;
+}
+.cv-item-head > div {
+    display: flex;
+    gap: 2px;
+    margin: 6px 0 0 -6px;
+}
+.cv-troubles {
+    display: grid;
+    gap: 6px;
+    margin: 0 0 14px;
+    padding: 9px 10px;
+    border-radius: 6px;
+    background: color-mix(in srgb, #d08a1d 15%, transparent);
+    font-size: 11.5px;
+    line-height: 1.4;
+    list-style: none;
+}
+.cv-root .cv-troubles button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    white-space: normal;
+}
+.cv-root .cv-troubles button:hover {
+    background: none;
+    text-decoration: underline;
+}
+.cv-words {
+    min-height: 44px;
+    line-height: 1.45;
+    resize: vertical;
+}
+.cv-words + .wm-hint,
+.wm-section > .wm-hint {
+    margin-top: 0;
+}
+.cv-type {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 10px;
+}
+.cv-type .bk-measure {
+    flex: 0 0 108px;
+}
+.cv-styles {
+    display: flex;
+    gap: 2px;
+}
+.cv-caps {
+    font-size: 11px;
+    letter-spacing: 0.04em;
+}
+.cv-root .bk-measure-box input[type="number"] {
+    width: 0;
+    min-height: 0;
+    padding: 0 0 0 8px;
+    border: 0;
+    background: none;
+}
+.cv-root .bk-measure-box input:focus-visible {
+    box-shadow: none;
+}
+.cv-root .wm-row > .wm-segment {
+    flex: 1;
+}
+.cv-layers {
+    display: grid;
+    gap: 1px;
+}
+.cv-layers h4 {
+    margin-top: 4px;
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 500;
+}
+.cv-root .cv-layers button {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    min-height: 26px;
+    padding: 3px 7px;
+    border: 0;
+    border-radius: 4px;
+    background: none;
+    font-size: 12px;
+    text-align: left;
+}
+.cv-root .cv-layers button:hover:not(:disabled) {
+    background: var(--bg-row-hover);
+}
+.cv-layers span {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.cv-drop {
+    margin-top: 16px;
+}
+
+/* ---- What there is to choose ---- */
+
+.cv-designs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px 10px;
+}
+.cv-root .cv-design {
+    display: grid;
+    gap: 5px;
+    height: auto;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-size: 11.5px;
+}
+.cv-root .cv-design[aria-pressed="true"] {
+    background: none;
+}
+.cv-design > span {
+    display: block;
+    overflow: hidden;
+    border-radius: 2px;
+    background: var(--bg-row-selected);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 4px 12px -4px rgba(0, 0, 0, 0.35);
+    transition: transform 0.16s ease-out;
+}
+.cv-design:hover:not(:disabled) > span {
+    transform: translateY(-2px);
+}
+.cv-design[aria-pressed="true"] > span {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+.cv-root :is(.cv-design, .cv-arts, .cv-maps) img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.cv-design small {
+    color: var(--text-secondary);
+    font-size: inherit;
+}
+.cv-start {
+    flex: 1;
+    min-height: 0;
+    padding: 18px max(24px, calc(50% - 560px)) 40px;
+    overflow-y: auto;
+}
+.cv-start h2 {
+    font-family: var(--font-display);
+    font-size: 23px;
+    font-weight: 600;
+    text-align: center;
+}
+.cv-start > p {
+    max-width: 62ch;
+    margin: 7px auto 26px;
+    color: var(--text-secondary);
+    font-size: 13px;
+    line-height: 1.5;
+    text-align: center;
+}
+.cv-start fieldset {
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+.cv-start .cv-designs {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 26px 24px;
+}
+.cv-start .cv-design {
+    font-size: 12.5px;
+}
+
+.cv-arts {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+}
+.cv-root .cv-arts button {
+    height: auto;
+    padding: 0;
+    overflow: hidden;
+    aspect-ratio: 4 / 5;
+    border: 0;
+    border-radius: 3px;
+    background: var(--bg-row-selected);
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.16);
+}
+.cv-arts i {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+.cv-root .cv-arts button[aria-pressed="true"],
+.cv-root .cv-palettes button[aria-pressed="true"] {
+    outline: 2px solid var(--text-primary);
+    outline-offset: 1px;
+}
+.cv-palettes {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 7px;
+}
+.cv-root .cv-palettes button {
+    display: flex;
+    height: 24px;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    border-radius: 4px;
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.16);
+}
+.cv-palettes i {
+    flex: 1;
+    height: 100%;
+}
+.cv-roles {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px 10px;
+}
+.cv-roles label {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+    font-size: 11.5px;
+    cursor: pointer;
+}
+.cv-roles span {
+    overflow: hidden;
+    color: var(--text-secondary);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.cv-roles input {
+    flex: 0 0 22px;
+    width: 22px;
+    height: 22px;
+    min-height: 0;
+    padding: 0;
+    border: 1px solid rgba(0, 0, 0, 0.2);
+    border-radius: 50%;
+    appearance: none;
+    cursor: pointer;
+}
+.cv-roles input::-webkit-color-swatch-wrapper {
+    padding: 0;
+}
+.cv-roles input::-webkit-color-swatch {
+    border: 0;
+    border-radius: 50%;
+}
+.cv-maps {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.cv-root .cv-maps button {
+    display: grid;
+    gap: 4px;
+    width: 100%;
+    height: auto;
+    padding: 0;
+    border: 0;
+    background: none;
+}
+.cv-maps span {
+    display: block;
+    overflow: hidden;
+    border-radius: 3px;
+    background: var(--bg-row-selected);
+}
+.cv-maps small {
+    overflow: hidden;
+    color: var(--text-secondary);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.cv-root .cv-add-text {
+    width: 100%;
+    height: auto;
+    min-height: 34px;
+    padding: 6px 10px;
+    font-size: 12px;
+    white-space: normal;
+}
+.cv-root .cv-add-text.big {
+    min-height: 52px;
+    font-size: 23px;
+}
+.cv-shapes {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
+}
+.cv-root .cv-shapes button {
+    display: grid;
+    place-items: center;
+    height: 42px;
+    padding: 0;
+}
+.cv-shapes svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.4;
+}
+.cv-shapes svg.full {
+    fill: currentColor;
+    stroke: none;
+}
+.cv-ornaments {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+}
+.cv-root .cv-ornaments button {
+    display: grid;
+    place-items: center;
+    height: 40px;
+    padding: 5px 8px;
+    overflow: hidden;
+}
+.cv-ornaments svg {
+    display: block;
+    max-width: 100%;
+    max-height: 30px;
+}
+
+.cv-export {
+    position: relative;
+}
+.cv-export [role="menu"] {
+    position: absolute;
+    z-index: 6;
+    top: calc(100% + 8px);
+    right: -3px;
+    width: 292px;
+    padding: 4px;
+}
+.cv-root .cv-export [role="menuitem"] {
+    display: grid;
+    gap: 2px;
+    width: 100%;
+    height: auto;
+    padding: 8px 10px;
+    border: 0;
+    border-radius: 5px;
+    background: none;
+    text-align: left;
+    white-space: normal;
+}
+.cv-root .cv-export [role="menuitem"]:hover {
+    background: var(--bg-row-hover);
+}
+.cv-export b {
+    font-size: 12.5px;
+    font-weight: 600;
+}
+.cv-export small {
+    color: var(--text-muted);
+    font-size: 11.5px;
+    line-height: 1.4;
+}

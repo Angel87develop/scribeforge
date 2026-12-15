@@ -6,13 +6,14 @@
 /// or an item), `data-link` (a line or its label), `data-join` (the dots at
 /// the edges of a node) and `data-size` (the corners of an item).
 
-import { useCallback, useEffect, useRef, useState, type PointerEvent as Press, type RefObject } from "react";
+import { useCallback, useRef, useState, type PointerEvent as Press, type RefObject } from "react";
 import type { MapItem } from "../../../shared/ipc";
 import { bendTo, boxBetween, grow, holds, overlap, type Box, type Point } from "../lib/geometry";
 import { follow } from "../lib/follow";
 import { distanceToStroke, keepsRatio, LEAST } from "../lib/items";
 import { signed, type Live, type Scene } from "./useScene";
 import type { MapView } from "./useView";
+import { useWheel } from "./useWheel";
 
 export type Tool = "hand" | "select" | "draw" | "erase";
 
@@ -254,28 +255,7 @@ export function useGestures(options: Options) {
         });
     }
 
-    // The wheel zooms where the pointer is. Touchpads, which also move
-    // sideways, move the map; pinching on them zooms.
-    useEffect(() => {
-        const el = canvas.current;
-        if (!el) return;
-        const onWheel = (e: WheelEvent) => {
-            const inside = (e.target as Element).closest<HTMLElement>(".rm-item.selected .rm-scroll");
-            if (inside && inside.scrollHeight > inside.clientHeight && !e.ctrlKey) return;
-            e.preventDefault();
-            if (e.deltaX && !e.ctrlKey) {
-                const v = view.now.current;
-                return view.set({ ...v, x: v.x - e.deltaX, y: v.y - e.deltaY });
-            }
-            const r = el.getBoundingClientRect();
-            const lines = e.deltaMode === WheelEvent.DOM_DELTA_LINE ? 16 : 1;
-            const by = Math.max(-240, Math.min(240, e.deltaY * lines));
-            view.zoomAt({ x: e.clientX - r.left, y: e.clientY - r.top }, Math.exp(-by * (e.ctrlKey ? 0.008 : 0.0016)));
-        };
-        el.addEventListener("wheel", onWheel, { passive: false });
-        return () => el.removeEventListener("wheel", onWheel);
-    }, [canvas, view]);
-
+    useWheel(canvas, view);
     return { panning, onPointerDown };
 }
 

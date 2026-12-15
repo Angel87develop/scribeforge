@@ -1,13 +1,14 @@
-/// The relationships between characters, or between places, and the map that
-/// shows each of them.
+/// The relationships between characters, between places or between any other
+/// sheets, and the map that shows each of them.
 ///
 /// Mirrors `src-tauri/src/relationships/` and
 /// `src-tauri/src/commands/relationships.rs`.
 
 import { invoke } from "@tauri-apps/api/core";
 
-/** What a map is about. */
-export type MapAbout = "characters" | "places";
+/** What a map is about: the sheets that are its cards. `type:` goes before the
+ *  id of a type of sheet. */
+export type MapAbout = "characters" | "places" | "everything" | `type:${string}`;
 
 /** Kept in the sheet of the one it starts from. */
 export interface Relationship {

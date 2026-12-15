@@ -1,5 +1,5 @@
-//! The relationships between the characters of the story, or between its
-//! places, and the map that shows each of them.
+//! The relationships between the characters of the story, between its places
+//! or between the sheets of any type, and the map that shows each of them.
 //!
 //! A relationship is kept in the sheet of the one it starts from, so the
 //! sheet and the map always say the same. The map itself (`map`) only adds
@@ -17,26 +17,62 @@ use crate::places;
 use crate::project::document::{Document, SheetRelation};
 use crate::project::model::Project;
 
-/// What a map is about. Only two of the same can be related.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
+/// What a map is about: the sheets that are its cards. "characters",
+/// "places", "everything" or "type:<id>" for the interface.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(try_from = "String", into = "String")]
 pub enum About {
     Characters,
     Places,
+    /// The sheets of a type of the project.
+    Type(String),
+    /// Every sheet there is, whatever its kind.
+    Everything,
 }
 
-impl About {
-    /// The sheets that are on the map.
-    fn sheets(self, project: &Project) -> Vec<&Document> {
-        match self {
-            Self::Characters => characters::sheets(project),
-            Self::Places => places::sheets(project),
+pub const EVERYTHING: &str = "everything";
+const TYPE: &str = "type:";
+
+impl TryFrom<String> for About {
+    type Error = String;
+
+    fn try_from(s: String) -> Result<Self, String> {
+        match s.as_str() {
+            "characters" => Ok(Self::Characters),
+            "places" => Ok(Self::Places),
+            EVERYTHING => Ok(Self::Everything),
+            _ => match s.strip_prefix(TYPE) {
+                Some(id) if !id.is_empty() => Ok(Self::Type(id.to_string())),
+                _ => Err(format!("unknown map: {s}")),
+            },
         }
     }
 }
 
-/// A relationship between two characters or two places, seen from outside
-/// their sheets.
+impl From<About> for String {
+    fn from(about: About) -> Self {
+        match about {
+            About::Characters => "characters".into(),
+            About::Places => "places".into(),
+            About::Type(id) => format!("{TYPE}{id}"),
+            About::Everything => EVERYTHING.into(),
+        }
+    }
+}
+
+impl About {
+    /// The sheets that are on the map.
+    fn sheets<'a>(&self, project: &'a Project) -> Vec<&'a Document> {
+        match self {
+            Self::Characters => characters::sheets(project),
+            Self::Places => places::sheets(project),
+            Self::Type(id) => project.sheets(Some(id)),
+            Self::Everything => project.sheets(None),
+        }
+    }
+}
+
+/// A relationship between two sheets, seen from outside them.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Relationship {
     pub id: Uuid,
@@ -115,9 +151,8 @@ fn identified(owner: Uuid, relations: &[SheetRelation]) -> Vec<(Uuid, &SheetRela
         .collect()
 }
 
-/// Every relationship between two characters, or two places, outside the
-/// Trash.
-pub fn list(project: &Project, about: About) -> Vec<Relationship> {
+/// Every relationship between two of the sheets of a map, outside the Trash.
+pub fn list(project: &Project, about: &About) -> Vec<Relationship> {
     let sheets = about.sheets(project);
     let cast: HashSet<Uuid> = sheets.iter().map(|d| d.id).collect();
     let mut used = HashSet::new();
@@ -134,11 +169,10 @@ pub fn list(project: &Project, about: About) -> Vec<Relationship> {
         .collect()
 }
 
-/// Make `relationships` the ones there are between characters, or between
-/// places. What a sheet says about anything else (scenes, the other kind,
-/// what is in the Trash) stays as it is, and a sheet that says the same
-/// already is not touched.
-pub fn replace(project: &mut Project, about: About, relationships: &[Relationship]) {
+/// Make `relationships` the ones there are between the sheets of a map. What a
+/// sheet says about anything else (scenes, other kinds, what is in the Trash)
+/// stays as it is, and a sheet that says the same already is not touched.
+pub fn replace(project: &mut Project, about: &About, relationships: &[Relationship]) {
     let cast: HashSet<Uuid> = about.sheets(project).iter().map(|d| d.id).collect();
     let before = list(project, about);
     for owner in &cast {

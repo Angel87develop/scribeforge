@@ -25,6 +25,7 @@ import {
     withCustomProfile,
 } from "./formatProfiles";
 import { t } from "../../shared/i18n";
+import { PAGE_SIZES } from "../Compile/lib/compileOptions";
 
 interface Props {
     format: FormatSettings;
@@ -195,9 +196,11 @@ export function FormatPreferences({ format, builtins, textWidth, onFormat, onTex
                             value={e.page_size}
                             onChange={(ev) => editExport({ page_size: ev.target.value as typeof e.page_size })}
                         >
-                            <option value="a4">{t("A4 (21 × 29.7 cm)")}</option>
-                            <option value="a5">{t("A5 (14.8 × 21 cm)")}</option>
-                            <option value="letter">{t("US Letter (21.6 × 27.9 cm)")}</option>
+                            {PAGE_SIZES.map((size) => (
+                                <option key={size.id} value={size.id}>
+                                    {t(size.label)}
+                                </option>
+                            ))}
                         </select>
                     </label>
                     <label className="form-field">

@@ -15,7 +15,7 @@ pub fn to_txt(c: &Compiled) -> String {
         out.push_str(&c.title);
         out.push('\n');
         if !c.author.is_empty() {
-            out.push_str(&format!("by {}\n", c.author));
+            out.push_str(&format!("{}\n", c.by_line()));
         }
         out.push_str("\n\n\n");
     }
@@ -34,7 +34,7 @@ pub fn to_txt(c: &Compiled) -> String {
                 out.push_str(&s.separator);
                 out.push_str("\n\n");
             }
-            Flow::Block(b) => txt_block(b, &mut out),
+            Flow::Block(b, _) => txt_block(b, &mut out),
         }
     }
     trim_end_newlines(&mut out);
@@ -96,7 +96,7 @@ pub fn to_markdown(c: &Compiled) -> String {
     if s.title_page {
         out.push_str(&format!("# {}\n\n", md_escape(&c.title)));
         if !c.author.is_empty() {
-            out.push_str(&format!("*by {}*\n\n", md_escape(&c.author)));
+            out.push_str(&format!("*{}*\n\n", md_escape(&c.by_line())));
         }
     }
     for f in c.flow() {
@@ -115,7 +115,7 @@ pub fn to_markdown(c: &Compiled) -> String {
                     out.push_str("\n\n");
                 }
             }
-            Flow::Block(b) => md_block(b, s.keep_formatting, &mut out),
+            Flow::Block(b, _) => md_block(b, s.keep_formatting, &mut out),
         }
     }
     trim_end_newlines(&mut out);

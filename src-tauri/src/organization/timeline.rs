@@ -35,6 +35,9 @@ pub struct TimelineEvent {
     /// Character documents involved.
     #[serde(default)]
     pub characters: Vec<Uuid>,
+    /// The place where it happens.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub place: Option<Uuid>,
 }
 
 impl TimelineEvent {
@@ -112,6 +115,7 @@ mod tests {
             color: String::new(),
             document: None,
             characters: vec![],
+            place: None,
         }
     }
 

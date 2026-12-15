@@ -45,7 +45,9 @@ interface Props {
     onPlace: (id: string, at: At) => void;
     onAddDocument: (id: string, at?: At) => void;
     /** True when the card was added. */
-    onAddCard: (name: string) => Promise<boolean>;
+    onAddCard: (name: string, kind?: string) => Promise<boolean>;
+    /** The kinds of card that there can be, when there are several. */
+    kinds?: { id: string; name: string }[];
 }
 
 /** Without accents or capitals. */
@@ -110,9 +112,11 @@ export const SidePanel = forwardRef<HTMLInputElement, Props>(function SidePanel(
 type ListProps = Props & { matches: (text: string) => boolean; searching: boolean };
 
 function Cast(p: ListProps) {
-    const { data, cards, editable, matches, searching, onGo, onHover, onHide, onPlace, onAddCard } = p;
+    const { data, cards, editable, matches, searching, onGo, onHover, onHide, onPlace, onAddCard, kinds } = p;
     const { tags, words } = useSubject();
     const [draft, setDraft] = useState("");
+    const [chosen, setChosen] = useState<string | undefined>();
+    const kind = kinds?.find((k) => k.id === chosen)?.id ?? kinds?.[0]?.id;
     const counts = useMemo(() => {
         const n = new Map<string, number>();
         for (const r of data.relationships) for (const id of [r.from, r.to]) n.set(id, (n.get(id) ?? 0) + 1);
@@ -172,9 +176,18 @@ function Cast(p: ListProps) {
                     className="rm-add"
                     onSubmit={async (e) => {
                         e.preventDefault();
-                        if (await onAddCard(draft)) setDraft("");
+                        if (await onAddCard(draft, kind)) setDraft("");
                     }}
                 >
+                    {kinds && (
+                        <select value={kind} aria-label={t(words.tag)} onChange={(e) => setChosen(e.target.value)}>
+                            {kinds.map((k) => (
+                                <option key={k.id} value={k.id}>
+                                    {k.name}
+                                </option>
+                            ))}
+                        </select>
+                    )}
                     <input
                         type="text"
                         value={draft}
@@ -241,7 +254,7 @@ function Documents({ data, binder, editable, matches, searching, onGo, onHover, 
     const rows = useMemo(() => {
         const roots = childrenOf(binder, null).filter((d) => d.kind === "draft_root" || d.kind === "research_root");
         return roots.flatMap((root) =>
-            descendants(binder, root.id).filter(({ meta }) => meta.sheet_kind !== sheet && !meta.in_trash),
+            descendants(binder, root.id).filter(({ meta }) => (sheet ? meta.sheet_kind !== sheet : !meta.sheet_kind) && !meta.in_trash),
         );
     }, [binder, sheet]);
     const onMap = new Map(data.map.items.flatMap((i) => (i.kind === "document" ? [[i.document, i.id] as const] : [])));

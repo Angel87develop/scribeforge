@@ -33,8 +33,8 @@ pub fn to_epub(c: &Compiled) -> AppResult<Vec<u8>> {
         }
         // Each chapter starts its own file, so a page break is implied.
         let f = match f {
-            Flow::Section { title, show_title, level, chapter, .. } => {
-                Flow::Section { title, show_title, level, chapter, new_page: false }
+            Flow::Section { id, title, show_title, level, chapter, .. } => {
+                Flow::Section { id, title, show_title, level, chapter, new_page: false }
             }
             other => other,
         };
@@ -64,6 +64,12 @@ pub fn to_epub(c: &Compiled) -> AppResult<Vec<u8>> {
         zip.start_file("OEBPS/style.css", deflated)?;
         zip.write_all(css(s, true).as_bytes())?;
 
+        if let Some(cover) = c.cover {
+            zip.start_file("OEBPS/cover.jpg", stored)?;
+            zip.write_all(cover)?;
+            zip.start_file("OEBPS/cover.xhtml", deflated)?;
+            zip.write_all(cover_xhtml(c).as_bytes())?;
+        }
         if s.title_page {
             zip.start_file("OEBPS/title.xhtml", deflated)?;
             zip.write_all(xhtml_page(&c.title, &s.language, &title_page_html(c)).as_bytes())?;
@@ -100,30 +106,46 @@ fn xhtml_page(title: &str, lang: &str, body: &str) -> String {
     )
 }
 
-fn chapter_label(ch: &Chapter, i: usize) -> String {
+/// The whole page is the picture.
+fn cover_xhtml(c: &Compiled) -> String {
+    let label = c.settings.say("Cover", "Cubierta");
+    let body = format!(
+        "<div epub:type=\"cover\" style=\"margin:0;padding:0;text-align:center\">\
+         <img src=\"cover.jpg\" alt=\"{}\" style=\"max-width:100%;max-height:100vh\"/></div>\n",
+        escape(&c.title)
+    );
+    xhtml_page(label, &c.settings.language, &body)
+}
+
+fn chapter_label(c: &Compiled, ch: &Chapter, i: usize) -> String {
     if ch.title.trim().is_empty() {
-        format!("Chapter {}", i + 1)
+        format!("{} {}", c.settings.say("Chapter", "Capítulo"), i + 1)
     } else {
         ch.title.clone()
     }
 }
 
+fn title_page_label(c: &Compiled) -> &'static str {
+    c.settings.say("Title Page", "Portada")
+}
+
 fn nav_xhtml(c: &Compiled, chapters: &[Chapter]) -> String {
+    let contents = c.settings.say("Contents", "Índice");
     let mut items = String::new();
     if c.settings.title_page {
-        items.push_str("<li><a href=\"title.xhtml\">Title Page</a></li>\n");
+        items.push_str(&format!("<li><a href=\"title.xhtml\">{}</a></li>\n", title_page_label(c)));
     }
     for (i, ch) in chapters.iter().enumerate() {
         items.push_str(&format!(
             "<li><a href=\"chapter-{}.xhtml\">{}</a></li>\n",
             i + 1,
-            escape(&chapter_label(ch, i))
+            escape(&chapter_label(c, ch, i))
         ));
     }
     let body = format!(
-        "<nav epub:type=\"toc\" id=\"toc\">\n<h1>Contents</h1>\n<ol>\n{items}</ol>\n</nav>\n"
+        "<nav epub:type=\"toc\" id=\"toc\">\n<h1>{contents}</h1>\n<ol>\n{items}</ol>\n</nav>\n"
     );
-    xhtml_page("Contents", &c.settings.language, &body)
+    xhtml_page(contents, &c.settings.language, &body)
 }
 
 fn toc_ncx(c: &Compiled, chapters: &[Chapter]) -> String {
@@ -131,8 +153,9 @@ fn toc_ncx(c: &Compiled, chapters: &[Chapter]) -> String {
     let mut order = 1;
     if c.settings.title_page {
         points.push_str(&format!(
-            "<navPoint id=\"nav-title\" playOrder=\"{order}\"><navLabel><text>Title Page</text></navLabel>\
-             <content src=\"title.xhtml\"/></navPoint>\n"
+            "<navPoint id=\"nav-title\" playOrder=\"{order}\"><navLabel><text>{}</text></navLabel>\
+             <content src=\"title.xhtml\"/></navPoint>\n",
+            title_page_label(c)
         ));
         order += 1;
     }
@@ -141,7 +164,7 @@ fn toc_ncx(c: &Compiled, chapters: &[Chapter]) -> String {
             "<navPoint id=\"nav-{n}\" playOrder=\"{order}\"><navLabel><text>{t}</text></navLabel>\
              <content src=\"chapter-{n}.xhtml\"/></navPoint>\n",
             n = i + 1,
-            t = escape(&chapter_label(ch, i)),
+            t = escape(&chapter_label(c, ch, i)),
         ));
         order += 1;
     }
@@ -162,6 +185,16 @@ fn content_opf(c: &Compiled, chapters: &[Chapter]) -> String {
          <item id=\"css\" href=\"style.css\" media-type=\"text/css\"/>\n",
     );
     let mut spine = String::new();
+    // Old readers look for it in the metadata.
+    let mut cover = "";
+    if c.cover.is_some() {
+        cover = "<meta name=\"cover\" content=\"cover-picture\"/>\n";
+        manifest.push_str(
+            "<item id=\"cover-picture\" href=\"cover.jpg\" media-type=\"image/jpeg\" properties=\"cover-image\"/>\n\
+             <item id=\"cover\" href=\"cover.xhtml\" media-type=\"application/xhtml+xml\"/>\n",
+        );
+        spine.push_str("<itemref idref=\"cover\"/>\n");
+    }
     if c.settings.title_page {
         manifest.push_str("<item id=\"title\" href=\"title.xhtml\" media-type=\"application/xhtml+xml\"/>\n");
         spine.push_str("<itemref idref=\"title\"/>\n");
@@ -185,7 +218,7 @@ fn content_opf(c: &Compiled, chapters: &[Chapter]) -> String {
 <metadata xmlns:dc=\"http://purl.org/dc/elements/1.1/\">\n\
 <dc:identifier id=\"bookid\">urn:uuid:{id}</dc:identifier>\n\
 <dc:title>{title}</dc:title>\n{creator}<dc:language>{lang}</dc:language>\n\
-<meta property=\"dcterms:modified\">{modified}</meta>\n\
+<meta property=\"dcterms:modified\">{modified}</meta>\n{cover}\
 </metadata>\n<manifest>\n{manifest}</manifest>\n<spine toc=\"ncx\">\n{spine}</spine>\n</package>\n",
         lang = escape(&c.settings.language),
         id = c.project_id,

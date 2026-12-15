@@ -7,9 +7,14 @@ import { computeFormatState } from "./formatState";
 import { applyQuote, QUOTE, quoteStyleAt, removeQuote } from "./Quote";
 import { insertSceneBreak } from "./SceneBreak";
 import { alignPicture, selectedPicture } from "./textImageCommands";
+import { goToPlace, placeOf, type TextPlace } from "./textPlace";
 import { looksHardWrapped, looksLikeLine, wrapJoins, endsInSplitWord } from "./LineJoin";
 
 export interface EditorApi {
+    /** Where the caret is. */
+    getPlace: () => TextPlace | null;
+    /** Put the caret there, on screen. False when it is not in this editor. */
+    goToPlace: (place: TextPlace) => boolean;
     setBold: () => void;
     setItalic: () => void;
     setUnderline: () => void;
@@ -56,6 +61,7 @@ export interface EditorApi {
 }
 
 export interface EditorApiDeps {
+    documentId: string | undefined;
     /** Save the pending edits now. */
     flush: () => void;
     /** Whether the document has a comment margin. */
@@ -70,7 +76,14 @@ export interface EditorApiDeps {
 }
 
 export function createEditorApi(editor: Editor, deps: EditorApiDeps): EditorApi {
+    const { documentId } = deps;
     return {
+        getPlace: () => (documentId && !editor.isDestroyed ? placeOf(editor, documentId) : null),
+        goToPlace: (place) => {
+            if (place.doc !== documentId || editor.isDestroyed) return false;
+            goToPlace(editor, place);
+            return true;
+        },
         setBold: () => editor.chain().focus().toggleBold().run(),
         setItalic: () => editor.chain().focus().toggleItalic().run(),
         setUnderline: () => editor.chain().focus().toggleUnderline().run(),

@@ -23,7 +23,7 @@ export type MenuAction =
     // View
     | "toggle-binder" | "toggle-inspector" | "toggle-format-bar"
     | "view-editor" | "focus-mode" | "composition-mode" | "zoom-in" | "zoom-out" | "zoom-reset"
-    | "toggle-typewriter" | "timeline" | "relationship-map" | "place-map"
+    | "book-view" | "book-beside" | "cover" | "toggle-typewriter" | "timeline" | "relationship-map" | "family-tree" | "sheets" | "place-map" | "world-map"
     // Documents
     | "duplicate" | "rename" | "move-to-trash" | "restore" | "delete-permanently" | "take-snapshot"
     | "new-character-sheet" | "new-place-sheet"
@@ -38,7 +38,7 @@ export type MenuAction =
     // Window
     | "reset-layout"
     // Help
-    | "about" | "shortcuts";
+    | "about" | "shortcuts" | "updates";
 
 export interface MenuItemDef {
     action?: MenuAction;

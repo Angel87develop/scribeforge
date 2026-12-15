@@ -19,7 +19,7 @@ use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
 
-use crate::compile::CompileSettings;
+use crate::compile::{CompileSettings, PAGE_SIZES};
 
 /// Profile used on first start and when the stored id is unknown.
 pub const DEFAULT_PROFILE: &str = "classic";
@@ -56,7 +56,7 @@ pub struct FormatProfile {
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(default)]
 pub struct ExportFormat {
-    /// "a4", "a5" or "letter".
+    /// One of `compile::PAGE_SIZES`.
     pub page_size: String,
     /// Top, outer and bottom margins, in centimetres.
     pub margin_cm: f32,
@@ -250,7 +250,7 @@ impl FormatProfile {
         self.space_after_pt = clamp(self.space_after_pt, 0.0, 72.0, 0.0);
 
         let e = &mut self.export;
-        if !matches!(e.page_size.as_str(), "a4" | "a5" | "letter") {
+        if !PAGE_SIZES.iter().any(|(id, ..)| *id == e.page_size) {
             e.page_size = d.export.page_size.clone();
         }
         // The compile writers accept 0.25 to 3 inches.
@@ -295,6 +295,10 @@ impl FormatProfile {
             page_size: e.page_size.clone(),
             margin: inches(e.margin_cm),
             margin_left: inches(e.inner_margin_cm),
+            facing_pages: false,
+            chapters_on_right: false,
+            embed_fonts: true,
+            hyphenate: true,
             page_numbers: e.page_numbers,
             header_text: e.header_text.clone(),
             language: language.into(),

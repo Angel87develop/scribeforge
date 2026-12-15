@@ -33,6 +33,16 @@
   "bundle": {
     "active": true,
     "targets": ["msi", "nsis"],
+    "publisher": "ScribeForge",
+    "homepage": "https://scribeforgeweb.vercel.app",
+    "copyright": "© 2026 ScribeForge",
+    "category": "Productivity",
+    "shortDescription": "Writing app for novels, scripts and other long projects",
+    "windows": {
+      "nsis": {
+        "languages": ["English", "Spanish"]
+      }
+    },
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",

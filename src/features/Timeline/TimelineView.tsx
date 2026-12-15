@@ -12,6 +12,7 @@ import { api, type DocumentMetaDto, type TimelineEvent } from "../../shared/ipc"
 import { descendants, isFolderKind } from "../Binder/binderTree";
 import { DocIcon } from "../Binder/DocIcons";
 import { IconClose, IconOpen, IconPlus } from "../../shared/ui/Icons";
+import { useTroubles, type WrittenTrouble } from "../World Map/hooks/useTroubles";
 import "../Organization/organization.css";
 import { t, tn } from "../../shared/i18n";
 
@@ -45,11 +46,13 @@ function newEvent(document: string | null): TimelineEvent {
         color: "",
         document,
         characters: [],
+        place: null,
     };
 }
 
 export function TimelineView({ binder, currentDocumentId, onOpenDocument, onClose, onError }: Props) {
     const [events, setEvents] = useState<TimelineEvent[] | null>(null);
+    const troubles = useTroubles(events);
     const [editing, setEditing] = useState<TimelineEvent | null>(null);
     const [trackFilter, setTrackFilter] = useState("");
     const [characterFilter, setCharacterFilter] = useState("");
@@ -75,6 +78,7 @@ export function TimelineView({ binder, currentDocumentId, onOpenDocument, onClos
         () => binder.filter((d) => d.sheet_kind === "character" && !d.in_trash),
         [binder],
     );
+    const places = useMemo(() => binder.filter((d) => d.sheet_kind === "place" && !d.in_trash), [binder]);
     const scenes = useMemo(() => {
         const draft = binder.find((d) => d.kind === "draft_root");
         return draft ? descendants(binder, draft.id).filter((r) => !isFolderKind(r.meta.kind)) : [];
@@ -191,6 +195,7 @@ export function TimelineView({ binder, currentDocumentId, onOpenDocument, onClos
                                         lanes={lanes}
                                         events={r.events}
                                         byId={byId}
+                                        troubles={troubles}
                                         selectedId={editing?.id ?? null}
                                         onEdit={(e) => setEditing({ ...e })}
                                         onOpenDocument={onOpenDocument}
@@ -208,6 +213,7 @@ export function TimelineView({ binder, currentDocumentId, onOpenDocument, onClos
                             tracks={tracks.filter((t) => t !== MAIN_TRACK)}
                             scenes={scenes.map((s) => s.meta)}
                             characters={characters}
+                            places={places}
                             onSave={save}
                             onDelete={remove}
                             onCancel={() => setEditing(null)}
@@ -224,6 +230,7 @@ function TimelineRow({
     lanes,
     events,
     byId,
+    troubles,
     selectedId,
     onEdit,
     onOpenDocument,
@@ -232,6 +239,8 @@ function TimelineRow({
     lanes: string[];
     events: TimelineEvent[];
     byId: Map<string, DocumentMetaDto>;
+    /** Journeys that cannot arrive in time to each event. */
+    troubles: ReadonlyMap<string, WrittenTrouble[]>;
     selectedId: string | null;
     onEdit: (e: TimelineEvent) => void;
     onOpenDocument: (id: string) => void;
@@ -245,6 +254,7 @@ function TimelineRow({
                         .filter((e) => (e.track || MAIN_TRACK) === lane)
                         .map((e) => {
                             const scene = e.document ? byId.get(e.document) : undefined;
+                            const place = e.place ? byId.get(e.place) : undefined;
                             return (
                                 <article
                                     key={e.id}
@@ -261,7 +271,13 @@ function TimelineRow({
                                         {e.title}
                                     </div>
                                     {e.description && <div className="timeline-desc">{e.description}</div>}
-                                    {(scene || e.characters.length > 0) && (
+                                    {troubles.get(e.id)?.map(({ who, text }, i) => (
+                                        <div key={i} className="timeline-trouble">
+                                            {who && byId.has(who) && <b>{byId.get(who)!.title}. </b>}
+                                            {text}
+                                        </div>
+                                    ))}
+                                    {(scene || place || e.characters.length > 0) && (
                                         <div className="timeline-meta">
                                             {scene && (
                                                 <button
@@ -275,6 +291,12 @@ function TimelineRow({
                                                 >
                                                     <IconOpen size={11} /> {scene.title}
                                                 </button>
+                                            )}
+                                            {place && (
+                                                <span className="timeline-character">
+                                                    <DocIcon id="location:sheet" size={11} />
+                                                    {place.title}
+                                                </span>
                                             )}
                                             {e.characters.map((c) => {
                                                 const ch = byId.get(c);
@@ -302,6 +324,7 @@ function EventEditor({
     tracks,
     scenes,
     characters,
+    places,
     onSave,
     onDelete,
     onCancel,
@@ -311,6 +334,7 @@ function EventEditor({
     tracks: string[];
     scenes: DocumentMetaDto[];
     characters: DocumentMetaDto[];
+    places: DocumentMetaDto[];
     onSave: (e: TimelineEvent) => void;
     onDelete: (e: TimelineEvent) => void;
     onCancel: () => void;
@@ -388,6 +412,19 @@ function EventEditor({
                     ))}
                 </select>
             </label>
+            {places.length > 0 && (
+                <label className="form-field">
+                    <span className="form-field-label">{t("Place")}</span>
+                    <select value={e.place ?? ""} onChange={(x) => set({ place: x.target.value || null })}>
+                        <option value="">{t("(none)")}</option>
+                        {places.map((p) => (
+                            <option key={p.id} value={p.id}>
+                                {p.title}
+                            </option>
+                        ))}
+                    </select>
+                </label>
+            )}
             <div className="form-field">
                 <span className="form-field-label">{t("Characters")}</span>
                 {characters.length === 0 ? (

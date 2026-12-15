@@ -4,11 +4,13 @@ use std::fs;
 
 use tauri::State;
 
+use crate::book;
 use crate::compile::{self, CompileFormat, CompilePreset, CompileRequest};
 use crate::errors::{AppError, AppResult};
 use crate::format_profiles::{self};
 use crate::state::AppState;
 
+use super::book::design;
 use super::common::*;
 
 // ---------------------------------------------------------------------------
@@ -33,6 +35,22 @@ pub fn list_compile_presets(state: State<'_, AppState>) -> Vec<CompilePreset> {
             settings: s.format.active().compile_settings(&s.general.language),
         },
     );
+    // The writers say a few things by themselves.
+    for preset in &mut list {
+        preset.settings.language = s.general.language.clone();
+    }
+    drop(s);
+    if let Ok(book) = state.with_project(|p| Ok(p.book.clone())) {
+        list.insert(
+            1,
+            CompilePreset {
+                id: book::COMPILE_PRESET_ID.into(),
+                label: "Your Book".into(),
+                description: "The pages as they are in the book view, with the design you gave them there.".into(),
+                settings: design(&state, &book),
+            },
+        );
+    }
     list
 }
 

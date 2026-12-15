@@ -38,6 +38,9 @@ pub struct Settings {
     /// Working on the same project from several computers.
     #[serde(default)]
     pub sync: SyncSettings,
+    /// New versions of ScribeForge.
+    #[serde(default)]
+    pub updates: UpdateSettings,
 }
 
 impl Default for Settings {
@@ -52,6 +55,7 @@ impl Default for Settings {
             recent_projects: Vec::new(),
             default_project_dir: String::new(),
             sync: SyncSettings::default(),
+            updates: UpdateSettings::default(),
         }
     }
 }
@@ -249,6 +253,26 @@ impl Default for SyncSettings {
             warn_open_elsewhere: true,
             auto_reload: true,
         }
+    }
+}
+
+/// When to look for new versions.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct UpdateSettings {
+    /// Look for a new version once a day and fetch it.
+    #[serde(default = "default_true")]
+    pub automatic: bool,
+    /// When it last looked. Kept by the program, not by the preferences.
+    #[serde(default)]
+    pub last_check: Option<DateTime<Utc>>,
+    /// A version that the user did not want. Kept by the program too.
+    #[serde(default)]
+    pub skipped: String,
+}
+
+impl Default for UpdateSettings {
+    fn default() -> Self {
+        Self { automatic: true, last_check: None, skipped: String::new() }
     }
 }
 

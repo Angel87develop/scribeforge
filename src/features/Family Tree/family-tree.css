@@ -1,0 +1,633 @@
+/* The family tree. The sheet, the cards and the panels are the ones of the
+ * maps (`../Relationship Map/relationship-map.css`); here is what only the
+ * tree has. */
+
+/* ---- The cards ---- */
+
+.ft-card.selected {
+    z-index: 2;
+}
+.ft-card .rm-card-paper {
+    transition: box-shadow 0.15s ease;
+}
+.ft-kin {
+    position: absolute;
+    top: 5px;
+    left: 5px;
+    right: 5px;
+    display: -webkit-box;
+    width: fit-content;
+    max-width: 98px;
+    padding: 1.5px 7px 2.5px;
+    overflow: hidden;
+    border-radius: 3px;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    background: #8a4b24;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 1.22;
+}
+/* Somebody who has to exist, but nobody knows who. */
+.ft-card.stranger .rm-card-paper {
+    border: 1.5px dashed color-mix(in srgb, var(--rm-ink) 50%, transparent);
+    background: color-mix(in srgb, var(--bg-paper) 62%, transparent);
+    box-shadow: none;
+}
+.ft-card.stranger .rm-card-portrait {
+    flex-basis: 104px;
+    background: none;
+}
+.ft-card.stranger :is(.rm-card-initial, .rm-card-name) {
+    color: color-mix(in srgb, var(--rm-ink) 62%, transparent);
+}
+.ft-card.stranger .rm-card-name span {
+    font-style: italic;
+}
+.ft-card.stranger:is(.selected, .target) .rm-card-paper {
+    border-color: transparent;
+    box-shadow: 0 0 0 2.5px var(--accent);
+}
+
+/* Around the one selected. */
+.ft-plus {
+    position: absolute;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    margin: -11px;
+    padding: 0;
+    border: 2px solid var(--bg-paper);
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 1px 4px rgba(var(--rm-shade), 0.5);
+    color: var(--text-on-primary);
+    animation: sf-fade 0.15s ease;
+}
+.rm-root .ft-plus:hover:not(:disabled) {
+    background: var(--accent);
+    transform: scale(1.16);
+}
+.ft-plus::before {
+    content: "";
+    position: absolute;
+    inset: -7px;
+    border-radius: 50%;
+}
+.ft-plus.n {
+    left: 50%;
+    top: -2px;
+}
+.ft-plus.s {
+    left: 50%;
+    top: calc(100% + 2px);
+}
+.ft-plus.w {
+    left: -2px;
+    top: 62%;
+}
+.ft-plus.e {
+    left: calc(100% + 2px);
+    top: 62%;
+}
+
+/* Where somebody dragged over the card would go. */
+.ft-zones {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template: 30% 40% 30% / 1fr 1fr;
+    gap: 2px;
+    background: color-mix(in srgb, var(--bg-paper) 88%, transparent);
+    font-size: 10.5px;
+    font-weight: 600;
+}
+.ft-zones span {
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    border-radius: 4px;
+    color: var(--text-secondary);
+}
+.ft-zones :is(.parent, .child) {
+    grid-column: 1 / -1;
+}
+.ft-zones .on {
+    background: var(--accent);
+    color: var(--text-on-primary);
+}
+
+.rm-ghost small {
+    display: block;
+    font-size: 11px;
+    opacity: 0.78;
+}
+.rm-ghost small:empty {
+    display: none;
+}
+
+/* ---- The lines ---- */
+
+.ft-line {
+    --line: color-mix(in srgb, var(--rm-ink) 74%, var(--rm-ground));
+}
+.ft-lines .ft-line path.ink {
+    stroke: var(--line);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: stroke-width 0.12s ease;
+}
+.ft-line.adopted path.ink {
+    stroke-dasharray: 8 6;
+}
+.ft-line:is(.step, .foster) path.ink {
+    stroke-dasharray: 0.5 6;
+    stroke-width: 2.6;
+}
+.ft-line.couple {
+    --line: color-mix(in oklab, #b8405f var(--rm-pure), var(--rm-ink));
+}
+.ft-line.couple.parents {
+    --line: color-mix(in srgb, var(--rm-ink) 74%, var(--rm-ground));
+}
+.ft-line.couple.former {
+    --line: color-mix(in srgb, #b8405f 34%, var(--rm-ink));
+}
+.ft-line.couple:is(.lover, .former) path.ink {
+    stroke-dasharray: 6 5;
+}
+.ft-line.loose {
+    --line: color-mix(in oklab, #3f72a8 var(--rm-pure), var(--rm-ink));
+}
+.ft-line.loose path.ink {
+    stroke-dasharray: 2 6;
+}
+.ft-lines .ft-line:is(:hover, .lit) path.ink {
+    stroke-width: 3;
+}
+.ft-lines .ft-line.selected path.ink {
+    stroke-width: 3.6;
+}
+.ft-line .sign {
+    pointer-events: auto;
+    cursor: pointer;
+}
+.ft-line .sign .base {
+    fill: var(--bg-paper);
+    stroke: var(--line);
+    stroke-width: 1.4;
+}
+.ft-line.parents .sign .base {
+    display: none;
+}
+.ft-line .sign > :not(.base) {
+    fill: none;
+    stroke: var(--line);
+    stroke-width: 1.6;
+    stroke-linejoin: round;
+}
+.ft-line .sign > .full {
+    fill: var(--line);
+}
+.ft-line.selected .sign .base {
+    stroke: var(--accent);
+    stroke-width: 3;
+}
+.ft-loose {
+    position: absolute;
+    left: 0;
+    top: 0;
+    max-width: 150px;
+    height: 20px;
+    padding: 0 9px 1px;
+    overflow: hidden;
+    border: 0;
+    border-radius: 10px;
+    background: color-mix(in srgb, #3f72a8 13%, var(--bg-paper));
+    box-shadow: 0 0 0 1px color-mix(in srgb, #3f72a8 55%, transparent);
+    color: color-mix(in srgb, #3f72a8 70%, var(--ink));
+    font-size: 11px;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.rm-root .ft-loose:hover:not(:disabled) {
+    background: color-mix(in srgb, #3f72a8 24%, var(--bg-paper));
+}
+.ft-loose.selected {
+    box-shadow: 0 0 0 2px #3f72a8;
+}
+
+/* ---- The list ---- */
+
+.ft-root .rm-side-body {
+    padding-top: 3px;
+}
+.ft-group {
+    padding: 9px 8px 4px;
+    color: var(--text-secondary);
+    font-size: 11.5px;
+    font-weight: 600;
+}
+.ft-group small {
+    margin-left: 3px;
+    color: var(--text-muted);
+    font-family: var(--font-figures);
+    font-weight: 400;
+}
+.rm-row.ft-selected {
+    background: var(--bg-row-selected);
+}
+
+/* ---- The panels ---- */
+
+.ft-panel h3 {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 24px;
+    margin-bottom: 4px;
+}
+.ft-panel h3 .rm-button {
+    width: 24px;
+    height: 24px;
+}
+.ft-panel section {
+    margin-top: 10px;
+    padding-top: 8px;
+}
+.ft-hint {
+    color: var(--text-secondary);
+    font-size: 12px;
+    line-height: 1.5;
+}
+.ft-hint.center {
+    margin-top: 12px;
+    text-align: center;
+}
+.ft-gender {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-top: 14px;
+    color: var(--text-secondary);
+    font-size: 11.5px;
+}
+.ft-face {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    border: 1.5px dashed var(--border-strong);
+    border-radius: 50%;
+    color: var(--text-muted);
+    font-family: var(--font-display);
+}
+.ft-row {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    margin: 0 -6px;
+    border-radius: 5px;
+}
+.ft-row:hover {
+    background: var(--bg-row-hover);
+}
+.ft-who {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    padding: 4px 6px;
+    border: 0;
+    border-radius: 5px;
+    background: none;
+    color: var(--text-primary);
+    font-size: 12.5px;
+    text-align: left;
+}
+.rm-root .ft-who:hover:not(:disabled) {
+    background: none;
+}
+.ft-who > span:last-child {
+    flex: 1;
+    min-width: 0;
+}
+.ft-who :is(b, small) {
+    display: block;
+    overflow: hidden;
+    line-height: 1.3;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.ft-who b {
+    font-weight: 600;
+}
+.ft-who small {
+    color: var(--text-muted);
+    font-size: 11px;
+}
+/* The kind of tie and its bin, when they are wanted. */
+.ft-tie {
+    display: none;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 2px;
+    padding-right: 4px;
+}
+.ft-row:is(:hover, :focus-within) .ft-tie {
+    display: flex;
+}
+.ft-tie select {
+    max-width: 92px;
+    height: 24px;
+    padding: 0 2px;
+    font-size: 11px;
+}
+.ft-tie button {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    background: none;
+    color: var(--text-muted);
+}
+.ft-tie button:hover:not(:disabled) {
+    color: var(--danger);
+}
+
+.ft-add {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin: 6px -6px 2px;
+    padding: 9px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: var(--bg-elevated);
+}
+.ft-add :is(select, input) {
+    width: 100%;
+    height: 28px;
+    font-size: 12.5px;
+}
+.ft-add .rm-segment {
+    flex: none;
+}
+.ft-add .rm-segment button {
+    min-width: 0;
+}
+.ft-add .rm-segment span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.ft-also {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-secondary);
+    font-size: 12px;
+    white-space: nowrap;
+}
+.ft-also select {
+    flex: 1;
+    min-width: 0;
+}
+.ft-found {
+    display: flex;
+    flex-direction: column;
+    margin: 0 -4px;
+}
+.ft-found button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 3px 5px;
+    border: 0;
+    border-radius: 5px;
+    background: none;
+    color: var(--text-primary);
+    font-size: 12.5px;
+    text-align: left;
+}
+.ft-found button:hover:not(:disabled) {
+    background: var(--bg-row-hover);
+}
+.ft-found small {
+    padding: 4px 6px 0;
+    color: var(--text-muted);
+    font-size: 11px;
+}
+.ft-new {
+    display: grid;
+    place-items: center;
+    flex: 0 0 22px;
+    height: 22px;
+    border: 1px dashed var(--border-strong);
+    border-radius: 50%;
+    color: var(--text-secondary);
+}
+.ft-cancel {
+    align-self: flex-start;
+    padding: 2px 5px;
+    border: 0;
+    background: none;
+    color: var(--text-secondary);
+    font-size: 11.5px;
+}
+.rm-root .ft-cancel:hover:not(:disabled) {
+    background: none;
+    color: var(--text-primary);
+    text-decoration: underline;
+}
+
+.ft-sign {
+    display: grid;
+    place-items: center;
+    height: 26px;
+    margin-top: 12px;
+    color: #b8405f;
+}
+.ft-sign-icon {
+    flex-shrink: 0;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linejoin: round;
+}
+.ft-sign-icon .full {
+    fill: currentColor;
+}
+.ft-dash {
+    width: 40px;
+    border-top: 2px dashed #3f72a8;
+}
+.ft-bonds {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    margin: 0 -6px;
+}
+.ft-bonds button {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    height: 30px;
+    padding: 0 6px;
+    border: 0;
+    border-radius: 5px;
+    background: none;
+    color: var(--text-primary);
+    font-size: 12.5px;
+}
+.ft-bonds svg {
+    color: #b8405f;
+}
+.ft-bonds button:hover:not(:disabled) {
+    background: var(--bg-row-hover);
+}
+.rm-root .ft-bonds button[aria-checked="true"]:is(:hover, :not(:hover)) {
+    background: var(--bg-row-selected);
+    font-weight: 600;
+}
+.ft-ways {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+.ft-ways button {
+    padding: 6px 10px;
+    font-size: 12.5px;
+    text-align: left;
+}
+
+/* ---- The bars ---- */
+
+.ft-views {
+    position: absolute;
+    z-index: 3;
+    bottom: 12px;
+    display: flex;
+    justify-content: center;
+    pointer-events: none;
+    transition: left 0.24s var(--ease-out);
+}
+.ft-views > div {
+    display: flex;
+    align-items: center;
+    max-width: 100%;
+    padding: 4px;
+    pointer-events: auto;
+}
+.ft-views .rm-segment {
+    border: 0;
+    background: none;
+}
+.ft-views .rm-segment button {
+    height: 28px;
+    padding: 0 12px;
+    font-size: 12px;
+}
+.ft-views .rm-segment button:disabled {
+    opacity: 0.45;
+}
+.ft-about {
+    padding: 0 12px 1px 6px;
+    overflow: hidden;
+    color: var(--text-secondary);
+    font-size: 12px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.ft-warning {
+    display: grid;
+    place-items: center;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 9px;
+    background: var(--warning, #b7791f);
+    color: #fff;
+    font-family: var(--font-figures);
+    font-size: 11px;
+}
+.ft-troubles {
+    width: 290px;
+}
+.ft-troubles h3 {
+    margin-bottom: 6px;
+    font-size: 12px;
+    font-weight: 600;
+}
+.ft-troubles button {
+    display: block;
+    width: 100%;
+    height: auto;
+    padding: 6px 8px;
+    border: 0;
+    border-radius: 5px;
+    background: none;
+    color: var(--text-primary);
+    font-size: 12.5px;
+    line-height: 1.4;
+    text-align: left;
+}
+.ft-troubles button:hover:not(:disabled) {
+    background: var(--bg-row-hover);
+}
+.ft-legend {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px 8px;
+    color: var(--text-secondary);
+    font-size: 11.5px;
+    line-height: 1.25;
+}
+.ft-legend span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.ft-legend svg {
+    flex-shrink: 0;
+}
+
+.ft-first {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    max-width: 440px;
+    margin-top: 8px;
+}
+.rm-empty .ft-first button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    width: 92px;
+    margin: 0;
+    padding: 8px 4px;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: var(--rm-ink);
+    font-size: 12.5px;
+}
+.rm-empty .ft-first button:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--rm-ink) 10%, transparent);
+}
+.ft-first span:last-child {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}

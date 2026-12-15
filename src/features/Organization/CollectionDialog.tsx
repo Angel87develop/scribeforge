@@ -4,6 +4,7 @@
 
 import { useEffect, useState } from "react";
 import { api, type Collection, type CollectionQuery } from "../../shared/ipc";
+import { useSheets } from "../Sheets/sheets";
 import { useOrganization } from "./organization";
 import { IconList } from "../../shared/ui/Icons";
 import "../../shared/styles/dialogs.css";
@@ -33,6 +34,7 @@ const EMPTY_QUERY: CollectionQuery = {
 
 export function CollectionDialog({ collection, kind, initialItems, onSaved, onClose, onError }: Props) {
     const { labels, statuses } = useOrganization();
+    const { kinds } = useSheets();
     const [draft, setDraft] = useState<Collection>(
         () =>
             collection ?? {
@@ -59,7 +61,7 @@ export function CollectionDialog({ collection, kind, initialItems, onSaved, onCl
     // Suggest a name from the criteria while the user has not typed one.
     const suggested =
         draft.kind === "search"
-            ? [q.status, q.label, q.sheet === "character" ? t("Characters") : q.sheet === "place" ? t("Places") : "", q.keyword, q.text && `“${q.text}”`]
+            ? [q.status, q.label, kinds.find((k) => k.id === q.sheet)?.plural, q.keyword, q.text && `“${q.text}”`]
                   .filter(Boolean)
                   .join(" · ") || t("Saved search")
             : t("New collection");
@@ -172,8 +174,11 @@ export function CollectionDialog({ collection, kind, initialItems, onSaved, onCl
                                     <span className="form-field-label">{t("Sheets")}</span>
                                     <select value={q.sheet} onChange={(e) => setQ({ sheet: e.target.value })}>
                                         <option value="">{t("Any document")}</option>
-                                        <option value="character">{t("Character sheets")}</option>
-                                        <option value="place">{t("Place sheets")}</option>
+                                        {kinds.map((k) => (
+                                            <option key={k.id} value={k.id}>
+                                                {k.plural}
+                                            </option>
+                                        ))}
                                         <option value="any">{t("Any sheet")}</option>
                                     </select>
                                 </label>

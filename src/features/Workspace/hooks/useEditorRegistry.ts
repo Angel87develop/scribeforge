@@ -4,6 +4,10 @@
 
 import { useCallback, useRef } from "react";
 import type { EditorApi } from "../../Editor/editorApi";
+import type { TextPlace } from "../../Editor/textPlace";
+
+/** How long a place waits for the editor of its document. */
+const PLACE_MS = 4000;
 
 export function useEditorRegistry() {
     const editorApisRef = useRef<Map<string, EditorApi>>(new Map());
@@ -13,9 +17,18 @@ export function useEditorRegistry() {
     /** Stores what the relationship map has pending, while it is open. */
     const flushMapRef = useRef<(() => Promise<void>) | null>(null);
 
+    /** Where the caret goes as soon as the editor of its document is there. */
+    const nextPlaceRef = useRef<{ place: TextPlace; asked: number } | null>(null);
+
     const registerEditorApi = useCallback((paneKey: string, api: EditorApi | null) => {
-        if (api) editorApisRef.current.set(paneKey, api);
-        else editorApisRef.current.delete(paneKey);
+        if (!api) {
+            editorApisRef.current.delete(paneKey);
+            return;
+        }
+        editorApisRef.current.set(paneKey, api);
+        const next = nextPlaceRef.current;
+        if (next && Date.now() - next.asked > PLACE_MS) nextPlaceRef.current = null;
+        else if (next && api.goToPlace(next.place)) nextPlaceRef.current = null;
     }, []);
 
     const onPaneFocused = useCallback((paneKey: string) => {
@@ -29,5 +42,35 @@ export function useEditorRegistry() {
         await Promise.allSettled([...pendingSavesRef.current, flushMapRef.current?.()]);
     }, []);
 
-    return { editorApisRef, focusedPaneRef, pendingSavesRef, flushMapRef, registerEditorApi, onPaneFocused, flushEditors };
+    /** Wait for the text that is already on its way, without sending more. */
+    const settled = useCallback(async () => {
+        await Promise.allSettled([...pendingSavesRef.current]);
+    }, []);
+
+    /** Where the caret is, in the pane that was used last. */
+    const getPlace = useCallback((): TextPlace | null => {
+        const apis = editorApisRef.current;
+        return (apis.get(focusedPaneRef.current) ?? apis.values().next().value)?.getPlace() ?? null;
+    }, []);
+
+    /** Go to a place of the text. False when its document has to be opened
+     *  first: then the caret goes there once it is. */
+    const goToPlace = useCallback((place: TextPlace): boolean => {
+        for (const api of editorApisRef.current.values()) if (api.goToPlace(place)) return true;
+        nextPlaceRef.current = { place, asked: Date.now() };
+        return false;
+    }, []);
+
+    return {
+        editorApisRef,
+        focusedPaneRef,
+        pendingSavesRef,
+        flushMapRef,
+        registerEditorApi,
+        onPaneFocused,
+        flushEditors,
+        settled,
+        getPlace,
+        goToPlace,
+    };
 }

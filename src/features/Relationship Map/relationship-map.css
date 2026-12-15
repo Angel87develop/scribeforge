@@ -1180,6 +1180,12 @@ cite.rm-quote-author::before {
     padding: 8px 8px 8px 10px;
     border-top: 1px solid var(--separator);
 }
+.rm-add select {
+    flex: 0 1 84px;
+    min-width: 0;
+    height: 30px;
+    font-size: 12.5px;
+}
 .rm-add input {
     flex: 1;
     min-width: 0;

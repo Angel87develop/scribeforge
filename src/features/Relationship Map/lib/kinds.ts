@@ -10,10 +10,18 @@ import { t } from "../../../shared/i18n";
 import { CONNECTIONS } from "./connectionKinds";
 import { OTHER, type Kind, type Suggestion } from "./kind";
 import { RELATIONSHIPS } from "./relationshipKinds";
+import { OWN_KINDS } from "./thingKinds";
 
-const ALL = [...RELATIONSHIPS, ...CONNECTIONS];
+const ALL = [...RELATIONSHIPS, ...CONNECTIONS, ...OWN_KINDS];
 
 export const findKind = (id: string): Kind => ALL.find((k) => k.id === id) ?? OTHER;
+
+/** These kinds and the ones of the relationships that are not among them: a
+ *  map of everything has lines that come from the others. */
+export function withUsed(kinds: Kind[], relationships: Pick<Relationship, "kind">[]): Kind[] {
+    const others = new Set(relationships.map((r) => findKind(r.kind)).filter((k) => !kinds.includes(k)));
+    return others.size ? [...kinds, ...others] : kinds;
+}
 
 export const colorOf = (r: Relationship): string => r.color || findKind(r.kind).color;
 

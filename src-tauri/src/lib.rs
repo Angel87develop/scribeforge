@@ -4,10 +4,14 @@
 //! and installs the global error logger.
 
 pub mod artwork;
+pub mod atlas;
+pub mod book;
 pub mod characters;
 mod commands;
 pub mod compile;
+pub mod cover;
 pub mod errors;
+pub mod fonts;
 pub mod format_profiles;
 pub mod import;
 pub mod organization;
@@ -17,14 +21,37 @@ pub mod quotes;
 pub mod relationships;
 pub mod scene_breaks;
 pub mod settings;
+pub mod sheets;
 mod state;
 pub mod storage;
 pub mod sync;
 pub mod templates;
+pub mod updates;
 pub mod writing;
 
 use state::AppState;
 use tauri::Manager;
+use updates::Updates;
+
+/// The interface is drawn by WebView2, which comes with Windows 11 and with
+/// nearly every Windows 10. The installers bring it when it is not there, but
+/// the Microsoft Store does not, and without this word nothing would open.
+#[cfg(windows)]
+fn tell_what_is_missing() {
+    #[link(name = "kernel32")]
+    extern "system" {
+        fn GetUserDefaultUILanguage() -> u16;
+    }
+    const SPANISH: u16 = 0x0a;
+    const ADDRESS: &str = "https://go.microsoft.com/fwlink/p/?LinkId=2124703";
+    // In the language of Windows: nobody has chosen another one yet.
+    let text = match unsafe { GetUserDefaultUILanguage() } & 0x3ff {
+        SPANISH => format!("ScribeForge necesita Microsoft Edge WebView2, que no está en este ordenador. Es gratuito. Instálalo y vuelve a abrir ScribeForge:\n\n{ADDRESS}"),
+        _ => format!("ScribeForge needs Microsoft Edge WebView2, which is not on this computer. It is free. Install it and open ScribeForge again:\n\n{ADDRESS}"),
+    };
+    log::error!("WebView2 is not installed");
+    rfd::MessageDialog::new().set_level(rfd::MessageLevel::Error).set_title("ScribeForge").set_description(text).show();
+}
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -39,8 +66,15 @@ pub fn run() {
         AppState::default()
     });
 
+    #[cfg(windows)]
+    if tauri::webview_version().is_err() {
+        return tell_what_is_missing();
+    }
+
+    updates::install::others::say_open();
     tauri::Builder::default()
         .manage(app_state)
+        .manage(Updates::init())
         .on_window_event(|window, event| {
             if let tauri::WindowEvent::CloseRequested { .. } = event {
                 log::info!("Window '{}' close requested", window.label());
@@ -100,6 +134,15 @@ pub fn run() {
             commands::projects::get_default_project_dir,
             commands::projects::project_path_exists,
             commands::projects::pick_save_file,
+            commands::book::get_book,
+            commands::book::save_book,
+            commands::book::lay_out_book,
+            commands::book::list_fonts,
+            commands::cover::get_cover,
+            commands::cover::save_cover,
+            commands::cover::set_cover_front,
+            commands::cover::fonts_for_print,
+            commands::cover::export_cover,
             commands::compile::list_compile_presets,
             commands::compile::list_format_profiles,
             commands::compile::compile_project,
@@ -147,12 +190,35 @@ pub fn run() {
             commands::characters::get_character_portrait,
             commands::places::list_places,
             commands::places::update_place,
+            commands::sheets::get_sheets,
+            commands::sheets::save_sheet_type,
+            commands::sheets::delete_sheet_type,
+            commands::sheets::update_sheet_look,
+            commands::sheets::set_sheet_field,
             commands::relationships::get_relationship_map,
             commands::relationships::list_relationships,
             commands::relationships::save_relationship_map,
             commands::relationships::export_relationship_map,
+            commands::atlas::get_atlas,
+            commands::atlas::save_world_map,
+            commands::atlas::delete_world_map,
+            commands::atlas::save_travel_rules,
+            commands::atlas::export_world_map,
+            commands::updates::get_update_status,
+            commands::updates::check_for_updates,
+            commands::updates::fetch_update,
+            commands::updates::stop_update,
+            commands::updates::install_update,
+            commands::updates::update_on_exit,
+            commands::updates::skip_update,
+            commands::updates::forget_update,
             commands::preferences::quit_app,
         ])
-        .run(tauri::generate_context!())
-        .expect("error while running ScribeForge");
+        .build(tauri::generate_context!())
+        .expect("error while running ScribeForge")
+        .run(|app, event| {
+            if let tauri::RunEvent::Exit = event {
+                commands::updates::install_on_exit(&app.state::<Updates>());
+            }
+        });
 }

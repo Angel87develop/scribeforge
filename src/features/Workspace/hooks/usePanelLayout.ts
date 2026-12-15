@@ -1,11 +1,15 @@
-/// Side panels (binder, inspector), their widths, and the zoom of the body.
-/// Open state and widths are remembered in localStorage.
+/// Side panels (binder, the page of the book, inspector), their widths, and the
+/// zoom of the body. Open state and widths are remembered in localStorage.
 
 import { useCallback, useEffect, useState } from "react";
 import {
     BINDER_DEFAULT_WIDTH,
     BINDER_KEY,
     BINDER_OPEN_KEY,
+    BOOK_DEFAULT_WIDTH,
+    BOOK_EDITOR_WIDTH,
+    BOOK_KEY,
+    BOOK_OPEN_KEY,
     EDITOR_MIN_WIDTH,
     INSPECTOR_DEFAULT_WIDTH,
     INSPECTOR_KEY,
@@ -15,11 +19,15 @@ import {
     loadWidth,
 } from "../model";
 
+type PanelName = "binder" | "book" | "inspector";
+
 export function usePanelLayout() {
     const [binderOpen, setBinderOpen] = useState(() => localStorage.getItem(BINDER_OPEN_KEY) !== "0");
     const [inspectorOpen, setInspectorOpen] = useState(() => localStorage.getItem(INSPECTOR_OPEN_KEY) !== "0");
+    const [bookOpen, setBookOpen] = useState(() => localStorage.getItem(BOOK_OPEN_KEY) === "1");
     const [binderWidth, setBinderWidth] = useState(() => loadWidth(BINDER_KEY, BINDER_DEFAULT_WIDTH));
     const [inspectorWidth, setInspectorWidth] = useState(() => loadWidth(INSPECTOR_KEY, INSPECTOR_DEFAULT_WIDTH));
+    const [bookWidth, setBookWidth] = useState(() => loadWidth(BOOK_KEY, BOOK_DEFAULT_WIDTH));
     const [zoom, setZoom] = useState(1);
 
     useEffect(() => {
@@ -28,25 +36,28 @@ export function usePanelLayout() {
     useEffect(() => {
         localStorage.setItem(INSPECTOR_KEY, String(inspectorWidth));
     }, [inspectorWidth]);
+    useEffect(() => {
+        localStorage.setItem(BOOK_KEY, String(bookWidth));
+    }, [bookWidth]);
 
     /** Dragging a resizer widens one side panel and narrows the editor; the
      *  editor always keeps EDITOR_MIN_WIDTH. Double-click restores the default. */
     const startResize = useCallback(
-        (which: "binder" | "inspector") => (e: React.MouseEvent) => {
+        (which: PanelName) => (e: React.MouseEvent) => {
             e.preventDefault();
             const handle = e.currentTarget as HTMLElement;
             const startX = e.clientX;
-            const startW = which === "binder" ? binderWidth : inspectorWidth;
-            const other = which === "binder" ? (inspectorOpen ? inspectorWidth : 0) : binderOpen ? binderWidth : 0;
-            const max = Math.max(PANEL_MIN_WIDTH, Math.min(PANEL_MAX_WIDTH, window.innerWidth - other - EDITOR_MIN_WIDTH));
+            const shown = { binder: binderOpen ? binderWidth : 0, book: bookOpen ? bookWidth : 0, inspector: inspectorOpen ? inspectorWidth : 0 };
+            const set = { binder: setBinderWidth, book: setBookWidth, inspector: setInspectorWidth }[which];
+            const startW = shown[which];
+            const others = shown.binder + shown.book + shown.inspector - startW;
+            const max = Math.max(PANEL_MIN_WIDTH, Math.min(PANEL_MAX_WIDTH, window.innerWidth - others - EDITOR_MIN_WIDTH));
             handle.classList.add("active");
             document.body.classList.add("col-resizing");
             const onMove = (ev: MouseEvent) => {
                 const delta = ev.clientX - startX;
                 const next = which === "binder" ? startW + delta : startW - delta;
-                const clamped = Math.max(PANEL_MIN_WIDTH, Math.min(max, next));
-                if (which === "binder") setBinderWidth(clamped);
-                else setInspectorWidth(clamped);
+                set(Math.max(PANEL_MIN_WIDTH, Math.min(max, next)));
             };
             const onUp = () => {
                 handle.classList.remove("active");
@@ -57,18 +68,45 @@ export function usePanelLayout() {
             document.addEventListener("mousemove", onMove);
             document.addEventListener("mouseup", onUp);
         },
-        [binderWidth, inspectorWidth, binderOpen, inspectorOpen],
+        [binderWidth, bookWidth, inspectorWidth, binderOpen, bookOpen, inspectorOpen],
     );
+
+    /** The page beside the text takes the place of the inspector when the
+     *  window has no room for both, and is narrower when that is not enough. */
+    const showBook = useCallback(
+        (open: boolean) => {
+            setBookOpen(open);
+            localStorage.setItem(BOOK_OPEN_KEY, open ? "1" : "0");
+            if (!open) return;
+            const room = window.innerWidth - (binderOpen ? binderWidth : 0) - BOOK_EDITOR_WIDTH;
+            if (inspectorOpen && room - inspectorWidth < bookWidth) {
+                setInspectorOpen(false);
+                localStorage.setItem(INSPECTOR_OPEN_KEY, "0");
+            }
+            setBookWidth((w) => Math.max(PANEL_MIN_WIDTH, Math.min(w, room)));
+        },
+        [binderOpen, binderWidth, inspectorOpen, inspectorWidth, bookWidth],
+    );
+
+    // The window can be smaller than the last time.
+    useEffect(() => {
+        if (bookOpen) showBook(true);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
 
     return {
         binderOpen,
         setBinderOpen,
         inspectorOpen,
         setInspectorOpen,
+        bookOpen,
+        showBook,
         binderWidth,
         setBinderWidth,
         inspectorWidth,
         setInspectorWidth,
+        bookWidth,
+        setBookWidth,
         zoom,
         setZoom,
         startResize,
