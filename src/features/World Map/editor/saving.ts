@@ -4,6 +4,7 @@
 import { api } from "../../../shared/ipc";
 import { groundToPng } from "../engine/ground/store";
 import { blobToDataUrl } from "../lib/assets";
+import { withCell } from "../lib/distance";
 import type { WorldMap } from "../lib/model";
 import type { MapEditor } from "./MapEditor";
 
@@ -51,7 +52,8 @@ export class Saving {
             this.asset = await api.addTextImage(await blobToDataUrl(await groundToPng(editor.ground)));
             this.turn = groundTurn;
         }
-        const kept = { ...map, ground: this.asset };
+        // The size of the cells for the versions that only read it in map units.
+        const kept = { ...map, ground: this.asset, look: withCell(map, map.look.gridLength) };
         await api.saveWorldMap(kept);
         this.onSaved(kept);
     }

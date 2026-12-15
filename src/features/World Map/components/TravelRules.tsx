@@ -5,7 +5,9 @@ import { useEffect, useRef, useState } from "react";
 import { t } from "../../../shared/i18n";
 import { IconPlus, IconTrash } from "../../../shared/ui/Icons";
 import type { Calendar, TravelMode, TravelRules as Rules } from "../lib/model";
+import { convert, SYSTEM_UNITS, systemOf, type System } from "../lib/distance";
 import { MODES } from "../lib/open";
+import { SystemChoice } from "./Scale";
 
 /** English; translated when shown. */
 const MEDIUMS: { id: TravelMode["medium"]; name: string }[] = [
@@ -96,10 +98,29 @@ export function TravelRules({ rules, readOnly, onSave, onClose }: Props) {
     );
 }
 
+/** A speed in the big unit of a system. Those of the app keep their round
+ *  numbers; the rest are rounded as a person would write them. */
+function speedIn(mode: TravelMode, system: System): TravelMode {
+    const unit = SYSTEM_UNITS[system][0];
+    const value = convert(mode.perDay, mode.unit, unit);
+    if (value === null) return mode;
+    const usual = MODES.find((m) => m.id === mode.id);
+    const round = (v: number) => (v >= 10 ? Math.round(v) : Math.round(v * 10) / 10);
+    // Still the one of the app, as it was written in its unit.
+    const shown = usual ? convert(usual.perDay, usual.unit, mode.unit) : null;
+    if (usual && shown !== null && Math.abs(round(shown) - mode.perDay) < 1e-9) return { ...mode, perDay: round(convert(usual.perDay, usual.unit, unit)!), unit };
+    return { ...mode, perDay: round(value), unit };
+}
+
 function Modes({ modes, onChange }: { modes: TravelMode[]; onChange: (modes: TravelMode[]) => void }) {
     const set = (i: number, patch: Partial<TravelMode>) => onChange(modes.map((m, k) => (k === i ? { ...m, ...patch } : m)));
+    const systems = new Set(modes.map((m) => systemOf(m.unit)));
+    const shared = systems.size === 1 ? [...systems][0] : null;
     return (
         <>
+            <div className="wm-rules-system">
+                <SystemChoice unit={shared ? SYSTEM_UNITS[shared][0] : ""} onChange={(system) => onChange(modes.map((m) => speedIn(m, system)))} />
+            </div>
             <table>
                 <tbody>
                     {modes.map((m, i) => (

@@ -59,3 +59,24 @@ fn maps_are_saved_with_their_pictures() {
     assert_eq!(r.atlas.maps[0].journeys[0].stops[0].place, None);
     std::fs::remove_dir_all(&dir).ok();
 }
+
+/// The length of the cells in the world is kept; a map written before it
+/// existed is read without it.
+#[test]
+fn cells_keep_their_length_in_the_world() {
+    let old: WorldMap = serde_json::from_value(serde_json::json!({
+        "id": Uuid::new_v4(), "name": "Old", "width": 4000.0, "height": 3000.0, "across": 300.0, "unit": "mi",
+        "look": { "grid": "hex", "gridSize": 40.0 }
+    }))
+    .unwrap();
+    assert_eq!((old.look.grid_length, old.look.grid_note), (0.0, false));
+
+    let mut map = old.clone();
+    map.look.grid_length = 3.0;
+    map.look.grid_note = true;
+    let text = serde_json::to_value(&map).unwrap();
+    assert_eq!(text["look"]["gridLength"], 3.0);
+    assert_eq!(text["look"]["gridSize"], 40.0);
+    let back: WorldMap = serde_json::from_value(text).unwrap();
+    assert_eq!(back, map);
+}

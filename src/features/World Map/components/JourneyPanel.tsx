@@ -5,7 +5,7 @@ import { t } from "../../../shared/i18n";
 import { IconClose, IconPlus, IconTrash } from "../../../shared/ui/Icons";
 import { CharacterAvatar } from "../../Characters/components/CharacterAvatar";
 import { useEditor } from "../hooks/useEditor";
-import { shortDistance } from "../lib/distance";
+import { measure } from "../lib/distance";
 import * as trips from "../lib/journeys";
 import type { Journey, Stop } from "../lib/model";
 import { legsOf, type Leg } from "../lib/travel";
@@ -58,7 +58,7 @@ export function JourneyPanel() {
             </header>
             <div className="wm-body">
                 <p className="wm-total">
-                    <b>{shortTime(days, language)}</b> · {shortDistance(map, length, language)}
+                    <b>{shortTime(days, language)}</b> · {measure(map, length, language)}
                 </p>
                 <Section title={t("Who travels")}>
                     <div className="wm-who">
@@ -144,7 +144,7 @@ function StopFields({ journey, stop, index, leg, late }: StopProps) {
                         </select>
                     )}
                     <span>
-                        {shortDistance(map, leg.length, language)} · {shortTime(leg.days, language)}
+                        {measure(map, leg.length, language)} · {shortTime(leg.days, language)}
                     </span>
                 </div>
             )}

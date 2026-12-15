@@ -393,8 +393,15 @@
 }
 .wm-pair {
     display: grid;
-    grid-template-columns: 1fr 76px;
+    grid-template-columns: 1fr 96px;
     gap: 6px;
+}
+.wm-unit {
+    align-self: center;
+    overflow: hidden;
+    color: var(--text-secondary);
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 .wm-wide {
     display: flex;
@@ -654,6 +661,16 @@
     font-family: var(--font-figures);
     font-size: 26px;
     line-height: 1;
+}
+.wm-rules-system {
+    max-width: 260px;
+    margin-bottom: 8px;
+}
+.wm-cells {
+    margin-top: 4px;
+    color: var(--text-secondary);
+    font-family: var(--font-figures);
+    font-size: 15px;
 }
 .wm-days {
     width: 100%;

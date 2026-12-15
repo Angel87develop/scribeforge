@@ -9,8 +9,10 @@ import { THEMES } from "../engine/themes";
 import { useEditor } from "../hooks/useEditor";
 import { pickPictures, readPicture, toBitmap } from "../lib/assets";
 import type { MapLook, WorldMap } from "../lib/model";
+import { cellCount, cellLength, measuredIn, perDay, roundLength, tidy, unitIn, withCell, withWidth } from "../lib/distance";
 import { FRAMES, GRIDS, LAYER_NAMES, MARKS, SCALE_BARS } from "../lib/names";
-import { Field, percent, Section, Slider, Toggle } from "./controls";
+import { Field, Hint, percent, Section, Slider, Toggle } from "./controls";
+import { Length, SystemChoice } from "./Scale";
 import { IconDice } from "./icons";
 
 export function ThemePicker({ value, onChange }: { value: string; onChange: (id: string) => void }) {
@@ -44,6 +46,12 @@ export function MapPanel({ onClose, onError }: { onClose: () => void; onError: (
     const { look, backdrop } = map;
     const patch = (value: Partial<WorldMap>, group?: string) => editor.change((m) => ({ ...m, ...value }), group);
     const style = (value: Partial<MapLook>, group?: string) => editor.change((m) => ({ ...m, look: { ...m.look, ...value } }), group);
+    const scaled = map.across > 0;
+    const grid = (kind: MapLook["grid"]) => {
+        // The first grid of a map with a scale: cells of a round length.
+        const fresh = kind !== "none" && scaled && !(look.gridLength > 0);
+        patch({ look: { ...(fresh ? withCell(map, roundLength(map.across / 20)) : look), grid: kind } });
+    };
 
     async function chooseBackdrop() {
         const [file] = await pickPictures(false);
@@ -86,24 +94,18 @@ export function MapPanel({ onClose, onError }: { onClose: () => void; onError: (
                             <ThemePicker value={look.style} onChange={(id) => style({ style: id })} />
                         </Section>
                         <Section title={t("Size of the world")}>
-                            <Field label={t("The map is, across")}>
-                                <span className="wm-pair">
-                                    <input type="number" min={0} step="any" value={map.across || ""} onChange={(e) => patch({ across: Math.max(0, +e.target.value || 0) }, "across")} />
-                                    <input type="text" list="wm-units" value={map.unit} aria-label={t("Unit")} onChange={(e) => patch({ unit: e.target.value }, "unit")} />
-                                </span>
-                            </Field>
-                            <datalist id="wm-units">
-                                {["km", t("miles"), t("leagues"), "m"].map((unit) => (
-                                    <option key={unit} value={unit} />
-                                ))}
-                            </datalist>
+                            <SystemChoice unit={map.unit} onChange={(system) => patch(measuredIn(map, unitIn(system, map.unit)))} />
+                            <Length label={t("The map is, across")} value={map.across} unit={map.unit} onValue={(across) => patch(withWidth(map, across), "across")} onUnit={(unit) => patch(measuredIn(map, unit))} />
+                            <Pick label={t("Grid")} value={look.grid} options={GRIDS} onChange={grid} />
+                            {look.grid !== "none" && (scaled ? <Cells /> : <Slider label={t("Size of the grid")} value={look.gridSize} min={40} max={800} step={5} curve onChange={(gridSize) => style({ gridSize }, "gridSize")} />)}
                             <Pick label={t("Scale bar")} value={look.scaleBar} options={SCALE_BARS} onChange={(scaleBar) => style({ scaleBar })} />
+                            {scaled && look.grid !== "none" && look.scaleBar !== "none" && (
+                                <Toggle label={look.grid === "hex" ? t("Write on the scale how long a hex is") : t("Write on the scale how long a square is")} value={look.gridNote} onChange={(gridNote) => style({ gridNote })} />
+                            )}
                         </Section>
                         <Section title={t("Finish")}>
                             <Pick label={t("Frame")} value={look.frame} options={FRAMES} onChange={(frame) => style({ frame })} />
                             <Pick label={t("Marks on the water")} value={look.marks} options={MARKS} onChange={(marks) => style({ marks })} />
-                            <Pick label={t("Grid")} value={look.grid} options={GRIDS} onChange={(grid) => style({ grid })} />
-                            {look.grid !== "none" && <Slider label={t("Size of the grid")} value={look.gridSize} min={40} max={800} step={5} curve onChange={(gridSize) => style({ gridSize }, "gridSize")} />}
                             <Slider label={t("Detail of the coast")} value={look.rough} min={0} max={1} step={0.01} show={percent} onChange={(rough) => style({ rough }, "rough")} />
                             <Toggle label={t("Torn edges")} value={look.torn} onChange={(torn) => style({ torn })} />
                             <button type="button" className="wm-wide" onClick={() => style({ seed: 1 + Math.floor(Math.random() * 9999) })}>
@@ -129,5 +131,39 @@ export function MapPanel({ onClose, onError }: { onClose: () => void; onError: (
                 )}
             </div>
         </aside>
+    );
+}
+
+/** How long a cell is, how many fit across, and how many are crossed in a
+ *  day. */
+function Cells() {
+    const editor = useEditor();
+    const { map, modes, language } = editor;
+    const { grid, gridLength } = map.look;
+    const hex = grid === "hex";
+    const cell = cellLength(map);
+    const patch = (value: Partial<WorldMap>, group: string) => editor.change((m) => ({ ...m, ...value }), group);
+    return (
+        <>
+            <Length label={hex ? t("Each hex measures") : t("Each square measures")} value={gridLength} unit={map.unit} onValue={(length) => length > 0 && patch({ look: withCell(map, length) }, "gridLength")} />
+            {cell > 0 && (
+                <>
+                    <Field label={hex ? t("The map is, in hexes") : t("The map is, in squares")}>
+                        <input type="number" min={1} step="any" value={Math.round((map.across / cell) * 100) / 100} onChange={(e) => +e.target.value > 0 && patch(withWidth(map, tidy(+e.target.value * cell)), "across")} />
+                    </Field>
+                    <Hint>{t("In a day:")}</Hint>
+                    <table className="wm-days">
+                        <tbody>
+                            {modes.map((mode) => (
+                                <tr key={mode.id}>
+                                    <th scope="row">{t(mode.name)}</th>
+                                    <td>{cellCount(grid, perDay(mode, map) / cell, language)}</td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </>
+            )}
+        </>
     );
 }

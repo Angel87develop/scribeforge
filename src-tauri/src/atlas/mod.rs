@@ -90,7 +90,13 @@ pub struct Look {
     pub marks: String,
     pub torn: bool,
     pub grid: String,
+    /// Between two flat sides of a cell, in map units. Kept for the versions
+    /// that do not know `grid_length`.
     pub grid_size: f32,
+    /// The same in the world, in the unit of the map; 0 when it has no scale.
+    pub grid_length: f32,
+    /// The scale bar says how long a cell is.
+    pub grid_note: bool,
     pub frame: String,
     pub scale_bar: String,
 }
@@ -288,6 +294,7 @@ impl WorldMap {
         }
         within(&mut self.look.rough, 0.0, 1.0);
         within(&mut self.look.grid_size, 0.0, MAX_SIDE);
+        within(&mut self.look.grid_length, 0.0, 1e9);
         for t in &mut self.things {
             within(&mut t.x, -FAR, FAR);
             within(&mut t.y, -FAR, FAR);

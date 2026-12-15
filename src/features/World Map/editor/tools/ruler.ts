@@ -2,7 +2,7 @@
 
 import type { P } from "../../engine/pen";
 import { lengthOf } from "../../engine/scene/lines";
-import { shortDistance } from "../../lib/distance";
+import { measure } from "../../lib/distance";
 import type { MapEditor } from "../MapEditor";
 import type { Tool, Touch } from "../tool";
 import { knob, MARK, outline, path, tag } from "./marks";
@@ -64,6 +64,6 @@ export class RulerTool implements Tool {
         }
         for (const p of editor.measured) knob(c, p, px, { round: true });
         const end = points[points.length - 1];
-        if (points.length > 1) tag(c, shortDistance(editor.map, lengthOf(points), editor.language), end[0], end[1], px);
+        if (points.length > 1) tag(c, measure(editor.map, lengthOf(points), editor.language), end[0], end[1], px);
     }
 }

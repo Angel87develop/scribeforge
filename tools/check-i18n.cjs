@@ -60,6 +60,7 @@ const DATA_FILES = {
     "src/features/World Map/components/NewMap.tsx": ["name", "about"],
     "src/features/World Map/components/ToolRail.tsx": ["name"],
     "src/features/World Map/components/TopBar.tsx": ["name"],
+    "src/features/World Map/components/Scale.tsx": ["name"],
     "src/features/World Map/components/TravelRules.tsx": ["name"],
     "src/features/World Map/components/options/GroundOptions.tsx": ["*record"],
     "src/features/World Map/components/options/StampOptions.tsx": ["name"],

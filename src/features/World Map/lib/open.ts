@@ -1,6 +1,7 @@
 /// New maps, and the ones of the project with the usual values that the file
 /// leaves out.
 
+import { roundLength, tidy, withCell } from "./distance";
 import type { Atlas, Calendar, MapLook, TravelMode, WorldMap } from "./model";
 
 export const LOOK: MapLook = {
@@ -11,6 +12,8 @@ export const LOOK: MapLook = {
     torn: false,
     grid: "none",
     gridSize: 200,
+    gridLength: 0,
+    gridNote: false,
     frame: "none",
     scaleBar: "none",
 };
@@ -33,7 +36,13 @@ export interface NewMap {
     style: string;
 }
 
-export const blankMap = ({ style, ...rest }: NewMap): WorldMap => ({
+export function blankMap(made: NewMap): WorldMap {
+    const map = blankSheet(made);
+    // A cell of about a twentieth of the width, as long as a round number.
+    return map.across > 0 ? { ...map, look: withCell(map, roundLength(map.across / 20)) } : map;
+}
+
+const blankSheet = ({ style, ...rest }: NewMap): WorldMap => ({
     ...rest,
     id: crypto.randomUUID(),
     ground: null,
@@ -51,6 +60,14 @@ export const blankMap = ({ style, ...rest }: NewMap): WorldMap => ({
 type Loose<T> = { [K in keyof T]?: T[K] };
 
 function openMap(raw: WorldMap): WorldMap {
+    const map = openSheet(raw);
+    // Made before the cells had a length in the world: the one they showed.
+    const { gridLength, gridSize } = map.look;
+    if (!(gridLength > 0) && map.across > 0) map.look = { ...map.look, gridLength: tidy((gridSize / map.width) * map.across) };
+    return map;
+}
+
+function openSheet(raw: WorldMap): WorldMap {
     return {
         ...raw,
         place: raw.place ?? null,

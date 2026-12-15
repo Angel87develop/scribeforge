@@ -11,11 +11,13 @@ import { Ground } from "../engine/ground/raster";
 import { themeOf } from "../engine/themes";
 import { pickPictures, readPicture, toBitmap } from "../lib/assets";
 import type { WorldMap } from "../lib/model";
+import { convert, roundLength, systemOf, unitIn, withCell, type System } from "../lib/distance";
 import { blankMap, SHEETS } from "../lib/open";
 import { drawWholeMap } from "../lib/picture";
 import { Field, percent, Section, Segment, Slider, Toggle } from "./controls";
 import { IconDice } from "./icons";
 import { ThemePicker } from "./MapPanel";
+import { Length, SystemChoice } from "./Scale";
 import { useStory } from "./story";
 
 type Start = "chance" | "sea" | "land" | "picture";
@@ -52,8 +54,13 @@ interface Props {
 }
 
 /** How wide a world is at first, and the inside of a place. */
-const WORLD = 1500;
-const TOWN = 2;
+const SIZES: Record<System, { world: number; town: number; unit: string }> = {
+    metric: { world: 1500, town: 2, unit: "km" },
+    imperial: { world: 900, town: 1, unit: "mi" },
+};
+/** The system of the last map that was made. */
+const LAST_SYSTEM = "wm-system";
+const lastSystem = (): System => (localStorage.getItem(LAST_SYSTEM) === "imperial" ? "imperial" : "metric");
 
 export function NewMap({ onMade, onCancel, onError }: Props) {
     const { places } = useStory();
@@ -61,8 +68,8 @@ export function NewMap({ onMade, onCancel, onError }: Props) {
     const [name, setName] = useState("");
     const [sheet, setSheet] = useState<(typeof SHEETS)[number]["id"]>("wide");
     const [style, setStyle] = useState("painted");
-    const [across, setAcross] = useState(WORLD);
-    const [unit, setUnit] = useState("km");
+    const [across, setAcross] = useState(() => SIZES[lastSystem()].world);
+    const [unit, setUnit] = useState(() => SIZES[lastSystem()].unit);
     const [place, setPlace] = useState("");
     const [wishes, setWishes] = useState<Wishes>(() => ({ seed: dice(), shape: "continent", land: 0.42, mountains: 0.5, heat: 0.5, rain: 0.5, towns: true }));
     const [picture, setPicture] = useState<Picture | null>(null);
@@ -99,6 +106,7 @@ export function NewMap({ onMade, onCancel, onError }: Props) {
         map.look = { ...map.look, style, torn: style === "parchment" };
         map.across = across;
         map.unit = unit;
+        if (across > 0) map.look = withCell(map, roundLength(across / 20));
         const pictures = new Map(picture ? [["new", picture.bitmap]] : []);
         const drawn = drawWholeMap(map, ground, { theme: themeOf(style), pictures, places: new Map(), language: document.documentElement.lang || "en" }, map.height > map.width ? (PREVIEW * map.width) / map.height : PREVIEW);
         el.width = drawn.width;
@@ -124,6 +132,8 @@ export function NewMap({ onMade, onCancel, onError }: Props) {
         const { map, ground } = made.current;
         try {
             if (map.backdrop && picture) map.backdrop = { ...map.backdrop, asset: await api.addTextImage(picture.url) };
+            const system = systemOf(unit);
+            if (system) localStorage.setItem(LAST_SYSTEM, system);
             onMade({ ...map, name: name.trim() || inside || t("My world"), place: place || null }, ground);
         } catch (e) {
             onError(String(e));
@@ -133,8 +143,24 @@ export function NewMap({ onMade, onCancel, onError }: Props) {
     const isInside = (id: string) => {
         setPlace(id);
         // What has not been touched takes a size that fits.
-        if (across === WORLD && id) setAcross(TOWN);
-        if (across === TOWN && !id) setAcross(WORLD);
+        const usual = SIZES[systemOf(unit) ?? "metric"];
+        if (unit !== usual.unit) return;
+        if (across === usual.world && id) setAcross(usual.town);
+        if (across === usual.town && !id) setAcross(usual.world);
+    };
+    const toSystem = (system: System) => {
+        const [from, to] = [SIZES[systemOf(unit) ?? "metric"], SIZES[system]];
+        // The usual sizes go on being round numbers.
+        if (unit === from.unit && (across === from.world || across === from.town)) {
+            setAcross(across === from.world ? to.world : to.town);
+            setUnit(to.unit);
+            return;
+        }
+        toUnit(unitIn(system, unit));
+    };
+    const toUnit = (next: string) => {
+        setAcross((old) => convert(old, unit, next) ?? old);
+        setUnit(next);
     };
     const ready = !busy && (start !== "picture" || picture !== null);
 
@@ -181,17 +207,8 @@ export function NewMap({ onMade, onCancel, onError }: Props) {
                 )}
                 <Section title={t("The sheet")}>
                     {start !== "picture" && <Segment label={t("Shape of the sheet")} value={sheet} options={SHEETS.map((s) => ({ id: s.id, name: t(s.name) }))} onChange={setSheet} />}
-                    <Field label={t("The map is, across")}>
-                        <span className="wm-pair">
-                            <input type="number" min={0} step="any" value={across || ""} onChange={(e) => setAcross(Math.max(0, +e.target.value || 0))} />
-                            <input type="text" list="wm-units-new" value={unit} aria-label={t("Unit")} onChange={(e) => setUnit(e.target.value)} />
-                        </span>
-                    </Field>
-                    <datalist id="wm-units-new">
-                        {["km", t("miles"), t("leagues"), "m"].map((u) => (
-                            <option key={u} value={u} />
-                        ))}
-                    </datalist>
+                    <SystemChoice unit={unit} onChange={toSystem} />
+                    <Length label={t("The map is, across")} value={across} unit={unit} onValue={setAcross} onUnit={toUnit} />
                     {places.length > 0 && (
                         <Field label={t("It is the inside of")}>
                             <select value={place} onChange={(e) => isInside(e.target.value)}>

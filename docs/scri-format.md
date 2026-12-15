@@ -235,7 +235,10 @@ out of the sheet) are corrected on read.
     look, things, labels, lines, pins, journeys, own, hidden }`. Positions are
     in units of the map, from its top left corner; `across` says how long its
     width is in the world of the story, in `unit`. `place` is the document of
-    the place whose inside it shows.
+    the place whose inside it shows. In `look`, `gridLength` is how long a
+    cell of the grid is in the world (from one flat side to the other, in
+    `unit`) and `gridSize` the same in units of the map, written for the
+    versions before 0.3; `gridNote` writes it beside the scale bar.
   - `ground` is the asset with the land: an opaque PNG made of five blocks, one
     under another, each as wide and as high as the map divided by 4 (one pixel
     for each cell). The colours of the blocks are, in order: land (128 is the

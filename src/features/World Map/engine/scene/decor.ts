@@ -1,36 +1,60 @@
 /// What goes around a map: the grid, the frame and the scale.
 
+import { t } from "../../../../shared/i18n";
+import { cellLength, cellPixels, roundLength } from "../../lib/distance";
 import type { WorldMap } from "../../lib/model";
 import { alpha, type P } from "../pen";
 import type { Theme } from "../themes";
 import { plainText } from "./text";
 
-export function drawGrid(c: CanvasRenderingContext2D, map: WorldMap, theme: Theme, pixel: number) {
-    const { grid, gridSize } = map.look;
-    if (grid === "none" || gridSize < 8 || gridSize / pixel < 5) return;
+/** The part of the map that is seen, in map units. */
+export interface Area {
+    left: number;
+    top: number;
+    right: number;
+    bottom: number;
+}
+
+/** Cells smaller than this on the screen are not drawn; up to twice as big,
+ *  they fade. */
+const SMALLEST = 5;
+
+export function drawGrid(c: CanvasRenderingContext2D, map: WorldMap, theme: Theme, pixel: number, seen?: Area) {
+    const { grid } = map.look;
+    const size = cellPixels(map);
+    const onScreen = size / pixel;
+    if (grid === "none" || !(size > 0) || onScreen < SMALLEST) return;
+    // Only what is seen: a continent of small hexes has hundreds of thousands.
+    const left = Math.max(0, seen?.left ?? 0);
+    const top = Math.max(0, seen?.top ?? 0);
+    const right = Math.min(map.width, seen?.right ?? map.width);
+    const bottom = Math.min(map.height, seen?.bottom ?? map.height);
+    if (right <= left || bottom <= top) return;
     c.save();
-    c.strokeStyle = alpha(theme.kind === "night" ? theme.coast : theme.ink, 0.28);
-    c.lineWidth = Math.max(pixel, 1.1);
+    c.strokeStyle = alpha(theme.kind === "night" ? theme.coast : theme.ink, 0.28 * Math.min(1, (onScreen - SMALLEST) / SMALLEST));
+    c.lineWidth = Math.max(pixel, Math.min(1.1, size / 12));
     c.beginPath();
     c.rect(0, 0, map.width, map.height);
     c.clip();
     c.beginPath();
     if (grid === "square") {
-        for (let x = gridSize; x < map.width; x += gridSize) c.moveTo(x, 0), c.lineTo(x, map.height);
-        for (let y = gridSize; y < map.height; y += gridSize) c.moveTo(0, y), c.lineTo(map.width, y);
+        for (let x = Math.max(1, Math.ceil(left / size)) * size; x <= right && x < map.width; x += size) c.moveTo(x, top), c.lineTo(x, bottom);
+        for (let y = Math.max(1, Math.ceil(top / size)) * size; y <= bottom && y < map.height; y += size) c.moveTo(left, y), c.lineTo(right, y);
     } else {
-        // Flat sides up; `gridSize` is the distance between two flat sides.
-        const r = gridSize / Math.sqrt(3);
+        // Flat sides up; `size` is the distance between two flat sides.
+        const r = size / Math.sqrt(3);
         const across = r * 1.5;
-        for (let i = 0; i * across < map.width + r; i++)
-            for (let y = i % 2 ? gridSize / 2 : 0; y < map.height + gridSize; y += gridSize) {
-                const x = i * across;
+        for (let i = Math.max(0, Math.floor((left - r) / across)); i * across < right + r; i++) {
+            const x = i * across;
+            const start = i % 2 ? size / 2 : 0;
+            for (let y = start + Math.max(0, Math.floor((top - start) / size)) * size; y < bottom + size; y += size) {
                 // Three sides of each: the others are drawn by its neighbours.
                 c.moveTo(x - r, y);
-                c.lineTo(x - r / 2, y - gridSize / 2);
-                c.lineTo(x + r / 2, y - gridSize / 2);
+                c.lineTo(x - r / 2, y - size / 2);
+                c.lineTo(x + r / 2, y - size / 2);
                 c.lineTo(x + r, y);
             }
+        }
     }
     c.stroke();
     c.restore();
@@ -129,13 +153,6 @@ function corner(c: CanvasRenderingContext2D, u: number, line: string, paper: str
     c.fill();
 }
 
-/** 1, 2 or 5 followed by zeros: the biggest one that fits. */
-export function roundLength(most: number): number {
-    const power = 10 ** Math.floor(Math.log10(Math.max(most, 1e-9)));
-    const k = most / power;
-    return (k >= 5 ? 5 : k >= 2 ? 2 : 1) * power;
-}
-
 export function drawScaleBar(c: CanvasRenderingContext2D, map: WorldMap, theme: Theme, language: string) {
     const { scaleBar } = map.look;
     if (scaleBar === "none" || !(map.across > 0)) return;
@@ -159,6 +176,12 @@ export function drawScaleBar(c: CanvasRenderingContext2D, map: WorldMap, theme: 
     plainText(c, "0", x, y - h - u * 0.9, style);
     plainText(c, number(long / 2), x + w / 2, y - h - u * 0.9, style);
     plainText(c, `${number(long)} ${map.unit}`, x + w, y - h - u * 0.9, style);
+    const cell = cellLength(map);
+    if (map.look.gridNote && map.look.grid !== "none" && cell > 0) {
+        const length = `${number(cell)} ${map.unit}`.trim();
+        const note = map.look.grid === "hex" ? t("1 hex = {length}", { length }) : t("1 square = {length}", { length });
+        plainText(c, note, x, y + u * 2.3, { ...style, size: u * 1.6 }, "left");
+    }
     c.restore();
 }
 

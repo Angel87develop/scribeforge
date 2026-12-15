@@ -59,7 +59,7 @@ export function paintScene(c: CanvasRenderingContext2D, map: WorldMap, view: Vie
         c.globalAlpha = 1;
     }
     if (!hidden.has("regions")) for (const line of map.lines) if (line.kind === "region") drawRegion(c, line, theme);
-    drawGrid(c, map, theme, pixel);
+    drawGrid(c, map, theme, pixel, { left: view.x, top: view.y, right, bottom: low });
     if (!hidden.has("lines")) {
         // Water under the roads, and the roads under the walls.
         const depth = { river: 0, sea: 1, trail: 2, road: 3, rail: 4, border: 5, wall: 6, region: 7 };

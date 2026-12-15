@@ -97,7 +97,14 @@ export interface MapLook {
     marks: "auto" | "none" | "ripples" | "strokes" | "steps";
     torn: boolean;
     grid: "none" | "square" | "hex";
+    /** Between two flat sides of a cell, in map units. What is drawn comes
+     *  from `gridLength` when the map has a scale: this one is written for the
+     *  versions that do not know it. */
     gridSize: number;
+    /** The same in the world, in the unit of the map; 0 when it has no scale. */
+    gridLength: number;
+    /** The scale bar says how long a cell is. */
+    gridNote: boolean;
     frame: "none" | "line" | "bars" | "corners";
     scaleBar: "none" | "tl" | "tr" | "bl" | "br";
 }

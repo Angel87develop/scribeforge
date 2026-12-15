@@ -4,7 +4,7 @@ import { t } from "../../../../shared/i18n";
 import { lengthOf } from "../../engine/scene/lines";
 import type { Settings } from "../../editor/settings";
 import { useEditor } from "../../hooks/useEditor";
-import { perDay, shortDistance, shortNumber, toWorld } from "../../lib/distance";
+import { cellCount, cellsIn, perDay, shortDistance, shortNumber, toWorld } from "../../lib/distance";
 import type { MapLabel } from "../../lib/model";
 import { FONTS, LINE_KINDS } from "../../lib/names";
 import { Colors, Field, Hint, percent, Section, Slider, Toggle } from "../controls";
@@ -100,11 +100,13 @@ export function RulerOptions() {
     const editor = useEditor();
     const { measured, map, modes, language } = editor;
     const length = lengthOf(measured);
+    const cells = cellsIn(map, length);
     return (
         <>
             {measured.length > 1 ? (
                 <Section>
                     <p className="wm-measure">{shortDistance(map, length, language)}</p>
+                    {cells !== null && <p className="wm-cells">{cellCount(map.look.grid, cells, language)}</p>}
                     <table className="wm-days">
                         <tbody>
                             {modes.map((mode) => {
