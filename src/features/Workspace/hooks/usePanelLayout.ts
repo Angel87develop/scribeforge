@@ -49,8 +49,12 @@ export function usePanelLayout() {
             const startX = e.clientX;
             const shown = { binder: binderOpen ? binderWidth : 0, book: bookOpen ? bookWidth : 0, inspector: inspectorOpen ? inspectorWidth : 0 };
             const set = { binder: setBinderWidth, book: setBookWidth, inspector: setInspectorWidth }[which];
-            const startW = shown[which];
-            const others = shown.binder + shown.book + shown.inspector - startW;
+            // A panel may be narrower than its width when the window is short
+            // of room: start from what is on screen, so it follows the mouse.
+            const panel = which === "binder" ? handle.previousElementSibling : handle.nextElementSibling;
+            const onScreen = panel instanceof HTMLElement ? panel.getBoundingClientRect().width : 0;
+            const startW = onScreen > 0 ? Math.round(onScreen) : shown[which];
+            const others = shown.binder + shown.book + shown.inspector - shown[which];
             const max = Math.max(PANEL_MIN_WIDTH, Math.min(PANEL_MAX_WIDTH, window.innerWidth - others - EDITOR_MIN_WIDTH));
             handle.classList.add("active");
             document.body.classList.add("col-resizing");

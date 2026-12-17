@@ -153,32 +153,44 @@
     margin: 5px 16px;
 }
 
-/* Toolbar. */
+/* Toolbar.
+ * Everyday actions are icons; the places of the project (composition, the
+ * story tools, the book) carry their names, so they can be found without
+ * hovering. When the window narrows, Toolbar.tsx folds groups into menus
+ * instead of letting anything slide out of sight. */
 .toolbar {
     display: flex;
     align-items: center;
     gap: 1px;
-    padding: 2px 8px 4px;
+    padding: 3px 8px 4px;
     background: var(--bg-chrome);
     border-bottom: 1px solid var(--border);
-    min-height: 36px;
+    min-height: 38px;
     flex-shrink: 0;
+    /* Only when even the narrowest form does not fit. */
     overflow-x: auto;
     overflow-y: hidden;
+    scrollbar-width: thin;
 }
 
 .toolbar-group {
     display: flex;
     align-items: center;
-    gap: 1px;
+    gap: 2px;
+    flex-shrink: 0;
+}
+
+.toolbar-spacer {
+    flex: 1 1 auto;
+    min-width: 8px;
 }
 
 /* Groups are separated by air, with only a short tick between them. */
 .toolbar-sep {
     width: 1px;
-    height: 14px;
+    height: 18px;
     background: var(--border);
-    margin: 0 9px;
+    margin: 0 8px;
     flex-shrink: 0;
 }
 
@@ -186,17 +198,20 @@
     display: flex;
     align-items: center;
     justify-content: center;
+    gap: 6px;
     min-width: 30px;
-    min-height: 28px;
-    padding: 0 6px;
+    min-height: 30px;
+    padding: 0 7px;
     background: transparent;
     border: 1px solid transparent;
-    border-radius: var(--radius);
+    border-radius: var(--radius-lg);
     color: var(--text-secondary);
+    white-space: nowrap;
+    flex-shrink: 0;
 }
 .toolbar-btn:hover:not(:disabled) {
     background: var(--bg-row-hover);
-    border-color: transparent;
+    border-color: var(--border-light);
     color: var(--text-primary);
 }
 .toolbar-btn:active:not(:disabled) {
@@ -212,16 +227,124 @@
     color: var(--text-primary);
 }
 
-/* Shows or hides the Inspector, from the corner right above it. The one blue
-   thing on the chrome: a solid disc while the panel is open, a ring while
-   it is put away. */
-.toolbar-inspector {
-    margin-left: auto;
+/* A tool with its name beside the icon. */
+.toolbar-btn.labeled {
+    padding: 0 10px 0 8px;
+}
+.toolbar-btn-label {
+    font-size: var(--font-size-sm);
+    line-height: 1;
+    color: var(--text-primary);
+}
+.toolbar-btn.labeled > svg {
     flex-shrink: 0;
 }
-.toolbar-inspector,
-.toolbar-inspector:hover:not(:disabled) {
+
+/* A group folded into a menu: the caret says there is more. */
+.toolbar-menu-btn {
+    padding-right: 7px;
+}
+.toolbar-menu-caret {
+    margin-left: -1px;
+    color: var(--text-muted);
+}
+.toolbar-menu-btn.open,
+.toolbar-menu-btn.open:hover:not(:disabled) {
+    background: var(--bg-paper);
+    border-color: var(--border);
+    color: var(--text-primary);
+}
+
+/* The menu of a folded group: each tool with a line about it. */
+.tool-menu-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 89;
+}
+.tool-menu {
+    position: fixed;
+    z-index: 90;
+    width: 340px;
+    padding: 5px;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    background: var(--bg-paper);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-float);
+    animation: sf-drop 0.12s var(--ease-out);
+}
+.tool-menu-item {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    width: 100%;
+    min-height: 0;
+    padding: 7px 10px;
+    text-align: left;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: var(--radius);
+}
+.tool-menu-item:hover:not(:disabled),
+.tool-menu-item:focus-visible {
+    background: var(--bg-row-hover);
+    border-color: transparent;
+}
+.tool-menu-item:active:not(:disabled) {
+    transform: none;
+    background: var(--bg-sidebar-active);
+}
+.tool-menu-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    flex-shrink: 0;
+    border-radius: var(--radius-lg);
+    background: var(--bg-panel);
+    border: 1px solid var(--border-light);
+    color: var(--text-secondary);
+}
+.tool-menu-item:hover .tool-menu-icon {
+    color: var(--mark);
+}
+.tool-menu-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex: 1 1 auto;
+    min-width: 0;
+}
+.tool-menu-name {
+    font-size: var(--font-size-base);
+    color: var(--text-primary);
+}
+.tool-menu-about {
+    font-size: var(--font-size-xs);
+    color: var(--text-muted);
+    line-height: 1.35;
+}
+.tool-menu-shortcut {
+    flex-shrink: 0;
+    font-family: var(--font-figures);
+    font-stretch: semi-condensed;
+    font-size: var(--font-size-xs);
+    color: var(--text-muted);
+}
+
+/* Shows or hides the Inspector, from the corner right above it. Its icon is
+   the one blue thing on the chrome: a solid disc while the panel is open, a
+   ring while it is put away; the button itself stays pressed while open. */
+.toolbar-inspector > svg {
     color: var(--info);
+}
+.toolbar-inspector.open,
+.toolbar-inspector.open:hover:not(:disabled) {
+    background: var(--bg-paper);
+    border-color: var(--border);
 }
 
 .toolbar-inspector.open .icon-inspector > circle {

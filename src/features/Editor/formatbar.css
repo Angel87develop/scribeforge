@@ -1,19 +1,37 @@
 /* Format bar (Tiptap-aware, per-pane).
- * A quiet strip: controls have no chrome until hovered, selects read as
- * text with a caret, and the active state is a small paper tile. */
+ * A quiet strip in groups: styles, font, emphasis, alignment, colour and
+ * paragraph. When the pane is narrow the groups wrap onto a second line,
+ * so no control is ever out of sight. Buttons have no chrome until hovered,
+ * menus keep a hairline so they read as menus, and the active state is a
+ * small paper tile. */
 
 .formatbar {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 1px;
+    column-gap: 6px;
+    row-gap: 3px;
     padding: 4px 10px;
     background: var(--bg-panel);
     border-bottom: 1px solid var(--border-light);
-    min-height: 36px;
+    min-height: 38px;
     flex-shrink: 0;
-    overflow-x: auto;
-    overflow-y: hidden;
     user-select: none;
+    container-type: inline-size;
+}
+
+/* One group of controls, divided from the next by a short tick. */
+.fb-group {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding-right: 6px;
+    border-right: 1px solid var(--border-light);
+    flex-shrink: 0;
+}
+.fb-group:last-child {
+    border-right: none;
+    padding-right: 0;
 }
 
 .fb-btn {
@@ -59,9 +77,9 @@
     font-family: var(--font-ui);
     font-size: var(--font-size-sm);
     padding: 3px 4px;
-    min-height: 26px;
-    background: transparent;
-    border: 1px solid transparent;
+    min-height: 28px;
+    background: color-mix(in srgb, var(--bg-input) 55%, transparent);
+    border: 1px solid var(--border-light);
     border-radius: var(--radius);
     color: var(--text-primary);
     max-width: 130px;
@@ -71,19 +89,38 @@
 .fb-select:hover:not(:disabled),
 .fb-select:focus {
     background: var(--bg-input);
-    border-color: var(--border);
+    border-color: var(--border-strong);
     outline: none;
 }
+.fb-select:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
 .fb-style-select {
-    min-width: 130px;
-    max-width: 160px;
+    min-width: 120px;
+    max-width: 150px;
 }
 .fb-charstyle-select {
-    min-width: 100px;
-    max-width: 130px;
+    min-width: 96px;
+    max-width: 120px;
 }
 .fb-font-select {
     min-width: 110px;
+}
+/* In a narrow pane the menus give up some width before wrapping. */
+@container (max-width: 640px) {
+    .fb-style-select {
+        min-width: 104px;
+        max-width: 116px;
+    }
+    .fb-charstyle-select {
+        min-width: 88px;
+        max-width: 96px;
+    }
+    .fb-font-select {
+        min-width: 96px;
+        max-width: 110px;
+    }
 }
 
 .fb-input {

@@ -26,6 +26,7 @@ import type { EditorApi } from "./editorApi";
 import type { FormatState } from "./formatState";
 import "./split-editor.css";
 import { t } from "../../shared/i18n";
+import { IconSplitHorizontal, IconSplitNone, IconSplitVertical } from "../../shared/ui/Icons";
 
 const SPLIT_KEY = "sf.editor.split";
 const SPLIT_RATIO_KEY = "sf.editor.ratio";
@@ -395,31 +396,41 @@ export function SplitEditor({
             </div>
 
             <div className="split-toolbar">
-                <button
-                    className={`split-tb-btn${split === "none" ? " active" : ""}`}
-                    title={t("Single editor")}
-                    onClick={() => {
-                        if (split !== "none") closeSecondary();
-                        else setSplit("none");
-                    }}
-                    disabled={split === "none"}
-                >
-                    {t("Single")}
-                </button>
-                <button
-                    className={`split-tb-btn${split === "vertical" ? " active" : ""}`}
-                    title={t("Split vertically (side by side)")}
-                    onClick={() => beginSplit("vertical")}
-                >
-                    {t("Vertical")}
-                </button>
-                <button
-                    className={`split-tb-btn${split === "horizontal" ? " active" : ""}`}
-                    title={t("Split horizontally (stacked)")}
-                    onClick={() => beginSplit("horizontal")}
-                >
-                    {t("Horizontal")}
-                </button>
+                <span className="split-tb-label">{t("Editors")}</span>
+                <div className="split-tb-choices" role="radiogroup" aria-label={t("Editors")}>
+                    <button
+                        className={`split-tb-btn${split === "none" ? " active" : ""}`}
+                        role="radio"
+                        aria-checked={split === "none"}
+                        title={t("Single editor")}
+                        onClick={() => {
+                            if (split !== "none") closeSecondary();
+                        }}
+                    >
+                        <IconSplitNone size={13} />
+                        {t("Single")}
+                    </button>
+                    <button
+                        className={`split-tb-btn${split === "vertical" ? " active" : ""}`}
+                        role="radio"
+                        aria-checked={split === "vertical"}
+                        title={t("Split vertically (side by side)")}
+                        onClick={() => beginSplit("vertical")}
+                    >
+                        <IconSplitVertical size={13} />
+                        {t("Vertical")}
+                    </button>
+                    <button
+                        className={`split-tb-btn${split === "horizontal" ? " active" : ""}`}
+                        role="radio"
+                        aria-checked={split === "horizontal"}
+                        title={t("Split horizontally (stacked)")}
+                        onClick={() => beginSplit("horizontal")}
+                    >
+                        <IconSplitHorizontal size={13} />
+                        {t("Horizontal")}
+                    </button>
+                </div>
                 {split !== "none" && (
                     <>
                         <span className="split-tb-sep" />

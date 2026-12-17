@@ -37,15 +37,16 @@
 }
 .binder-header-btn {
     padding: 3px;
-    min-height: 24px;
-    min-width: 24px;
+    min-height: 26px;
+    min-width: 26px;
     display: flex;
     align-items: center;
     justify-content: center;
     border-radius: var(--radius);
-    color: var(--text-muted);
+    color: var(--text-secondary);
 }
 .binder-header-btn:hover:not(:disabled) {
+    background: var(--bg-sidebar-hover);
     color: var(--text-primary);
 }
 
@@ -229,6 +230,18 @@
 }
 .ctx-item:active:not(:disabled) {
     transform: none;
+}
+/* A dangerous item reads in red, not as the filled red button of a dialog. */
+.ctx-item.danger {
+    background: transparent;
+    border: none;
+    color: var(--danger);
+}
+.ctx-item.danger:hover:not(:disabled) {
+    background: rgba(181, 70, 47, 0.12);
+}
+.ctx-item.danger:hover:not(:disabled)::before {
+    background: var(--danger);
 }
 .ctx-item-icon {
     display: flex;

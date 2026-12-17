@@ -47,14 +47,15 @@
     max-width: 100%;
 }
 
+/* The tabs wrap onto a second line in a narrow panel, never out of sight. */
 .inspector-tabs {
     display: flex;
-    gap: 12px;
+    flex-wrap: wrap;
+    column-gap: 12px;
+    row-gap: 0;
     padding: 0 14px;
     border-bottom: 1px solid var(--border-light);
     flex-shrink: 0;
-    overflow-x: auto;
-    scrollbar-width: none;
 }
 .inspector-tab {
     flex: 0 0 auto;
@@ -64,7 +65,7 @@
     padding: 6px 0 5px;
     min-height: 30px;
     font-size: var(--font-size-sm);
-    color: var(--text-muted);
+    color: var(--text-secondary);
     box-shadow: inset 0 -2px 0 transparent;
     transition: color 0.12s ease, box-shadow 0.16s ease;
 }

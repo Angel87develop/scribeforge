@@ -87,15 +87,21 @@
 }
 
 .editor-title-menu-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     padding: 2px 5px;
-    min-height: 24px;
+    min-height: 26px;
+    min-width: 28px;
     background: transparent;
-    border: none;
-    color: var(--text-muted);
+    border: 1px solid transparent;
+    color: var(--text-secondary);
     border-radius: var(--radius);
 }
-.editor-title-menu-btn:hover:not(:disabled) {
-    background: var(--bg-row-hover);
+.editor-title-menu-btn:hover:not(:disabled),
+.editor-title-menu-btn[aria-expanded="true"] {
+    background: var(--bg-paper);
+    border-color: var(--border);
     color: var(--text-primary);
 }
 
@@ -126,6 +132,13 @@
     overflow-y: auto;
     min-height: 0;
     background: var(--bg-desk);
+    container-type: inline-size;
+}
+/* A narrow pane keeps its width for the words, not for the margins. */
+@container (max-width: 560px) {
+    .rt-editor-host .rt-editor-content {
+        padding: 32px 24px 120px;
+    }
 }
 .rt-editor-content {
     /* The ProseMirror contenteditable. The --editor-* variables come from

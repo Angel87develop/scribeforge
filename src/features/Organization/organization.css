@@ -59,15 +59,16 @@
 /* ---- Collection tabs in the binder ---- */
 
 /* Collections read as a row of words under the binder title; the open one
-   is underlined with the mark, like the inspector tabs. */
+   is underlined with the mark, like the inspector tabs. The row wraps, so
+   none of them hides past the edge. */
 .collection-tabs {
     display: flex;
-    gap: 10px;
-    padding: 0 12px 0 14px;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 12px;
+    row-gap: 2px;
+    padding: 0 10px 0 14px;
     border-bottom: 1px solid var(--border-light);
-    overflow-x: auto;
-    overflow-y: hidden;
-    scrollbar-width: none;
     flex-shrink: 0;
 }
 .collection-tab {
@@ -82,7 +83,7 @@
     border-radius: 0;
     background: transparent;
     font-size: var(--font-size-sm);
-    color: var(--text-muted);
+    color: var(--text-secondary);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -104,13 +105,48 @@
     color: var(--text-primary);
     box-shadow: inset 0 -2px 0 var(--mark);
 }
-/* Always at hand, over the tabs that do not fit. */
-.collection-tab.add,
+/* New collection: a small square button after the last tab. */
+.collection-tab.add {
+    justify-content: center;
+    width: 22px;
+    min-height: 22px;
+    padding: 0;
+    margin-left: -4px;
+    border-radius: var(--radius);
+    color: var(--text-secondary);
+}
 .collection-tab.add:hover:not(:disabled) {
-    position: sticky;
-    right: -12px;
-    padding: 2px 12px 3px 4px;
-    background: var(--bg-sidebar);
+    background: var(--bg-sidebar-hover);
+    box-shadow: none;
+}
+/* The maps: buttons, not tabs. They open over the workspace, so they look
+   like small keys with their icon rather than like a place in the list. */
+.collection-maps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px;
+    padding: 3px 0 5px;
+}
+.collection-map {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 22px;
+    padding: 1px 6px;
+    font-size: var(--font-size-xs);
+    color: var(--text-secondary);
+    background: transparent;
+    border: 1px solid var(--border-light);
+    border-radius: 999px;
+    white-space: nowrap;
+}
+.collection-map:hover:not(:disabled) {
+    background: var(--bg-paper);
+    border-color: var(--border);
+    color: var(--text-primary);
+}
+.collection-map:active:not(:disabled) {
+    transform: none;
 }
 .collection-empty {
     padding: 16px 14px;

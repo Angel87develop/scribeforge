@@ -1,10 +1,13 @@
-/// The tabs above the binder: "Binder" and "Characters" first, a button for
-/// each map, then one tab per collection, and a "+" button. Double-click or
-/// right-click a collection to edit or move it.
+/// The tabs above the binder: "Binder" and "Characters" first, then one tab
+/// per collection and a "+" button. Double-click or right-click a collection
+/// to edit or move it. After the tabs, a button with its icon for each map:
+/// those open the map over the workspace instead of changing the list.
+///
+/// The row wraps rather than scrolling, so every tab stays in sight.
 
 import type { AnyMap, Collection } from "../../../shared/ipc";
 import { t } from "../../../shared/i18n";
-import { IconPlus, IconSearch } from "../../../shared/ui/Icons";
+import { IconPlaceMap, IconPlus, IconRelations, IconSearch, IconSheets } from "../../../shared/ui/Icons";
 import { CHARACTERS_TAB } from "../hooks/useCollections";
 
 interface Props {
@@ -34,8 +37,6 @@ export function CollectionTabs({
             className="collection-tabs"
             role="tablist"
             aria-label={t("Binder and collections")}
-            // The wheel reaches the ones that do not fit.
-            onWheel={(e) => (e.currentTarget.scrollLeft += e.deltaY)}
         >
             <button
                 type="button"
@@ -54,20 +55,6 @@ export function CollectionTabs({
                 onClick={() => onChoose(CHARACTERS_TAB)}
             >
                 {t("Characters")}
-            </button>
-            <button
-                type="button"
-                className="collection-tab"
-                title={t("Relationship Map (Ctrl+Shift+G)")}
-                onClick={() => onOpenMap("characters")}
-            >
-                {t("Relations")}
-            </button>
-            <button type="button" className="collection-tab" title={t("Place Map (Ctrl+Shift+K)")} onClick={() => onOpenMap("places")}>
-                {t("Places")}
-            </button>
-            <button type="button" className="collection-tab" title={t("Sheets of Everything (Ctrl+Shift+E)")} onClick={() => onOpenMap("library")}>
-                {t("Sheets")}
             </button>
             {collections.map((c) => (
                 <button
@@ -101,6 +88,30 @@ export function CollectionTabs({
             >
                 <IconPlus size={12} />
             </button>
+            <span className="collection-maps">
+                <button
+                    type="button"
+                    className="collection-map"
+                    title={t("Relationship Map (Ctrl+Shift+G)")}
+                    onClick={() => onOpenMap("characters")}
+                >
+                    <IconRelations size={12} />
+                    {t("Relations")}
+                </button>
+                <button type="button" className="collection-map" title={t("Place Map (Ctrl+Shift+K)")} onClick={() => onOpenMap("places")}>
+                    <IconPlaceMap size={12} />
+                    {t("Places")}
+                </button>
+                <button
+                    type="button"
+                    className="collection-map"
+                    title={t("Sheets of Everything (Ctrl+Shift+E)")}
+                    onClick={() => onOpenMap("library")}
+                >
+                    <IconSheets size={12} />
+                    {t("Sheets")}
+                </button>
+            </span>
         </div>
     );
 }

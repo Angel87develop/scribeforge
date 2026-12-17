@@ -3,9 +3,12 @@
 .split-editor-root {
     display: flex;
     flex-direction: column;
-    flex: 1 1 auto;
+    /* From zero, not from the width of its text: the side panels keep
+       theirs, and give way only to the minimum below. */
+    flex: 1 1 0;
     min-height: 0;
-    min-width: 0;
+    /* The page stays readable: the side panels shrink first. */
+    min-width: min(360px, 45%);
     overflow: hidden;
 }
 
@@ -77,41 +80,62 @@
     color: var(--warning);
     font-weight: 600;
 }
-/* Bottom toolbar for split controls: words, not buttons; the current
-   layout is underlined with the mark. */
+/* Bottom toolbar for the editors: a caption, then one or two editors as a
+   small segmented choice (the current one is a paper tile), then the
+   typewriter switch at the far right. */
 .split-toolbar {
     display: flex;
     align-items: center;
-    gap: 2px;
-    padding: 0 10px;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 3px 10px;
     background: var(--bg-panel);
     border-top: 1px solid var(--border-light);
-    min-height: 28px;
+    min-height: 32px;
     flex-shrink: 0;
 }
 
-.split-tb-btn {
-    background: transparent;
-    border: none;
-    border-radius: 0;
-    padding: 3px 8px;
-    min-height: 27px;
-    font-size: var(--font-size-sm);
+.split-tb-label {
+    font-size: var(--font-size-xs);
     color: var(--text-muted);
+    margin-right: 2px;
+}
+
+.split-tb-choices {
+    display: inline-flex;
+    padding: 2px;
+    gap: 2px;
+    background: var(--bg-chrome);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-lg);
+}
+
+.split-tb-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: var(--radius);
+    padding: 1px 8px;
+    min-height: 22px;
+    font-size: var(--font-size-sm);
+    color: var(--text-secondary);
     cursor: pointer;
-    box-shadow: inset 0 -2px 0 transparent;
 }
 .split-tb-btn:hover:not(:disabled) {
-    background: transparent;
+    background: var(--bg-row-hover);
+    border-color: transparent;
     color: var(--text-primary);
 }
 .split-tb-btn:active:not(:disabled) {
     transform: none;
 }
-.split-tb-btn.active {
-    background: transparent;
+.split-tb-btn.active,
+.split-tb-btn.active:hover:not(:disabled) {
+    background: var(--bg-paper);
+    border-color: var(--border);
     color: var(--text-primary);
-    box-shadow: inset 0 -2px 0 var(--mark);
 }
 .split-tb-btn:disabled {
     opacity: 0.4;
@@ -123,4 +147,37 @@
     height: 16px;
     background: var(--separator);
     margin: 0 4px;
+}
+
+/* Typewriter mode (from the workspace): a word with a switch before it. */
+.split-tb-extra {
+    margin-left: auto;
+    display: inline-flex;
+}
+.split-tb-extra .split-tb-btn[aria-pressed] {
+    gap: 7px;
+}
+.split-tb-extra .split-tb-btn[aria-pressed]::before {
+    content: "";
+    width: 24px;
+    height: 14px;
+    flex-shrink: 0;
+    border-radius: 7px;
+    border: 1px solid var(--border-strong);
+    background:
+        radial-gradient(circle at 6px 50%, var(--text-muted) 4px, transparent 4.5px),
+        var(--bg-input);
+    transition: background 0.15s ease, border-color 0.15s ease;
+}
+.split-tb-extra .split-tb-btn[aria-pressed="true"]::before {
+    border-color: var(--mark);
+    background:
+        radial-gradient(circle at 17px 50%, var(--bg-paper) 4px, transparent 4.5px),
+        var(--mark);
+}
+/* The switch says it all: no tile behind the word. */
+.split-tb-extra .split-tb-btn.active,
+.split-tb-extra .split-tb-btn.active:hover:not(:disabled) {
+    background: transparent;
+    border-color: transparent;
 }

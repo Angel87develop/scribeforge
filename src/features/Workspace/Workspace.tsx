@@ -39,6 +39,7 @@ import {
     BINDER_DEFAULT_WIDTH,
     BOOK_DEFAULT_WIDTH,
     INSPECTOR_DEFAULT_WIDTH,
+    PANEL_MIN_WIDTH,
 } from "./model";
 import { buildMenus, computeDisabledActions } from "./menus";
 import { useWritingGoals } from "./hooks/useWritingGoals";
@@ -58,6 +59,12 @@ import { SearchOverlay } from "./components/SearchOverlay";
 import { SyncBanners } from "./components/SyncBanners";
 import { StatusBar } from "./components/StatusBar";
 import { WorkspaceDialogs } from "./components/WorkspaceDialogs";
+
+/** A side panel at its chosen width. When the window has no room for it,
+ *  the panels give way (down to PANEL_MIN_WIDTH) before the page does. */
+function sidePanel(width: number): React.CSSProperties {
+    return { width: `${width}px`, flex: "0 1 auto", minWidth: PANEL_MIN_WIDTH, height: "100%", display: "flex" };
+}
 
 const BookBeside = lazy(() => import("../Book View/BookBeside").then((m) => ({ default: m.BookBeside })));
 
@@ -251,7 +258,7 @@ export function Workspace({ onBackToTemplates }: Props) {
                             <div className="ws-body" style={{ fontSize: `${panels.zoom}em` }}>
                                 {panels.binderOpen && (
                                     <>
-                                        <div style={{ width: `${panels.binderWidth}px`, flexShrink: 0, height: "100%", display: "flex" }}>
+                                        <div style={sidePanel(panels.binderWidth)}>
                                             <Binder
                                                 binder={proj.binder}
                                                 selectedId={proj.selectedId}
@@ -308,7 +315,7 @@ export function Workspace({ onBackToTemplates }: Props) {
                                             onMouseDown={panels.startResize("book")}
                                             onDoubleClick={() => panels.setBookWidth(BOOK_DEFAULT_WIDTH)}
                                         />
-                                        <div style={{ width: `${panels.bookWidth}px`, flexShrink: 0, height: "100%", display: "flex" }}>
+                                        <div style={sidePanel(panels.bookWidth)}>
                                             <Suspense fallback={null}>
                                                 <BookBeside
                                                     binder={proj.binder}
@@ -339,9 +346,7 @@ export function Workspace({ onBackToTemplates }: Props) {
                                 <div
                                     id="inspector-panel"
                                     style={{
-                                        width: `${panels.inspectorWidth}px`,
-                                        flexShrink: 0,
-                                        height: "100%",
+                                        ...sidePanel(panels.inspectorWidth),
                                         display: panels.inspectorOpen ? "flex" : "none",
                                     }}
                                 >

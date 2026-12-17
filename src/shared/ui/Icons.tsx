@@ -935,3 +935,51 @@ export function IconPlanet({ size = 16, className, style }: IconProps) {
         </>
     ));
 }
+
+/** Three dots: "more actions here". */
+export function IconMore({ size = 16, className, style }: IconProps) {
+    return svg(size, className, style, (
+        <>
+            <circle cx="5.5" cy="12" r="1.3" fill="currentColor" stroke="none" />
+            <circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none" />
+            <circle cx="18.5" cy="12" r="1.3" fill="currentColor" stroke="none" />
+        </>
+    ));
+}
+
+/** A line of events with marks on it. */
+export function IconTimeline({ size = 16, className, style }: IconProps) {
+    return svg(size, className, style, (
+        <>
+            <path d="M3 12h18" />
+            <circle cx="7" cy="12" r="2" />
+            <circle cx="17" cy="12" r="2" />
+            <path d="M12 12V6M12 6h5M7 18v-4" />
+        </>
+    ));
+}
+
+/** One editor. */
+export function IconSplitNone({ size = 16, className, style }: IconProps) {
+    return svg(size, className, style, <rect x="4" y="4" width="16" height="16" rx="2" />);
+}
+
+/** Two editors side by side. */
+export function IconSplitVertical({ size = 16, className, style }: IconProps) {
+    return svg(size, className, style, (
+        <>
+            <rect x="4" y="4" width="16" height="16" rx="2" />
+            <path d="M12 4v16" />
+        </>
+    ));
+}
+
+/** Two editors, one over the other. */
+export function IconSplitHorizontal({ size = 16, className, style }: IconProps) {
+    return svg(size, className, style, (
+        <>
+            <rect x="4" y="4" width="16" height="16" rx="2" />
+            <path d="M4 12h16" />
+        </>
+    ));
+}

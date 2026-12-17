@@ -348,7 +348,6 @@ export const es: Record<string, string> = {
     "Compare — {title}": "Comparar — {title}",
     "Comparing…": "Comparando…",
     "Compile": "Compilar",
-    "Compile (Ctrl+Shift+P)": "Compilar (Ctrl+Shift+P)",
     "Compiled to {path}": "Compilado en {path}",
     "Compile…": "Compilar…",
     "Compiling…": "Compilando…",
@@ -1845,7 +1844,6 @@ export const es: Record<string, string> = {
     "Longship": "Drakkar",
     "Map without a name": "Mapa sin nombre",
     "Maps of the World": "Mapas del mundo",
-    "Maps of the World (Ctrl+Shift+A)": "Mapas del mundo (Ctrl+Shift+A)",
     "Maps of the world": "Mapas del mundo",
     "Mark": "Señal",
     "Marks on the water": "Marcas en el agua",
@@ -2071,7 +2069,6 @@ export const es: Record<string, string> = {
     // Family tree
     "Family Tree": "Árbol genealógico",
     "Family tree": "Árbol genealógico",
-    "Family Tree (Ctrl+Shift+Y)": "Árbol genealógico (Ctrl+Shift+Y)",
     "See in the family tree": "Ver en el árbol genealógico",
     "Back to the text (Ctrl+Shift+Y)": "Volver al texto (Ctrl+Shift+Y)",
     "Close tree": "Cerrar árbol",
@@ -2457,7 +2454,6 @@ export const es: Record<string, string> = {
     "See it on white paper": "Verlo en papel blanco",
     "Smaller": "Más pequeño",
     "The Book": "El libro",
-    "The Book, as it will be printed (F8)": "El libro, tal como se imprimirá (F8)",
     "The PDF carries the chosen font, as printers ask for. Characters outside Western European languages appear as “?”.": "El PDF lleva dentro la tipografía elegida, como piden las imprentas. Los caracteres ajenos a los idiomas de Europa occidental aparecen como «?».",
     "The book opens with its title": "El libro se abre con su título",
     "The manuscript has no documents yet.": "El manuscrito todavía no tiene documentos.",
@@ -2718,4 +2714,18 @@ export const es: Record<string, string> = {
 
     // Saving a picture
     "The picture is too big.": "La imagen es demasiado grande.",
+
+    // The toolbar, with a name beside each tool
+    "Story": "Historia",
+    "Cover": "Cubierta",
+    "Editors": "Editores",
+    "The events of the story in order": "Los sucesos de la historia, en orden",
+    "Who is joined to whom, and how": "Quién está unido a quién, y cómo",
+    "Families and their generations": "Las familias y sus generaciones",
+    "Where the story happens": "Dónde ocurre la historia",
+    "Draw the lands of the story": "Dibuja las tierras de la historia",
+    "Characters, places and things, sheet by sheet": "Personajes, lugares y cosas, ficha a ficha",
+    "The pages as they will be printed": "Las páginas como se imprimirán",
+    "Front, spine and back": "Portada, lomo y contraportada",
+    "Export to PDF, Word, EPUB and more": "Exportar a PDF, Word, EPUB y más",
 };

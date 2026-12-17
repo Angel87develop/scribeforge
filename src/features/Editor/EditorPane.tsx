@@ -28,7 +28,7 @@ import { RichTextEditor } from "./RichTextEditor";
 import type { EditorApi } from "./editorApi";
 import type { FormatState } from "./formatState";
 import { Scrivenings } from "./Scrivenings";
-import { IconCards, IconChevronDown, IconClose, IconDocument, IconList, IconText } from "../../shared/ui/Icons";
+import { IconCards, IconClose, IconDocument, IconList, IconMore, IconText } from "../../shared/ui/Icons";
 import "./editor-pane.css";
 import "../Outliner/outliner.css";
 import { getLanguage, t, tn, useLanguage } from "../../shared/i18n";
@@ -136,6 +136,11 @@ export const EditorPane = memo(function EditorPane({
             doc.kind === "trash_root");
     const hasChildren = !!documentId && binder.some((d) => d.parent === documentId);
     const grouped = isFolder || hasChildren;
+    // The actions menu offers only what applies, as the binder's does: none
+    // for the three roots, Restore and Delete for a document in the trash.
+    const isRoot =
+        !!doc && (doc.kind === "draft_root" || doc.kind === "research_root" || doc.kind === "trash_root");
+    const inTrash = !!documentId && !!binder.find((d) => d.id === documentId)?.in_trash;
 
     // The view of a folder / parent document, remembered per pane.
     const [folderView, setFolderView] = useState<GroupView>(() => loadView(paneKey, true));
@@ -403,17 +408,22 @@ export const EditorPane = memo(function EditorPane({
                     ) : (
                         doc.word_count > 0 && <span>{tn(doc.word_count, "{n} word", "{n} words")}</span>
                     )}
-                    <button
-                        type="button"
-                        className="editor-title-menu-btn"
-                        title={t("Document actions")}
-                        onClick={(e) => {
-                            const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
-                            setMenu({ x: rect.left, y: rect.bottom + 2 });
-                        }}
-                    >
-                        <IconChevronDown size={14} />
-                    </button>
+                    {!isRoot && (
+                        <button
+                            type="button"
+                            className="editor-title-menu-btn"
+                            title={t("Document actions")}
+                            aria-label={t("Document actions")}
+                            aria-haspopup="menu"
+                            aria-expanded={!!menu}
+                            onClick={(e) => {
+                                const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
+                                setMenu({ x: Math.min(rect.left, window.innerWidth - 200), y: rect.bottom + 2 });
+                            }}
+                        >
+                            <IconMore size={16} />
+                        </button>
+                    )}
                     {closeBtn}
                 </div>
             </div>
@@ -421,23 +431,30 @@ export const EditorPane = memo(function EditorPane({
             {menu && (
                 <>
                     <div className="ctx-backdrop" onClick={() => setMenu(null)} />
-                    <div className="ctx-menu" style={{ left: menu.x, top: menu.y }}>
-                        <button className="ctx-item" onClick={() => { setMenu(null); setTitleDraft(shownTitle); setEditingTitle(true); }}>
-                            {t("Rename")}
-                        </button>
-                        <button className="ctx-item" onClick={() => docAction("duplicate")}>
-                            {t("Duplicate")}
-                        </button>
-                        <div className="ctx-sep" />
-                        <button className="ctx-item" onClick={() => docAction("trash")}>
-                            {t("Move to Trash")}
-                        </button>
-                        <button className="ctx-item" onClick={() => docAction("restore")}>
-                            {t("Restore")}
-                        </button>
-                        <button className="ctx-item danger" onClick={() => docAction("purge")}>
-                            {t("Delete Permanently")}
-                        </button>
+                    <div className="ctx-menu" role="menu" style={{ left: menu.x, top: menu.y }}>
+                        {inTrash ? (
+                            <>
+                                <button className="ctx-item" role="menuitem" onClick={() => docAction("restore")}>
+                                    {t("Restore")}
+                                </button>
+                                <button className="ctx-item danger" role="menuitem" onClick={() => docAction("purge")}>
+                                    {t("Delete Permanently")}
+                                </button>
+                            </>
+                        ) : (
+                            <>
+                                <button className="ctx-item" role="menuitem" onClick={() => { setMenu(null); setTitleDraft(shownTitle); setEditingTitle(true); }}>
+                                    {t("Rename")}
+                                </button>
+                                <button className="ctx-item" role="menuitem" onClick={() => docAction("duplicate")}>
+                                    {t("Duplicate")}
+                                </button>
+                                <div className="ctx-sep" />
+                                <button className="ctx-item" role="menuitem" onClick={() => docAction("trash")}>
+                                    {t("Move to Trash")}
+                                </button>
+                            </>
+                        )}
                     </div>
                 </>
             )}
