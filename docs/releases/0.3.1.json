@@ -1,0 +1,20 @@
+{
+    "en": [
+        "The toolbar names its tools; when the window is narrow they fold into Story and Book menus that say what each one does.",
+        "The timeline has its own button in the toolbar.",
+        "The format bar and the tabs of the binder and the inspector go on to a second line instead of hiding their buttons.",
+        "The editor keeps a readable width when the side panels are open.",
+        "The bar under the editor shows how the editors are split, with icons, and a switch for the typewriter.",
+        "The ⋯ menu of a document offers only what can be done with it.",
+        "Grey text and small buttons are easier to read, in the light and the dark theme."
+    ],
+    "es": [
+        "La barra de herramientas pone nombre a cada herramienta; si la ventana es estrecha, se agrupan en los menús Historia y Libro, que explican qué hace cada una.",
+        "La cronología tiene su propio botón en la barra de herramientas.",
+        "La barra de formato y las pestañas del archivador y del Inspector pasan a otra línea en vez de esconder sus botones.",
+        "El editor conserva un ancho legible aunque los paneles laterales estén abiertos.",
+        "La barra bajo el editor muestra con iconos cómo se dividen los editores, y un interruptor para la máquina de escribir.",
+        "El menú ⋯ de un documento ofrece solo lo que se puede hacer con él.",
+        "El texto gris y los botones pequeños se leen mejor, en el tema claro y en el oscuro."
+    ]
+}
